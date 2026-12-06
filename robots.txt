@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://muvesa-studios.onrender.com/sitemap.xml
