@@ -455,6 +455,80 @@ renderer.xr.setReferenceSpaceType('local');await renderer.xr.setSession(session)
   const controls = document.querySelector('#resort-walk');
   const status = document.querySelector('#resort-walk-status');
   let move, dispose;
+  function openCanvasResort() {
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    canvas.setAttribute('aria-hidden','true');
+    viewport.hidden = controls.hidden = false;
+    viewport.replaceChildren(canvas);
+    let x = 0, z = 7, yaw = 0;
+    const buildings = [
+      [-4,-1,4,.9,'#8e745c'],[4,-1,4,.9,'#a68b6e'],[-7,-6,3,.55,'#9f8268'],[7,-6,3,.55,'#977961'],
+      [-6,-14,3,.64,'#a5896b'],[6,-14,3,.64,'#a5896b'],[-4,-20,3.4,.65,'#d0ad86'],[4,-20,3.4,.65,'#d0ad86']
+    ];
+    function draw() {
+      const width = viewport.clientWidth, height = viewport.clientHeight;
+      const density = Math.min(devicePixelRatio,2);
+      canvas.width = width*density; canvas.height = height*density;
+      context.setTransform(density,0,0,density,0,0);
+      const horizon = height*.42;
+      const sky = context.createLinearGradient(0,0,0,horizon);
+      sky.addColorStop(0,'#575d64');sky.addColorStop(1,'#e4bd91');
+      context.fillStyle=sky;context.fillRect(0,0,width,horizon);
+      context.fillStyle='#bda181';context.fillRect(0,horizon,width,height-horizon);
+      function project(px,py,pz) {
+        const dx=px-x, dz=z-pz;
+        const depth=dz*Math.cos(yaw)+dx*Math.sin(yaw);
+        const sideways=dx*Math.cos(yaw)-dz*Math.sin(yaw);
+        const scale=width*.68/Math.max(depth,.15);
+        return {x:width/2+sideways*scale,y:horizon+(1.62-py)*scale,depth,scale};
+      }
+      function region(points,fill) {
+        const corners=points.map(([cx,cz])=>project(cx,0,cz));
+        if(corners.every(point=>point.depth<=.15))return;
+        context.beginPath();
+        corners.forEach((p,i)=>i ? context.lineTo(p.x,p.y) : context.moveTo(p.x,p.y));
+        context.closePath();context.fillStyle=fill;context.fill();
+      }
+      region([[-6,6],[6,6],[6,-23],[-6,-23]],'#e5c9a3');
+      region([[-2.8,-4],[2.8,-4],[2.8,-14],[-2.8,-14]],'#356a68');
+      for (let i=0;i<8;i++) {
+        const line=-4.5-i;
+        region([[-2.7,line],[2.7,line],[2.7,line-.04],[-2.7,line-.04]],'#77a7a0');
+      }
+      const columns = buildings.map(([bx,bz,h,w,color])=>({point:project(bx,h,bz),height:h,width:w,color}));
+      columns.sort((a,b)=>b.point.depth-a.point.depth).forEach(({point:p,height:h,width:w,color})=>{
+        if(p.depth<=.25)return;
+        const size=w*p.scale;
+        context.fillStyle=color;context.fillRect(p.x-size/2,p.y,size,h*p.scale);
+        context.fillStyle='#3c2b2440';context.fillRect(p.x+size*.22,p.y,size*.28,h*p.scale);
+      });
+      status.textContent = z > -3 ? 'Arrival courtyard' : z > -15 ? 'Pool terrace' : 'Screening pavilion';
+    }
+    move = direction => {
+      if(direction==='left')yaw-=.2;
+      if(direction==='right')yaw+=.2;
+      if(direction==='forward'||direction==='back'){
+        const step=direction==='forward'?.88:-.88;
+        x=Math.max(-7,Math.min(7,x+Math.sin(yaw)*step));
+        z=Math.max(-22,Math.min(7,z-Math.cos(yaw)*step));
+      }
+      draw();
+    };
+    const observer=new ResizeObserver(draw);
+    observer.observe(viewport);draw();
+    start.textContent='Close 3D resort';
+    viewport.focus();
+    dispose=()=>{
+      observer.disconnect();
+      viewport.replaceChildren();
+      viewport.hidden=controls.hidden=true;
+      status.textContent='';
+      start.textContent='Enter 3D resort';
+      move=dispose=null;
+      start.focus();
+    };
+  }
   start.onclick = async () => {
     if (dispose) { dispose(); return; }
     start.disabled = true;
@@ -555,7 +629,7 @@ renderer.xr.setReferenceSpaceType('local');await renderer.xr.setSession(session)
         start.focus();
       };
     } catch {
-      status.textContent = 'The 3D renderer is unavailable. Use the film locations above.';
+      openCanvasResort();
     } finally {start.disabled = false;}
   };
   controls.querySelectorAll('button').forEach(button => button.onclick = () => move?.(button.dataset.direction));
