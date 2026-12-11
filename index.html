@@ -613,7 +613,7 @@ workCards.forEach(({card,originalId})=>{
   const link=document.createElement('a');
   link.className='campaign-screening-link';
   link.textContent='Open campaign screening ↗';
-  link.href=screeningLink([originalId]);
+  link.href=({dOQeRgbV6GE:'/campaigns/lyum.html','4GEeTekDApo':'/campaigns/aelorya.html',hrtqJLRfBJ0:'/campaigns/vorelyxa.html'})[originalId]||screeningLink([originalId]);
   card.append(link);
 });
 const screeningChoices=$('#screening-choices');
@@ -901,6 +901,20 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     get('brief').scrollIntoView({block:'start'});
     objectives.focus({preventScroll:true});
   };
+  const referenceId=new URLSearchParams(location.search).get('reference');
+  if(referenceId){
+    const entry=workCards.find(card=>card.originalId===referenceId||card.links.some(li=>li.querySelector('[data-video]')?.dataset.video===referenceId));
+    if(entry){
+      const edition=entry.links.find(li=>li.querySelector('[data-video]')?.dataset.video===referenceId);
+      const button=edition?.querySelector('[data-video]');
+      const language=button?.dataset.adLanguage||(edition?.dataset.filmLanguage?new Intl.DisplayNames(['en'],{type:'language'}).of(edition.dataset.filmLanguage):entry.poster.dataset.adLanguage);
+      const name=button?.dataset.title??entry.originalTitle;
+      const project=get('form');
+      project.elements.Objectives.value=['Campaign reference: '+name,language?'Reference language: '+language:'',url(referenceId,0),...saved.filter(item=>item.id===referenceId).map(item=>label(item.seconds)+(item.note?' — '+item.note:'')+' '+url(item.id,item.seconds))].filter(Boolean).join('\n');
+      if(language)project.elements.Languages.value=language;
+      project.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+  }
   get('moment-attach').onclick=()=>{
     const project=get('form'), objectives=project.elements.Objectives;
     const start='Film references from MUVESA STUDIOS';
