@@ -464,7 +464,23 @@ $('#save-studio-portfolio').onclick=()=>{
   link.href=objectUrl;link.download='MUVESA-STUDIOS-Portfolio.txt';link.click();
   setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);
 };
-function brief(){return 'MUVESA STUDIOS — Project enquiry\n\n'+Array.from(new FormData(form)).map(([k,v])=>k+': '+(v||'Not specified')).join('\n')}function preview(){$('#preview').textContent=brief()}form.addEventListener('input',preview);preview();form.onsubmit=e=>{e.preventDefault();location.href='mailto:rkawidsith@gmail.com?subject='+encodeURIComponent('MUVESA — New campaign enquiry')+'&body='+encodeURIComponent(brief())};$('#wa').onclick=()=>{if(form.reportValidity())window.open('https://wa.me/917353610007?text='+encodeURIComponent(brief()),'_blank','noopener')};$('#save').onclick=()=>{const u=URL.createObjectURL(new Blob([brief()],{type:'text/plain'}));const a=document.createElement('a');a.href=u;a.download='MUVESA-project-brief.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+const briefLabelIndexes={Name:12,Email:13,Brand:14,Market:15,Industry:27,Style:28,Duration:29,Languages:30,Budget:31,Timeline:32,Objectives:17};
+function brief(){
+  const translate=window.muvesaTranslate||((text)=>text);
+  const lines=Array.from(new FormData(form)).map(([key,value])=>{
+    const index=briefLabelIndexes[key];
+    const label=(index===undefined?null:window.muvesaInterfaceText?.(index))||translate(key);
+    const field=form.elements.namedItem(key);
+    const shown=field instanceof HTMLSelectElement?field.selectedOptions[0]?.textContent:value;
+    return label+': '+(value?shown:translate('Not specified'));
+  });
+  return 'MUVESA STUDIOS — '+translate('Project enquiry')+'\n\n'+lines.join('\n');
+}
+function preview(){$('#preview').textContent=brief()}
+form.addEventListener('input',preview);
+document.addEventListener('muvesa:language',preview);
+preview();
+form.onsubmit=e=>{e.preventDefault();location.href='mailto:rkawidsith@gmail.com?subject='+encodeURIComponent('MUVESA — New campaign enquiry')+'&body='+encodeURIComponent(brief())};$('#wa').onclick=()=>{if(form.reportValidity())window.open('https://wa.me/917353610007?text='+encodeURIComponent(brief()),'_blank','noopener')};$('#save').onclick=()=>{const u=URL.createObjectURL(new Blob([brief()],{type:'text/plain'}));const a=document.createElement('a');a.href=u;a.download='MUVESA-project-brief.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 
 const master=document.getElementById('master-logo'); const fine=matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)');master.addEventListener('pointermove',e=>{if(!fine.matches||document.body.classList.contains('motion-off'))return;const r=master.getBoundingClientRect();master.style.setProperty('--rx',((.5-(e.clientY-r.top)/r.height)*10)+'deg');master.style.setProperty('--ry',(((e.clientX-r.left)/r.width-.5)*12)+'deg')});master.addEventListener('pointerleave',()=>{master.style.setProperty('--rx','0deg');master.style.setProperty('--ry','0deg')});
 const looks=[['Luxury','Desire, distilled.','Warm metallic light, restrained movement and tactile detail communicate premium craftsmanship.','#6c461a','#b78b39','Cinematic luxury'],['Futuristic','Tomorrow, illuminated.','Electric colour and precise contrast suggest innovation and ambition.','#42106d','#29cfe6','High-energy performance'],['Sensory','Feel the invisible.','Cool fluid tones and soft light invite a sensory interpretation.','#064b65','#46b9d4','Minimal product film'],['Emotional','A moment to remember.','Warm rose light and intimate contrast create an emotional connection.','#6a203b','#d68191','Emotional storytelling']];let currentLook=0;$$('[data-look]').forEach(b=>b.onclick=()=>{currentLook=Number(b.dataset.look);const l=looks[currentLook];$$('[data-look]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#lab-stage').style.setProperty('--light',l[3]);$('#lab-liquid').setAttribute('fill',l[4]);$('#lab-title').textContent=l[1];$('#lab-copy').textContent=l[2];$('#lab-label').textContent='0'+(currentLook+1)+' / '+l[0]});$('#lab-brief').onclick=()=>{form.elements.Style.value=looks[currentLook][5];preview()};$('#partner-brief').onclick=()=>{form.elements.Objectives.value='Agency partnership / white-label production: ';preview()};
@@ -910,14 +926,26 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       const language=button?.dataset.adLanguage||(edition?.dataset.filmLanguage?new Intl.DisplayNames(['en'],{type:'language'}).of(edition.dataset.filmLanguage):entry.poster.dataset.adLanguage);
       const name=button?.dataset.title??entry.originalTitle;
       const project=get('form');
-      project.elements.Objectives.value=['Campaign reference: '+name,language?'Reference language: '+language:'',url(referenceId,0),...saved.filter(item=>item.id===referenceId).map(item=>label(item.seconds)+(item.note?' — '+item.note:'')+' '+url(item.id,item.seconds))].filter(Boolean).join('\n');
-      if(language)project.elements.Languages.value=language;
-      project.dispatchEvent(new Event('input',{bubbles:true}));
+      let previous;
+      const applyReference=()=>{
+        const objectives=project.elements.Objectives;
+        if(previous!==undefined&&objectives.value!==previous)return;
+        const translate=window.muvesaTranslate||((text)=>text);
+        previous=[translate('Campaign reference')+': '+name,language?translate('Reference language')+': '+translate(language):'',url(referenceId,0),...saved.filter(item=>item.id===referenceId).map(item=>label(item.seconds)+(item.note?' — '+item.note:'')+' '+url(item.id,item.seconds))].filter(Boolean).join('\n');
+        objectives.value=previous;
+        if(language&&(!project.elements.Languages.value||project.elements.Languages.value===applyReference.language)){
+          applyReference.language=translate(language);
+          project.elements.Languages.value=applyReference.language;
+        }
+        project.dispatchEvent(new Event('input',{bubbles:true}));
+      };
+      document.addEventListener('muvesa:language',applyReference);
+      applyReference();
     }
   }
   get('moment-attach').onclick=()=>{
     const project=get('form'), objectives=project.elements.Objectives;
-    const start='Film references from MUVESA STUDIOS';
+    const start=window.muvesaTranslate?.('Film references from MUVESA STUDIOS')||'Film references from MUVESA STUDIOS';
     const previous=objectives.value.split('\n\n'+start)[0];
     const original=previous.startsWith(start)?'':previous.trim();
     const references=saved.map(item=>item.title+' · '+label(item.seconds)+(item.note?' — '+item.note:'')+'\n'+url(item.id,item.seconds));
@@ -941,7 +969,9 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       const key=canonical(value);
       const counted=key.match(/^(More editions)\s*\((\d+)\)$|^(Edition|Commercial)\s+(\d+)$/);
       const parts=key.split(' · ');
+      const action=key.match(/^(Move up|Move down|Remove) (.+)$/);
       let target=dictionary[key];
+      if(!target&&action&&dictionary[action[1]])target=dictionary[action[1]]+' · '+action[2];
       if(!target&&counted){
         target=counted[1]?dictionary[counted[1]]+' ('+counted[2]+')':dictionary[counted[3]]+' '+counted[4];
       }
@@ -959,6 +989,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     }
     return text;
   }
+  window.muvesaTranslate=lookup;
   function translateNode(node,attribute){
     const read=()=>attribute?node.getAttribute(attribute):node.nodeValue;
     const value=read();
@@ -1027,7 +1058,13 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const videoCodes={English:'en',Hindi:'hi',Telugu:'te',Tamil:'ta',Kannada:'kn',Malayalam:'ml',Spanish:'es',French:'fr',Arabic:'ar',Portuguese:'pt',Italian:'it',Marathi:'mr',Hebrew:'he',Persian:'fa',Turkish:'tr',Greek:'el'};
   window.muvesaLocalizePage=code=>{
     if(!supported.has(code)){render('en',null);return}
+    const briefKeys=["Campaign reference","Reference language","Not specified","Project enquiry","Move up","Move down","Remove","Film references from MUVESA STUDIOS","References added to your project brief.","Spanish subtitles","Browser storage unavailable."];
+    const briefCopy={"ta":"பிரசாரக் குறிப்பு|குறிப்பின் மொழி|குறிப்பிடப்படவில்லை|திட்ட விசாரணை|மேலே நகர்த்து|கீழே நகர்த்து|அகற்று|MUVESA STUDIOS திரைப்படக் குறிப்புகள்|குறிப்புகள் உங்கள் திட்டச் சுருக்கத்தில் சேர்க்கப்பட்டன.|ஸ்பானிஷ் வசனவரிகள்|உலாவியில் சேமிக்க முடியவில்லை.","te":"ప్రచార సూచన|సూచన భాష|పేర్కొనలేదు|ప్రాజెక్ట్ విచారణ|పైకి తరలించండి|కిందికి తరలించండి|తొలగించండి|MUVESA STUDIOS చిత్ర సూచనలు|మీ ప్రాజెక్ట్ వివరాలకు సూచనలు జోడించబడ్డాయి.|స్పానిష్ ఉపశీర్షికలు|బ్రౌజర్‌లో సేవ్ చేయడం సాధ్యం కాలేదు.","hi":"अभियान संदर्भ|संदर्भ की भाषा|निर्दिष्ट नहीं|प्रोजेक्ट पूछताछ|ऊपर ले जाएँ|नीचे ले जाएँ|हटाएँ|MUVESA STUDIOS के फ़िल्म संदर्भ|संदर्भ आपके प्रोजेक्ट ब्रीफ़ में जोड़ दिए गए।|स्पैनिश उपशीर्षक|ब्राउज़र में सहेजना उपलब्ध नहीं है।","es":"Referencia de campaña|Idioma de la referencia|Sin especificar|Consulta sobre el proyecto|Subir|Bajar|Eliminar|Referencias de MUVESA STUDIOS|Referencias añadidas al resumen del proyecto.|Subtítulos en español|No se puede guardar en el navegador.","fr":"Référence de campagne|Langue de la référence|Non renseigné|Demande de projet|Monter|Descendre|Supprimer|Références de MUVESA STUDIOS|Références ajoutées au descriptif du projet.|Sous-titres espagnols|Enregistrement dans le navigateur indisponible.","ar":"مرجع الحملة|لغة المرجع|غير محدد|استفسار عن مشروع|نقل لأعلى|نقل لأسفل|إزالة|مراجع أفلام MUVESA STUDIOS|تمت إضافة المراجع إلى ملخص المشروع.|ترجمة نصية بالإسبانية|لا يمكن الحفظ في المتصفح.","pt":"Referência da campanha|Idioma da referência|Não especificado|Consulta sobre o projeto|Subir|Descer|Remover|Referências da MUVESA STUDIOS|Referências adicionadas ao resumo do projeto.|Legendas em espanhol|Não foi possível salvar no navegador.","it":"Riferimento della campagna|Lingua del riferimento|Non specificato|Richiesta di progetto|Sposta su|Sposta giù|Rimuovi|Riferimenti di MUVESA STUDIOS|Riferimenti aggiunti al riepilogo del progetto.|Sottotitoli in spagnolo|Salvataggio nel browser non disponibile.","kn":"ಪ್ರಚಾರದ ಉಲ್ಲೇಖ|ಉಲ್ಲೇಖದ ಭಾಷೆ|ನಿರ್ದಿಷ್ಟಪಡಿಸಿಲ್ಲ|ಯೋಜನೆ ವಿಚಾರಣೆ|ಮೇಲಕ್ಕೆ ಸರಿಸಿ|ಕೆಳಕ್ಕೆ ಸರಿಸಿ|ತೆಗೆದುಹಾಕಿ|MUVESA STUDIOS ಚಲನಚಿತ್ರ ಉಲ್ಲೇಖಗಳು|ಉಲ್ಲೇಖಗಳನ್ನು ಯೋಜನೆಯ ಸಾರಾಂಶಕ್ಕೆ ಸೇರಿಸಲಾಗಿದೆ.|ಸ್ಪ್ಯಾನಿಷ್ ಉಪಶೀರ್ಷಿಕೆಗಳು|ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಲಿಲ್ಲ.","ml":"പ്രചാരണ സൂചന|സൂചനയുടെ ഭാഷ|വ്യക്തമാക്കിയിട്ടില്ല|പദ്ധതി അന്വേഷണം|മുകളിലേക്ക് നീക്കുക|താഴേക്ക് നീക്കുക|നീക്കം ചെയ്യുക|MUVESA STUDIOS ചലച്ചിത്ര സൂചനകൾ|സൂചനകൾ പദ്ധതി സംഗ്രഹത്തിൽ ചേർത്തു.|സ്പാനിഷ് ഉപശീർഷകങ്ങൾ|ബ്രൗസറിൽ സൂക്ഷിക്കാനായില്ല."};
     const words={...localCopy[code]};
+    briefCopy[code].split('|').forEach((value,index)=>words[briefKeys[index]]=value);
+    const formKeys=["Budget in another currency","Budget amount","Budget currency","Currency","Optional amount","Choose currency","Target launch date","English, Arabic, etc.","Under $1,500"];
+    const formCopy={"ta":"வேறு நாணயத்தில் பட்ஜெட்|பட்ஜெட் தொகை|பட்ஜெட் நாணயம்|நாணயம்|தொகை (விருப்பம்)|நாணயத்தைத் தேர்ந்தெடுக்கவும்|எதிர்பார்க்கும் வெளியீட்டுத் தேதி|ஆங்கிலம், அரபு போன்றவை|$1,500 க்குக் கீழ்","te":"మరో కరెన్సీలో బడ్జెట్|బడ్జెట్ మొత్తం|బడ్జెట్ కరెన్సీ|కరెన్సీ|ఐచ్ఛిక మొత్తం|కరెన్సీని ఎంచుకోండి|లక్ష్య విడుదల తేదీ|ఇంగ్లీష్, అరబిక్ మొదలైనవి|$1,500 లోపు","hi":"अन्य मुद्रा में बजट|बजट राशि|बजट की मुद्रा|मुद्रा|वैकल्पिक राशि|मुद्रा चुनें|प्रस्तावित लॉन्च तिथि|अंग्रेज़ी, अरबी आदि|$1,500 से कम","es":"Presupuesto en otra moneda|Importe del presupuesto|Moneda del presupuesto|Moneda|Importe opcional|Elige una moneda|Fecha prevista de lanzamiento|Inglés, árabe, etc.|Menos de $1,500","fr":"Budget dans une autre devise|Montant du budget|Devise du budget|Devise|Montant facultatif|Choisir la devise|Date de lancement prévue|Anglais, arabe, etc.|Moins de 1 500 $","ar":"الميزانية بعملة أخرى|مبلغ الميزانية|عملة الميزانية|العملة|مبلغ اختياري|اختر العملة|تاريخ الإطلاق المستهدف|الإنجليزية والعربية وغيرها|أقل من 1,500 دولار","pt":"Orçamento em outra moeda|Valor do orçamento|Moeda do orçamento|Moeda|Valor opcional|Escolha a moeda|Data prevista de lançamento|Inglês, árabe etc.|Menos de US$ 1.500","it":"Budget in un’altra valuta|Importo del budget|Valuta del budget|Valuta|Importo facoltativo|Scegli la valuta|Data di lancio prevista|Inglese, arabo, ecc.|Meno di 1.500 $","kn":"ಬೇರೆ ಕರೆನ್ಸಿಯಲ್ಲಿ ಬಜೆಟ್|ಬಜೆಟ್ ಮೊತ್ತ|ಬಜೆಟ್ ಕರೆನ್ಸಿ|ಕರೆನ್ಸಿ|ಐಚ್ಛಿಕ ಮೊತ್ತ|ಕರೆನ್ಸಿ ಆಯ್ಕೆಮಾಡಿ|ಗುರಿ ಬಿಡುಗಡೆ ದಿನಾಂಕ|ಇಂಗ್ಲಿಷ್, ಅರೇಬಿಕ್ ಇತ್ಯಾದಿ|$1,500 ಕ್ಕಿಂತ ಕಡಿಮೆ","ml":"മറ്റൊരു കറൻസിയിൽ ബജറ്റ്|ബജറ്റ് തുക|ബജറ്റ് കറൻസി|കറൻസി|ഓപ്ഷണൽ തുക|കറൻസി തിരഞ്ഞെടുക്കുക|ലക്ഷ്യമിടുന്ന റിലീസ് തീയതി|ഇംഗ്ലീഷ്, അറബിക് മുതലായവ|$1,500 ൽ താഴെ"};
+    formCopy[code].split('|').forEach((value,index)=>words[formKeys[index]]=value);
     const markets=new Intl.DisplayNames([code],{type:'region'});
     const languages=new Intl.DisplayNames([code],{type:'language'});
     for(const [name,iso] of Object.entries(marketCodes))words[name]=markets.of(iso);
@@ -1060,6 +1097,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     });
     document.getElementById('work-search').placeholder=copy[10];
     window.muvesaLocalizePage(code);
+    document.dispatchEvent(new Event('muvesa:language'));
   }
   picker.addEventListener('change',()=>{
     manual=picker.value;

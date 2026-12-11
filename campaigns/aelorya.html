@@ -25,6 +25,7 @@
       get('play-label').textContent=text.copy[16]+' · '+picker.selectedOptions[0].textContent;
     }
   }
+  const storageMessage={"ta":"உலாவியில் சேமிக்க முடியவில்லை.","te":"బ్రౌజర్‌లో సేవ్ చేయడం సాధ్యం కాలేదు.","hi":"ब्राउज़र में सहेजना उपलब्ध नहीं है।","es":"No se puede guardar en el navegador.","fr":"Enregistrement dans le navigateur indisponible.","ar":"لا يمكن الحفظ في المتصفح.","pt":"Não foi possível salvar no navegador.","it":"Salvataggio nel browser non disponibile.","kn":"ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಲಿಲ್ಲ.","ml":"ബ്രൗസറിൽ സൂക്ഷിക്കാനായില്ല."};
   function locale(code){
     ui.value=Object.hasOwn(words,code)?code:'en';
     text=words[ui.value];
@@ -52,7 +53,7 @@
     const index=saved.findIndex(item=>item.id===record.id&&item.seconds===record.seconds);
     if(index>=0)saved[index]=record;else saved.unshift(record);
     try{localStorage.setItem('muvesa-film-references',JSON.stringify(saved.slice(0,20)));get('campaign-status').textContent=text.hint}
-    catch{get('campaign-status').textContent='Browser storage unavailable.'}
+    catch{get('campaign-status').textContent=storageMessage[ui.value]||'Browser storage unavailable.'}
   };
   locale(preferred||(navigator.language||'en').split('-')[0]);
 })();</script></body></html>
