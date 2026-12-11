@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MUVESA STUDIOS — Immersive Studio</title><meta name="description" content="Explore the MUVESA immersive studio with compatible AR, VR, and mixed-reality hardware."><meta name="theme-color" content="#09090a"><link rel="icon" href="/media/muvesa-icon-192.png"><style>
+*{box-sizing:border-box}body{margin:0;background:#09090a;color:#f5f0e8;font:16px/1.6 system-ui,sans-serif}header,main{width:min(1160px,100% - 40px);margin:auto}header{padding:22px 0;border-bottom:1px solid #ffffff38}main{padding:40px 0}h1{font-size:clamp(2.2rem,6vw,5rem);line-height:1.05;margin:0 0 16px}h2{line-height:1.15}a{color:#f4cd8a}button,select{font:inherit;min-height:44px;background:#171412;color:inherit;border:1px solid #e7bd6b80;padding:8px 13px;border-radius:5px}button:disabled{opacity:.48}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #f4cd8a;outline-offset:4px}label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}.xr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:28px 0}.xr-grid article{border-top:1px solid #d4aa68;padding-top:12px}.xr-grid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.xr-grid a{display:block;margin-top:8px}#xr-status{color:#f4cd8a}@media(max-width:760px){.xr-grid{grid-template-columns:1fr}}
+</style></head><body><header><a href="/">MUVESA STUDIOS</a> · <a href="/#work">Watch the complete ads</a></header><main><h1>Immersive studio</h1><p>Explore product placement and a virtual gallery on compatible hardware. Every mode has a browser alternative below.</p>
+<div class="xr-grid"><article><img src="https://i.ytimg.com/vi/hrtqJLRfBJ0/hqdefault.jpg" loading="lazy" alt=""><h2>Place a product in AR</h2><p>Position an illustrative perfume bottle or watch model on a real surface and change its finish.</p><button type="button" id="xr-ar" disabled>Start AR</button><a href="/#director-preview">Open the product preview in your browser</a></article>
+<article><img src="https://i.ytimg.com/vi/4GEeTekDApo/hqdefault.jpg" loading="lazy" alt=""><h2>Walk the VR gallery</h2><p>Explore campaign posters and watch the studio opening film in the headset gallery.</p><button type="button" id="xr-vr" disabled>Enter VR</button><a href="/#work">Watch complete campaigns in your browser</a></article>
+<article><img src="https://i.ytimg.com/vi/iCN6_sAJq3I/hqdefault.jpg" loading="lazy" alt=""><h2>Stage a shot in mixed reality</h2><p>Place a miniature film set in passthrough and try different camera positions on its monitor.</p><button type="button" id="xr-mr" disabled>Open the MR set</button><a href="/#director-preview">Try the browser camera controls</a></article></div>
+<label>Product model <select id="xr-product"><option>VORELYXA</option><option>AEVORYX</option></select></label><label>Lighting <select id="director-light"><option>Warm studio</option><option>Daylight</option></select></label>
+<p id="xr-status" role="status">Checking headset and browser support…</p><p>Camera and headset access are requested when you start an immersive mode.</p>
+</main><script type="module">const status=document.getElementById('xr-status'),vr=document.getElementById('xr-vr'),ar=document.getElementById('xr-ar'),mr=document.getElementById('xr-mr');let running=false;async function start(mode,table=false){if(running)return;running=true;let session,renderer;try{session=await navigator.xr.requestSession(mode,mode==='immersive-ar'?{requiredFeatures:['hit-test'],optionalFeatures:['anchors','hand-tracking']}:{optionalFeatures:['local-floor','hand-tracking']});session.addEventListener('end',()=>{running=false;renderer?.setAnimationLoop(null);renderer?.dispose();renderer?.domElement.remove();status.textContent='Experience ended.'},{once:true});const T=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');if(!running)return;renderer=new T.WebGLRenderer({alpha:true,antialias:true});renderer.xr.enabled=true;renderer.setSize(1,1);const scene=new T.Scene(),camera=new T.PerspectiveCamera(65,1,.05,100);if(mode==='immersive-vr'){scene.background=new T.Color(0x080611);const grid=new T.GridHelper(30,30,0xe7bd6b,0x48365c);scene.add(grid)}const group=new T.Group();group.position.set(0,1.3,-2);scene.add(group);const gold=new T.MeshStandardMaterial({color:0xb39157,metalness:.55,roughness:.35});
+const dark=new T.MeshStandardMaterial({color:0x44301d,roughness:.25,metalness:.2});
+const add=(geometry,material,x,y,z)=>{const item=new T.Mesh(geometry,material);item.position.set(x,y,z);group.add(item);return item};
+const watch=document.getElementById('xr-product').value==='AEVORYX';
+const productParts=[];
+let miniatureCamera,miniatureLight,tableMonitor,tableTexture;
+if(watch){
+  add(new T.BoxGeometry(.07,.25,.018),dark,0,.15,0);
+  add(new T.CylinderGeometry(.075,.075,.026,40),gold,0,.15,.02).rotation.x=Math.PI/2;
+  add(new T.CylinderGeometry(.059,.059,.028,40),dark,0,.15,.027).rotation.x=Math.PI/2;
+}else{
+  add(new T.BoxGeometry(.16,.19,.085),dark,0,.12,0);
+  add(new T.CylinderGeometry(.043,.043,.068,24),gold,0,.24,0);
+}
+productParts.push(...group.children);
+if(table){
+  const board=new T.MeshStandardMaterial({color:0x302b26,roughness:.68});
+  add(new T.BoxGeometry(.58,.026,.36),board,0,0,0);
+  miniatureCamera=add(new T.BoxGeometry(.11,.072,.095),dark,-.20,.05,.09);
+  add(new T.CylinderGeometry(.028,.028,.07,24),gold,-.14,.055,.065).rotation.z=Math.PI/2;
+  add(new T.CylinderGeometry(.014,.014,.23,12),gold,.20,.12,-.08);
+  const panel=add(new T.BoxGeometry(.11,.075,.012),new T.MeshBasicMaterial({color:0xffe1a4}),.20,.24,-.08);
+  panel.rotation.y=-.65;
+  miniatureLight=panel;
+  tableTexture=new T.WebGLRenderTarget(320,180);
+  tableMonitor=add(new T.PlaneGeometry(.16,.09),new T.MeshBasicMaterial({map:tableTexture.texture}),.18,.105,.16);
+  const monitorCamera=new T.PerspectiveCamera(51,16/9,.015,4);
+  session.addEventListener('end',()=>tableTexture.dispose(),{once:true});
+  tableMonitor.userData.camera=monitorCamera;
+}
+const viewerRig=new T.Group();viewerRig.add(camera);scene.add(viewerRig);
+scene.add(new T.HemisphereLight(0xffedcb,0x483b34,2));
+const key=new T.DirectionalLight(document.getElementById('director-light').value==='Daylight'?0xd9ebff:0xffd4a0,2);
+key.position.set(2,4,3);scene.add(key);
+let studioVideo,screen;
+const clips=['/media/muvesa-opening-web.mp4'];
+let currentClip=0;
+const screenings=[];
+if(mode==='immersive-vr'){
+  const exhibits=['AELORYA','AEVORYX','AURON X1','VORELYXA'];
+  const artwork=['4GEeTekDApo','iCN6_sAJq3I','wS5DsvsRn7E','hrtqJLRfBJ0'];
+  for(let i=0;i<exhibits.length;i++){
+    const canvas=document.createElement('canvas');
+    canvas.width=480;canvas.height=270;
+    const ctx=canvas.getContext('2d');
+    const texture=new T.CanvasTexture(canvas);
+    const paint=image=>{ctx.fillStyle='#171511';ctx.fillRect(0,0,480,270);if(image)ctx.drawImage(image,0,0,480,270);ctx.fillStyle='#080808df';ctx.fillRect(0,209,480,61);ctx.fillStyle='#f1dbb4';ctx.font='28px sans-serif';ctx.fillText(exhibits[i],19,249);texture.needsUpdate=true};
+    paint();
+    const image=new Image();image.crossOrigin='anonymous';image.onload=()=>paint(image);
+    image.src='https://i.ytimg.com/vi/'+artwork[i]+'/hqdefault.jpg';
+    const panel=new T.Mesh(new T.PlaneGeometry(1.65,.93),new T.MeshBasicMaterial({map:texture}));
+    const a=(i-1.5)*.68;panel.position.set(Math.sin(a)*3,1.45,-Math.cos(a)*3);panel.lookAt(0,1.45,0);scene.add(panel);
+  }
+  studioVideo=document.createElement('video');studioVideo.src=clips[0];
+  studioVideo.muted=true;studioVideo.playsInline=true;
+  screen=new T.Mesh(new T.PlaneGeometry(1.7,.96),new T.MeshBasicMaterial({map:new T.VideoTexture(studioVideo)}));
+  screen.scale.setScalar(1.4);
+  screen.position.set(0,2.65,-3.2);scene.add(screen);
+  clips.forEach((clip,index)=>{
+    const card=document.createElement('canvas');
+    card.width=256;card.height=96;
+    const ink=card.getContext('2d');
+    ink.fillStyle='#251a11';ink.fillRect(0,0,256,96);
+    ink.strokeStyle='#d6b980';ink.lineWidth=5;ink.strokeRect(2.5,2.5,251,91);
+    ink.fillStyle='#f9e5bf';ink.textAlign='center';ink.font='28px sans-serif';
+    ink.fillText('Play studio film',128,59);
+    const panel=new T.Mesh(new T.PlaneGeometry(.74,.28),new T.MeshBasicMaterial({map:new T.CanvasTexture(card)}));
+    panel.position.set((index-1)*.8,1.83,-3.17);
+    panel.userData.index=index;screenings.push(panel);scene.add(panel);
+  });
+  session.addEventListener('end',()=>studioVideo.pause(),{once:true});
+}
+renderer.xr.setReferenceSpaceType('local');await renderer.xr.setSession(session);const space=await session.requestReferenceSpace('local');let hit=null,placed=false,pose=null,anchor=null;const reticle=new T.Mesh(new T.RingGeometry(.12,.15,48).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xe7bd6b}));reticle.visible=false;reticle.matrixAutoUpdate=false;scene.add(reticle);if(mode==='immersive-ar'&&session.requestHitTestSource){try{hit=await session.requestHitTestSource({space:await session.requestReferenceSpace('viewer')});group.visible=false}catch{}}const raycaster=new T.Raycaster();
+session.addEventListener('select',async event=>{if(studioVideo){
+  const aim=event.frame.getPose(event.inputSource.targetRaySpace,space);
+  if(aim){
+    const {position,orientation}=aim.transform;
+    const origin=new T.Vector3(position.x,position.y,position.z).add(viewerRig.position);
+    const direction=new T.Vector3(0,0,-1).applyQuaternion(new T.Quaternion(orientation.x,orientation.y,orientation.z,orientation.w));
+    raycaster.set(origin,direction);
+    const choice=raycaster.intersectObjects(screenings)[0]?.object.userData.index;
+    if(choice!==undefined){if(choice!==currentClip){currentClip=choice;studioVideo.src=clips[choice]}else studioVideo.currentTime=0;await studioVideo.play().catch(()=>{});return}
+  }
+  if(studioVideo.paused)await studioVideo.play().catch(()=>{});else studioVideo.pause();return
+}
+if(!table&&placed){
+  group.rotation.y+=Math.PI/5;
+  const finishes=[0xb39157,0xb7bcc1,0x9d6849];
+  group.userData.finish=((group.userData.finish??0)+1)%finishes.length;
+  gold.color.setHex(finishes[group.userData.finish]);return
+}if(table&&placed){const step=(group.userData.stageStep??0)+1;group.userData.stageStep=step;miniatureCamera.position.z=[.09,.16,.23][step%3];miniatureLight.position.x=step%2?.20:-.20;productParts.forEach(part=>part.rotation.z=(step%3-1)*.12);return}if(hit&&pose){group.position.set(pose.transform.position.x,pose.transform.position.y,pose.transform.position.z);group.visible=true;placed=true;try{anchor?.delete();anchor=await lastHit?.createAnchor?.()}catch{}}else{group.scale.multiplyScalar(group.scale.x>1.4?.65:1.15)}});let lastHit=null;session.addEventListener('end',()=>{hit?.cancel();anchor?.delete()},{once:true});renderer.setAnimationLoop((time,frame)=>{if(frame&&hit){lastHit=frame.getHitTestResults(hit)[0];pose=lastHit?.getPose(space);reticle.visible=!!pose;if(pose)reticle.matrix.fromArray(pose.transform.matrix)}if(frame&&anchor&&placed){const p=frame.getPose(anchor.anchorSpace,space);if(p)group.position.set(p.transform.position.x,p.transform.position.y,p.transform.position.z)}if(mode==='immersive-vr'){
+  for(const input of session.inputSources){
+    const axes=input.gamepad?.axes;
+    if(!axes?.length)continue;
+    const strafe=axes[axes.length-2]||0,forward=axes[axes.length-1]||0;
+    if(Math.abs(strafe)>.22)viewerRig.position.x=T.MathUtils.clamp(viewerRig.position.x+strafe*.035,-2.6,2.6);
+    if(Math.abs(forward)>.22)viewerRig.position.z=T.MathUtils.clamp(viewerRig.position.z+forward*.035,-1.5,3.5);
+  }
+}if(tableMonitor&&group.visible){const monitorCamera=tableMonitor.userData.camera; const from=group.localToWorld(new T.Vector3(miniatureCamera.position.x,.17,miniatureCamera.position.z));monitorCamera.position.copy(from);monitorCamera.lookAt(group.localToWorld(new T.Vector3(0,.14,0)));tableMonitor.visible=false;renderer.xr.enabled=false;renderer.setRenderTarget(tableTexture);renderer.render(scene,monitorCamera);renderer.setRenderTarget(null);renderer.xr.enabled=true;tableMonitor.visible=true;}renderer.render(scene,camera)});status.textContent=table?'Place the miniature set, then select again to cycle the staging and camera framing.':mode==='immersive-vr'?'Use the thumbstick to move and select Play studio film.':'Aim at a surface and select to place the product. Select again to turn it and change the finish.'}catch(e){if(session)try{await session.end()}catch{}running=false;status.textContent='Unable to start XR: '+e.message}}async function check(){if(!navigator.xr){status.textContent='WebXR is unavailable on this browser. Use the virtual gallery instead.';return}const results=await Promise.allSettled(['immersive-vr','immersive-ar'].map(m=>navigator.xr.isSessionSupported(m)));vr.disabled=!(results[0].status==='fulfilled'&&results[0].value);ar.disabled=!(results[1].status==='fulfilled'&&results[1].value);mr.disabled=ar.disabled;status.textContent=vr.disabled&&ar.disabled?'No immersive XR mode detected. Explore the virtual gallery instead.':'Compatible XR mode detected. Select an enabled experience.'}vr.onclick=()=>start('immersive-vr');ar.onclick=()=>start('immersive-ar');mr.onclick=()=>start('immersive-ar',true);check();</script></body></html>
