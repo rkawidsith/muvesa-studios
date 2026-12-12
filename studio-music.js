@@ -21,6 +21,7 @@
   const style = document.createElement('style');
   style.textContent = `
     .muvesa-music-toggle{position:fixed;z-index:95;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));min-height:44px;padding:8px 12px;border:1px solid #e9c891;background:#17101e;color:#ffecd2;border-radius:24px;font:600 .88rem/1.3 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 24px #0006}
+    .muvesa-music-toggle[hidden]{display:none}
     .muvesa-music-toggle[aria-pressed="true"]{background:#ead1a5;color:#201426}
     .muvesa-music-toggle:focus-visible{outline:2px solid white;outline-offset:3px}
     #lookaround .muvesa-music-toggle{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:5}
@@ -50,6 +51,7 @@
   }
 
   function draw() {
+    button.hidden = !introSkipped();
     const surface = cinema?.open ? cinema : document.body;
     if (button.parentElement !== surface) surface.append(button);
     button.setAttribute('aria-pressed', String(enabled));
