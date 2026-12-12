@@ -81,7 +81,7 @@
 
   function prepareMusic() {
     if (music.getAttribute('src')) return;
-    music.src = '/media/muvesa-ambient.mp3?v=clean-soul';
+    music.src = '/media/muvesa-ambient.mp3?v=clean-soul-soft';
     const start = Number(read(positionKey));
     if (start > 0) music.currentTime = start;
   }
