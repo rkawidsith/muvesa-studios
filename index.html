@@ -975,6 +975,9 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       const button=edition?.querySelector('[data-video]');
       const language=button?.dataset.adLanguage||(edition?.dataset.filmLanguage?new Intl.DisplayNames(['en'],{type:'language'}).of(edition.dataset.filmLanguage):entry.poster.dataset.adLanguage);
       const name=button?.dataset.title??entry.originalTitle;
+      const treatmentKey=new URLSearchParams(location.search).get('treatment');
+      const treatments={"golden":"Golden Hour","violet":"Midnight Violet","silver":"Silver Studio"};
+      const treatment=entry.originalId==='hrtqJLRfBJ0'&&Object.hasOwn(treatments,treatmentKey)?treatments[treatmentKey]:'';
       const project=get('form');
       const industry={skincare:'Skincare',hospitality:'Hospitality',watch:'Watches',auto:'Automotive',fragrance:'Fragrance',jewellery:'Jewellery',property:'Real estate'}[entry.card.dataset.type];
       if(industry&&!project.elements.Industry.value)project.elements.Industry.value=industry;
@@ -983,7 +986,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
         const objectives=project.elements.Objectives;
         if(previous!==undefined&&objectives.value!==previous)return;
         const translate=window.muvesaTranslate||((text)=>text);
-        previous=[translate('Campaign reference')+': '+name.split(' · ').map(translate).join(' · '),language?translate('Reference language')+': '+translate(language):'',url(referenceId,0),...saved.filter(item=>item.id===referenceId).map(item=>label(item.seconds)+(item.note?' — '+item.note:'')+' '+url(item.id,item.seconds))].filter(Boolean).join('\n');
+        previous=[translate('Campaign reference')+': '+name.split(' · ').map(translate).join(' · '),language?translate('Reference language')+': '+translate(language):'',treatment?translate('Chosen visual treatment')+': '+translate(treatment):'',url(referenceId,0),...saved.filter(item=>item.id===referenceId).map(item=>label(item.seconds)+(item.note?' — '+item.note:'')+' '+url(item.id,item.seconds))].filter(Boolean).join('\n');
         objectives.value=previous;
         if(language&&(!project.elements.Languages.value||project.elements.Languages.value===applyReference.language)){
           applyReference.language=translate(language);
@@ -1132,6 +1135,9 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     const finderKeys=["Find films for your brand","All industries","Open client screening"];
     const finderWords={"ta":["உங்கள் பிராண்டுக்கான படங்களைக் கண்டறியுங்கள்","அனைத்துத் துறைகள்","தேர்ந்தெடுத்த படங்களைத் திறக்கவும்"],"te":["మీ బ్రాండ్‌కు సరైన చిత్రాలు","అన్ని రంగాలు","ఎంచుకున్న చిత్రాలను తెరవండి"],"hi":["अपने ब्रांड के लिए फ़िल्में खोजें","सभी उद्योग","चुनी हुई फ़िल्में खोलें"],"es":["Encuentra películas para tu marca","Todos los sectores","Abrir selección"],"fr":["Trouvez des films pour votre marque","Tous les secteurs","Ouvrir la sélection"],"ar":["اعثر على أفلام تناسب علامتك","جميع القطاعات","افتح الأفلام المختارة"],"pt":["Encontre filmes para sua marca","Todos os setores","Abrir seleção"],"it":["Trova i film per il tuo marchio","Tutti i settori","Apri la selezione"],"kn":["ನಿಮ್ಮ ಬ್ರ್ಯಾಂಡ್‌ಗೆ ಸೂಕ್ತ ಚಿತ್ರಗಳನ್ನು ಹುಡುಕಿ","ಎಲ್ಲ ಉದ್ಯಮಗಳು","ಆಯ್ದ ಚಿತ್ರಗಳನ್ನು ತೆರೆಯಿರಿ"],"ml":["നിങ്ങളുടെ ബ്രാൻഡിന് ചേരുന്ന ചിത്രങ്ങൾ കണ്ടെത്തൂ","എല്ലാ മേഖലകളും","തിരഞ്ഞെടുത്ത ചിത്രങ്ങൾ തുറക്കുക"]};
     finderWords[code].forEach((value,index)=>words[finderKeys[index]]=value);
+    const treatmentKeys=["Golden Hour","Midnight Violet","Silver Studio","Chosen visual treatment"];
+    const treatmentCopy={"ta":["பொன்னொளி","நள்ளிரவு ஊதா","வெள்ளி ஸ்டூடியோ","தேர்ந்தெடுத்த காட்சிப் பாணி"],"te":["బంగారు వెలుగు","అర్ధరాత్రి ఊదా","సిల్వర్ స్టూడియో","ఎంచుకున్న దృశ్య శైలి"],"hi":["सुनहरी रोशनी","आधी रात का बैंगनी","सिल्वर स्टूडियो","चुना गया विज़ुअल ट्रीटमेंट"],"es":["Hora dorada","Violeta de medianoche","Estudio plateado","Tratamiento visual elegido"],"fr":["Heure dorée","Violet de minuit","Studio argenté","Traitement visuel choisi"],"ar":["الساعة الذهبية","بنفسجي منتصف الليل","الاستوديو الفضي","المعالجة البصرية المختارة"],"pt":["Hora dourada","Violeta da meia-noite","Estúdio prateado","Tratamento visual escolhido"],"it":["Ora dorata","Viola di mezzanotte","Studio argentato","Trattamento visivo scelto"],"kn":["ಚಿನ್ನದ ಬೆಳಕು","ಮಧ್ಯರಾತ್ರಿಯ ನೇರಳೆ","ಬೆಳ್ಳಿಯ ಸ್ಟುಡಿಯೋ","ಆಯ್ಕೆಮಾಡಿದ ದೃಶ್ಯ ಶೈಲಿ"],"ml":["സ്വർണവെളിച്ചം","അർധരാത്രി വയലറ്റ്","സിൽവർ സ്റ്റുഡിയോ","തിരഞ്ഞെടുത്ത ദൃശ്യശൈലി"]};
+    treatmentCopy[code].forEach((value,index)=>words[treatmentKeys[index]]=value);
     const markets=new Intl.DisplayNames([code],{type:'region'});
     const languages=new Intl.DisplayNames([code],{type:'language'});
     for(const [name,iso] of Object.entries(marketCodes))words[name]=markets.of(iso);
