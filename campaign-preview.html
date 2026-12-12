@@ -96,6 +96,7 @@
         active=last.world;selected=last.scene;
       }
     }catch{}
+    if(new URLSearchParams(location.search).get('from')==='aelorya'){active='resort';selected=0}
     const worldButtons=[...document.querySelectorAll('[data-world]')];
     function drawScene(){
       const world=worlds[active],scene=world.scenes[selected];
