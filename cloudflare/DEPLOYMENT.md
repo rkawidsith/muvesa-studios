@@ -25,3 +25,9 @@
 | XR | Existing AR bottle placement, VR opening-shot screening, and MR gallery launch paths are preserved. The 360° browser cinema uses CSS 3D. Test AR, VR, and MR on physical supported hardware. Full-length headset playback still needs a directly playable approved master. |
 | Cloudflare account | Account plan, GitHub connection, public Workers URL, TLS, compression and deployment monitoring are pending authenticated dashboard access. |
 | Remaining checks | Production Lighthouse, Safari/Firefox/Edge coverage, physical iOS/Android and headset checks, live video playback and actual enquiry delivery. |
+
+## Local Lighthouse result
+
+Lighthouse 12.6 simulated mobile audit on the local static build at the Film Worlds deep link. Performance **77**, Accessibility **100**, Best Practices **96**, SEO **69**. LCP **5.0 s**, CLS **0.004**, TBT **80 ms**. The build intentionally blocks indexing and the local server does not represent Cloudflare compression or edge latency. INP requires interaction and was not measured here.
+
+Deferring the opening video preload reduced transferred bytes for this deep link from **2,755 KiB** to **776 KiB**. The 95+ performance and 2.5-second LCP targets were not met in this run.
