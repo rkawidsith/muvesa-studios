@@ -29,6 +29,26 @@
   `;
   document.head.append(style);
 
+  const credit = document.createElement('p');
+  credit.className = 'muvesa-music-credit';
+  credit.style.cssText = 'font:0.78rem/1.5 system-ui,sans-serif;margin:16px 0;color:inherit';
+  const track = document.createElement('a');
+  track.href = 'https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1300033';
+  track.textContent = 'Clean Soul by Kevin MacLeod';
+  const license = document.createElement('a');
+  license.href = 'https://creativecommons.org/licenses/by/4.0/';
+  license.textContent = 'CC BY 4.0';
+  credit.append('Website music: ', track, ' · ', license, ' · Excerpt edited for looping and volume.');
+  const footer = document.querySelector('footer');
+  if (footer) footer.append(credit);
+  else {
+    const wrapper = document.createElement('footer');
+    wrapper.style.cssText = 'max-width:1140px;margin:0 auto;padding:0 16px 12px';
+    wrapper.append(credit);
+    document.body.append(wrapper);
+  }
+
+
   const cinema = document.getElementById('lookaround');
   const intro = document.getElementById('master-logo');
   const introStage = intro?.closest('#top');
@@ -61,7 +81,7 @@
 
   function prepareMusic() {
     if (music.getAttribute('src')) return;
-    music.src = '/media/muvesa-ambient.mp3?v=velvet-current';
+    music.src = '/media/muvesa-ambient.mp3?v=clean-soul';
     const start = Number(read(positionKey));
     if (start > 0) music.currentTime = start;
   }
