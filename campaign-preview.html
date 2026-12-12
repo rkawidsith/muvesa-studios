@@ -26,6 +26,7 @@
     .room{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:clamp(18px,4vw,46px);align-items:center;margin-top:32px}
     .screen{margin:0;aspect-ratio:16/9;background:#211428;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 20px 60px #0008}
     .screen img{width:100%;height:100%;display:block;object-fit:contain}
+    .screen img[data-max-width]{width:min(100%,var(--still-width));margin-inline:auto}
     .actions a{display:inline-flex;align-items:center}
     .scene-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;padding:0;margin:24px 0}
     .scene-list button{width:100%;height:100%;text-align:start}
@@ -49,7 +50,7 @@
     </div>
     <section aria-labelledby="scene-title">
       <div class="room">
-        <figure class="screen"><img id="scene-image" src="https://i.ytimg.com/vi/4GEeTekDApo/hqdefault.jpg" alt="AELORYA campaign frame" width="1280" height="720"></figure>
+        <figure class="screen"><img id="scene-image" src="/media/campaign-stills/aelorya-cover.webp" alt="AELORYA campaign frame" width="1280" height="720"></figure>
         <div>
           <h2 id="scene-title" aria-live="polite"></h2>
           <p id="scene-description"></p>
@@ -77,9 +78,9 @@
     const frame=time=>'/media/vorelyxa/director-'+time+'.jpg';
     const worlds={
       resort:{id:'4GEeTekDApo',name:'AELORYA',url:'/campaigns/aelorya.html',scenes:[
-        {title:'Poolside close-up',image:artwork('4GEeTekDApo',1),note:'Bring the resort down to a human scale with a shared poolside detail.'},
-        {title:'Dinner composition',image:artwork('4GEeTekDApo',2),note:'Use an evening palette and an intimate two-shot to show what it feels like to stay.'},
-        {title:'Sunset two-shot',image:artwork('4GEeTekDApo',3),note:'Let a warm horizon surround the couple and give the destination a sense of escape.'}
+        {title:'Poolside close-up',image:'/media/campaign-stills/aelorya-1.webp',note:'Bring the resort down to a human scale with a shared poolside detail.'},
+        {title:'Dinner composition',image:'/media/campaign-stills/aelorya-2.webp',note:'Use an evening palette and an intimate two-shot to show what it feels like to stay.'},
+        {title:'Sunset two-shot',image:'/media/campaign-stills/aelorya-3.webp',note:'Let a warm horizon surround the couple and give the destination a sense of escape.'}
       ]},
       perfume:{id:'hrtqJLRfBJ0',name:'VORELYXA',url:'/campaigns/vorelyxa.html',scenes:[
         {title:'The opening drop',image:frame(0),time:0,note:'Open on a single drop framed in violet light.'},
@@ -87,9 +88,9 @@
         {title:'The bottle in detail',image:frame(22),time:22,note:'Let reflections trace the cap before the full product reveal.'}
       ]},
       auto:{id:'wS5DsvsRn7E',name:'AURON X1',url:'https://www.youtube.com/watch?v=wS5DsvsRn7E',scenes:[
-        {title:'Night front angle',image:artwork('wS5DsvsRn7E',1),note:'Use a front angle and restrained lighting to give the launch a confident opening.'},
-        {title:'Blue-hour profile',image:artwork('wS5DsvsRn7E',2),note:'Use a profile view and cool light to show the vehicle’s form.'},
-        {title:'Warm open-road frame',image:artwork('wS5DsvsRn7E',3),note:'Finish the launch with open space, motion and warm light.'}
+        {title:'Night front angle',image:'/media/campaign-stills/auron-1.webp',note:'Use a front angle and restrained lighting to give the launch a confident opening.'},
+        {title:'Blue-hour profile',image:'/media/campaign-stills/auron-2.webp',note:'Use a profile view and cool light to show the vehicle’s form.'},
+        {title:'Warm open-road frame',image:'/media/campaign-stills/auron-3.webp',note:'Finish the launch with open space, motion and warm light.'}
       ]}
     };
     let active='resort',selected=0;
@@ -104,7 +105,11 @@
     function drawScene(){
       const world=worlds[active],scene=world.scenes[selected];
       try{sessionStorage.setItem('muvesa-preview-scene',JSON.stringify({world:active,scene:selected}));}catch{}
-      get('scene-image').src=scene.image;
+      const image=get('scene-image');
+      image.src=scene.image;
+      const limit=active==='perfume'?(scene.time===14?640:400):0;
+      image.toggleAttribute('data-max-width',Boolean(limit));
+      image.style.setProperty('--still-width',limit+'px');
       get('scene-image').alt=world.name+' campaign frame';
       get('scene-title').textContent=world.name+' · '+scene.title;
       get('scene-description').textContent=scene.note;
