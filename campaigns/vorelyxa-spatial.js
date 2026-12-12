@@ -1,6 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-export function mount({root,status,moments}){
+export function mount({root,status,moments,curated=false}){
   const find=id=>root.querySelector('#'+id);
   const model=find('inside-model'), yaw=find('inside-yaw'), wall=find('inside-wall');
   let preview, active=false;
@@ -77,6 +77,15 @@ export function mount({root,status,moments}){
     const line=(text,x,y,width=690)=>ctx.fillText(text,x,y,width);
     ctx.fillStyle='#f3dfbb';ctx.font='42px Georgia';line(item.title,34,82);
     ctx.font='34px sans-serif';line(Math.floor(item.seconds/60)+':'+String(item.seconds%60).padStart(2,'0'),34,142);
+    if(curated) {
+      const still=new Image();
+      still.onload=()=>{
+        ctx.drawImage(still,30,112,400,225);
+        ctx.fillStyle='#f3dfbb';ctx.font='30px sans-serif';ctx.fillText('0:'+String(item.seconds).padStart(2,'0'),460,185);
+        tex.needsUpdate=true;
+      };
+      still.src='/media/vorelyxa/director-'+item.seconds+'.jpg';
+    }
     ctx.font='26px sans-serif';
     const note=item.note||'';line(note.slice(0,80),34,204);line(note.slice(80,160),34,247);
     const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
@@ -129,13 +138,13 @@ export function mount({root,status,moments}){
           const space=renderer.xr.getReferenceSpace();
           const pose=space&&frame?.getHitTestResults(hitSource)[0]?.getPose(space);
           marker.visible=!!pose;
-          if(pose){marker.position.copy(pose.transform.position);marker.quaternion.copy(pose.transform.orientation);marker.rotateX(-Math.PI/2);}
+          if(pose){marker.position.copy(pose.transform.position);marker.quaternion.copy(pose.transform.orientation);marker.rotateX(-Math.PI/2);if(curated&&!content.visible){content.position.copy(marker.position);content.visible=true}}
         };
-        controller.addEventListener('select',()=>{if(marker.visible){content.position.copy(marker.position);content.visible=true}});
+        controller.addEventListener('select',()=>{if(marker.visible&&!curated){content.position.copy(marker.position);content.visible=true}});
       }else{
         items.forEach((item,index)=>{const card=panel(item);card.position.x=(index-(items.length-1)/2)*.62;content.add(card)});
         content.position.set(0,0,-1.8);
-        controller.addEventListener('select',()=>{
+        if(!curated)controller.addEventListener('select',()=>{
           controller.getWorldPosition(content.position);
           const direction=new T.Vector3(0,0,-1).applyQuaternion(controller.getWorldQuaternion(new T.Quaternion()));
           content.position.addScaledVector(direction,1.4);
@@ -146,13 +155,14 @@ export function mount({root,status,moments}){
       if(finished)return;
       renderer.setAnimationLoop((_,frame)=>{update(frame);renderer.render(scene,camera)});
       if(clip)clip.play().catch(()=>{});
-      status.textContent=kind==='ar'?'Aim at a surface and tap to place the bottle.':vr?'Use Select to pause or resume the opening-shot preview.':'Use Select to move the reference wall.';
+      status.textContent=kind==='ar'?'Aim at a surface to reveal the bottle.':vr?'Use Select to pause or resume the opening-shot preview.':'View the curated gallery in your space.';
     }catch{
       if(session)await session.end().catch(()=>{});
       finish();fallback(kind);
     }
   }
   function fallback(kind){
+    if(curated)root.querySelector('#world-browser').open=true;
     if(kind==='ar')modelPreview();
     if(kind==='mr')browserWall();
     if(kind==='vr'){const video=document.querySelector('#inside-sound-picture');video.closest('details').open=true;video.controls=true;video.focus()}
