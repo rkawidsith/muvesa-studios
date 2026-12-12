@@ -119,6 +119,7 @@ html.cinema-active{overflow:hidden}
   <div class="shot-stage" id="shot-stage">
     <img id="shot-still" src="/media/vorelyxa/director-22.jpg" alt="VORELYXA campaign frame">
     <img class="shot-grade" id="shot-grade" src="/media/vorelyxa/director-22.jpg" alt="" hidden>
+    <video id="shot-audio-clip" controls playsinline hidden preload="none" aria-label="VORELYXA sound comparison preview"></video>
     <button type="button" data-shot="bottle" aria-pressed="true">Bottle</button>
     <button type="button" data-shot="light" aria-pressed="false">Light</button>
     <button type="button" data-shot="sound" aria-pressed="false">Sound</button>
@@ -132,8 +133,8 @@ html.cinema-active{overflow:hidden}
     <input id="shot-grade-slider" type="range" min="0" max="100" value="50">
   </div>
   <div class="shot-tools" id="shot-sound-tools" hidden>
-    <video id="shot-audio-clip" width="480" controls playsinline preload="none" aria-label="VORELYXA sound comparison preview"></video>
     <button class="btn" type="button" id="shot-toggle-sound" aria-pressed="true">Sound on</button>
+    <span id="shot-playback-status" role="status"></span>
   </div>
   <div class="shot-actions">
     <button class="btn" type="button" id="shot-save">Use this as a reference</button>
@@ -425,6 +426,8 @@ html.cinema-active{overflow:hidden}
     const treatment=currentTreatment();
     shotStill.src='/media/vorelyxa/director-'+treatment.time+'.jpg';
     shotGrade.hidden=subject!=='light';
+    clip.hidden=subject!=='sound';
+    get('shot-playback-status').textContent='';
     get('shot-description').textContent=treatment.note;
     shotButtons.forEach(button=>{
       const active=button.dataset.shot===subject;
@@ -436,7 +439,20 @@ html.cinema-active{overflow:hidden}
     else if(!clip.getAttribute('src'))clip.src='/preview-media/vorelyxa-shot-1.mp4';
     shotResult.textContent='';
   }
-  shotButtons.forEach(button=>button.onclick=()=>{subject=button.dataset.shot;drawExplorer()});
+  shotButtons.forEach(button=>button.onclick=()=>{
+    subject=button.dataset.shot;
+    drawExplorer();
+    if(subject!=='sound')return;
+    clip.muted=false;
+    if(clip.volume===0)clip.volume=1;
+    if(clip.ended)clip.currentTime=0;
+    updateSound();
+    clip.play().catch(error=>{
+      if(subject==='sound'&&error.name!=='AbortError'){
+        get('shot-playback-status').textContent='Select Play on the preview to hear the original sound.';
+      }
+    });
+  });
   matchFrame.onclick=()=>{macro=!macro;drawExplorer()};
   gradeSlider.oninput=()=>{
     get('shot-stage').style.setProperty('--warm',gradeSlider.value+'%');
