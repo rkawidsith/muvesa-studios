@@ -239,8 +239,7 @@ body.client-screening-mode>#top,.client-screening-mode #screening-finder{display
 </style><style>
 #premiere-world .world-caption{position:static}
 #premiere-world .world-enter{display:inline-block;color:#fff0cf;padding:11px 4px;min-height:44px;text-underline-offset:.38em;text-decoration-color:#ebc789a0}
-#premiere-world .world-enter::after{content:"";position:absolute;inset:0;z-index:1}
-#premiere-world:focus-within .world-enter::after{outline:2px solid #f4d39c;outline-offset:-3px}
+#premiere-world .world-enter:focus-visible{outline:2px solid #f4d39c;outline-offset:3px}
 #campaign-worlds{scroll-margin-top:84px}
 </style><style>
 #work .poster .play{display:grid;place-items:center;position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);inline-size:clamp(42px,6vw,64px);block-size:clamp(42px,6vw,64px);pointer-events:none;background:#090710b0;border:1px solid #fff8}
@@ -419,7 +418,7 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   </div>
   <a class="btn" href="#brief" data-interface="3">Start a project</a>
 </section>
-<section class="chapter" id="process"><div class="eyebrow">04 / Behind the frame</div><h2>From thought to motion.</h2><div class="process"><div><span class="eyebrow">01</span><h3>Discover</h3><p>Audience, product, market and commercial objectives.</p></div><div><span class="eyebrow">02</span><h3>Define</h3><p>Concept, script, visual treatment and scope approval.</p></div><div><span class="eyebrow">03</span><h3>Create</h3><p>Visual production, editing, voice and sound.</p></div><div><span class="eyebrow">04</span><h3>Refine</h3><p>Review, quality checks and agreed revisions.</p></div><div><span class="eyebrow">05</span><h3>Deliver</h3><p>Approved masters and contracted adaptations.</p></div></div></section><section class="chapter" id="estimate"><div class="eyebrow">Campaign planning / Indicative budget</div><div class="split"><div><h2>Make ambition measurable.</h2><p class="lead">Explore a planning estimate before requesting a tailored proposal. No payment or commitment required.</p><p class="quiet">Estimates exclude applicable taxes, third-party licences, unusual revisions and paid media. These are illustrative studio planning rates, not binding offers.</p></div><div class="estimate"><div class="eyebrow">Estimated production budget · USD</div><output aria-live="polite" id="estimate-value">$4,350</output><div class="fields"><label>Duration<select id="est-duration"><option value="15">15 seconds</option><option selected="" value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></label><label>Production treatment<select id="est-quality"><option value="1">Professional</option><option selected="" value="1.5">Premium</option><option value="2.2">Signature luxury</option></select></label><label class="wide">Languages: <span id="est-count">1</span><input id="est-languages" max="31" min="1" type="range" value="1"/></label><label class="wide">Delivery formats<select id="est-formats"><option value="0">One format (16:9 or 9:16)</option><option value="400">Multiple formats</option></select></label><a class="btn wide" href="#brief" id="estimate-apply">Apply estimate to project brief ↗</a></div></div></div></section><section class="chapter brief" id="brief">
+<section class="chapter" id="process"><div class="eyebrow">04 / Behind the frame</div><h2>From thought to motion.</h2><div class="process"><div><span class="eyebrow">01</span><h3>Discover</h3><p>Audience, product, market and commercial objectives.</p></div><div><span class="eyebrow">02</span><h3>Define</h3><p>Concept, script, visual treatment and scope approval.</p></div><div><span class="eyebrow">03</span><h3>Create</h3><p>Visual production, editing, voice and sound.</p></div><div><span class="eyebrow">04</span><h3>Refine</h3><p>Review, quality checks and agreed revisions.</p></div><div><span class="eyebrow">05</span><h3>Deliver</h3><p>Approved masters and contracted adaptations.</p></div></div></section><section class="chapter" id="estimate"><div class="eyebrow">Campaign planning / Indicative budget</div><div class="split"><div><h2>Make ambition measurable.</h2><p class="lead">Explore a planning estimate before requesting a tailored proposal. No payment or commitment required.</p><p class="quiet">Estimates exclude applicable taxes, third-party licences, unusual revisions and paid media. These are illustrative studio planning rates, not binding offers.</p></div><div class="estimate"><div class="eyebrow">Estimated production budget · USD</div><output aria-live="polite" id="estimate-value">$4,350</output><div class="fields"><label>Duration<select id="est-duration"><option value="15">15 seconds</option><option selected="" value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></label><label>Production treatment<select id="est-quality"><option value="1">Professional</option><option selected="" value="1.5">Premium</option><option value="2.2">Signature luxury</option></select></label><label class="wide">Languages: <span id="est-count">1</span><input id="est-languages" max="31" min="1" type="range" value="1"/></label><label class="wide">Delivery formats<select id="est-formats"><option value="0">One format (16:9 or 9:16)</option><option value="400">Multiple formats</option></select></label><a class="btn wide" href="#brief" id="estimate-apply">Apply estimate to project brief ↗</a></div></div></div></section><section class="chapter brief" id="brief"><a id="brief-back-to-preview" href="/campaign-preview.html" hidden>← Back to Campaign Preview</a>
 <div class="reference-shortlist" id="film-references" hidden>
   <h2 data-interface="40">Saved film references</h2>
   <ul id="moment-list"></ul>
@@ -1159,6 +1158,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const referenceParams=new URLSearchParams(location.search);
   const referenceId=referenceParams.get('reference');
   const includeCollection=referenceParams.get('collection')==='1';
+  get('brief-back-to-preview').hidden=!includeCollection;
   if(referenceId){
     const entry=workCards.find(card=>card.originalId===referenceId||card.links.some(li=>li.querySelector('[data-video]')?.dataset.video===referenceId));
     if(entry){
@@ -1523,10 +1523,10 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   <button type="button" data-cinema-stop="1">AELORYA</button>
   <button type="button" data-cinema-stop="2">LYUM</button>
   <button type="button" data-cinema-stop="3">Studio</button>
-  <a href="/campaign-preview.html">Campaign Preview</a>
+  <a href="/campaign-preview.html" id="lookaround-preview">Campaign Preview</a>
   <a href="#brief" id="lookaround-brief">Project brief</a>
 </nav>
-<div class="lookaround-bar"><button class="btn" id="lookaround-left" type="button" aria-label="Look left">←</button><div><strong id="lookaround-name" aria-live="polite">VORELYXA</strong><a id="lookaround-film" href="/campaigns/vorelyxa.html" data-interface="16">Watch full ad</a></div><button class="btn" id="lookaround-right" type="button" aria-label="Look right">→</button></div>
+<div class="lookaround-bar"><button class="btn" id="lookaround-left" type="button" aria-label="Look left">←</button><div><strong id="lookaround-name" aria-live="polite">VORELYXA</strong><a id="lookaround-film" href="/campaigns/vorelyxa.html">Open campaign</a></div><button class="btn" id="lookaround-right" type="button" aria-label="Look right">→</button></div>
 </dialog><script>
 (()=>{
   const room=document.getElementById('lookaround'), launch=document.getElementById('lookaround-open');
@@ -1538,6 +1538,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const walls=[...view.querySelectorAll('.lookaround-wall')];
   const stops=[...room.querySelectorAll('[data-cinema-stop]')];
   const brief=document.getElementById('lookaround-brief');
+  const previewLink=document.getElementById('lookaround-preview');
   const studio=document.getElementById('lookaround-studio');
   studio.querySelector('img').src=document.querySelector('header a.brand img').src;
   let yaw=0,pitch=0,drag,suppressClick=false,opener=launch;
@@ -1550,20 +1551,36 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     stops.forEach((stop,index)=>stop.setAttribute('aria-current',String(index===active)));
     if(title.textContent!==name)title.textContent=name;
     film.hidden=!slug;
-    if(slug)film.href='/campaigns/'+slug+'.html';
+    if(slug){
+      const address='/campaigns/'+slug+'.html?from=cinema';
+      film.href=address;
+      walls[active].querySelector('a').href=address;
+    }
+    previewLink.href='/campaign-preview.html?cinema='+(slug||'studio');
   }
   function turn(step){yaw=(Math.round(yaw/90)+step)*90;pitch=0;draw()}
+  function openRoom(trigger,index=0){
+    opener=trigger;
+    room.returnValue="";yaw=index*90;pitch=0;draw();
+    room.showModal();
+    close.focus();
+  }
   function open(event){
     if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     event.preventDefault();
-    opener=event.currentTarget;
-    room.returnValue="";yaw=0;pitch=0;draw();
-    room.showModal();
-    close.focus();
+    openRoom(event.currentTarget);
   }
   launch.hidden=false;
   launch.addEventListener('click',open);
   document.querySelectorAll('[data-open-cinema]').forEach(link=>link.addEventListener('click',open));
+  const destination=new URL(location.href);
+  const requestedRoom=destination.searchParams.get('cinema');
+  const roomIndex=requestedRoom==='studio'?3:exhibits.findIndex(([,slug])=>slug&&slug===requestedRoom);
+  if(roomIndex>=0){
+    destination.searchParams.delete('cinema');
+    history.replaceState(history.state,'',destination);
+    openRoom(launch,roomIndex);
+  }
   close.onclick=()=>room.close();
   room.addEventListener('close',()=>{
     if(room.returnValue!=='section'){

@@ -35,7 +35,7 @@
   </style>
 </head>
 <body>
-  <header><a href="/">MUVESA STUDIOS</a><a href="/#campaign-worlds">360° cinema ↗</a></header>
+  <header><a href="/">MUVESA STUDIOS</a><a href="/#work">Portfolio</a><a id="preview-cinema" href="/?cinema=vorelyxa#campaign-worlds">← 360° cinema</a></header>
   <main>
     <h1>Campaign Preview Room</h1>
     <p>Choose what you want your audience to feel. Explore a scene and save the direction for your campaign.</p>
@@ -51,8 +51,8 @@
           <h2 id="scene-title" aria-live="polite"></h2>
           <p id="scene-description"></p>
           <div class="actions">
-            <a id="film-link" href="/campaigns/aelorya.html">Watch the campaign ↗</a>
-            <a id="craft-link" href="/campaigns/vorelyxa.html#shot-explorer" hidden>Explore the Director’s Cut ↗</a>
+            <a id="film-link" href="/campaigns/aelorya.html">Open campaign ↗</a>
+            <a id="craft-link" href="/campaigns/vorelyxa.html?from=preview#shot-explorer" hidden>Explore the Director’s Cut ↗</a>
           </div>
         </div>
       </div>
@@ -66,6 +66,10 @@
   </main>
   <script>
     const get=id=>document.getElementById(id);
+    const returnRoom=new URLSearchParams(location.search).get('cinema');
+    if(['vorelyxa','aelorya','lyum','studio'].includes(returnRoom)){
+      get('preview-cinema').href='/?cinema='+returnRoom+'#campaign-worlds';
+    }
     const artwork=(id,frame='hqdefault')=>'https://i.ytimg.com/vi/'+id+'/'+frame+'.jpg';
     const frame=time=>'/media/vorelyxa/director-'+time+'.jpg';
     const worlds={
@@ -86,14 +90,22 @@
       ]}
     };
     let active='resort',selected=0;
+    try{
+      const last=JSON.parse(sessionStorage.getItem('muvesa-preview-scene')||'null');
+      if(last&&Object.hasOwn(worlds,last.world)&&Number.isInteger(last.scene)&&worlds[last.world].scenes[last.scene]){
+        active=last.world;selected=last.scene;
+      }
+    }catch{}
     const worldButtons=[...document.querySelectorAll('[data-world]')];
     function drawScene(){
       const world=worlds[active],scene=world.scenes[selected];
+      try{sessionStorage.setItem('muvesa-preview-scene',JSON.stringify({world:active,scene:selected}));}catch{}
       get('scene-image').src=scene.image;
       get('scene-image').alt=world.name+' campaign frame';
       get('scene-title').textContent=world.name+' · '+scene.title;
       get('scene-description').textContent=scene.note;
-      get('film-link').href=world.url;
+      get('film-link').href=active==='auto'?world.url:world.url+'?from=preview';
+      get('film-link').textContent=active==='auto'?'Watch on YouTube ↗':'Open campaign ↗';
       get('craft-link').hidden=active!=='perfume';
       [...get('scene-list').querySelectorAll('button')].forEach((button,index)=>{
         button.setAttribute('aria-pressed',String(index===selected));
@@ -138,7 +150,7 @@
         if(openBrief)location.assign('/?reference='+encodeURIComponent(world.id)+'&collection=1#brief');
         else get('save-status').textContent=scene.title+' saved to your project references.';
       }catch{
-        get('save-status').textContent='Browser storage is unavailable. Choose “Watch the campaign” to keep exploring.';
+        get('save-status').textContent='Browser storage is unavailable. You can still open the campaign from this page.';
       }
     }
     get('save-look').addEventListener('click',()=>saveLook(false));
