@@ -64,7 +64,6 @@ try{
 #edit-order li { margin:7px 0; }
 #edit-order button { margin-left:6px; }
 #edition-preview { width:min(100%,480px); aspect-ratio:16/9; margin-top:10px; }
-#edition-preview[data-frame="vertical"] { width:min(100%,155px); aspect-ratio:9/16; }
 #lounge-preview { white-space:pre-wrap; overflow-wrap:anywhere; }
 @media(max-width:760px) { .experience-grid { grid-template-columns:1fr; } }
 </style><style>
@@ -517,7 +516,6 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
       <h3>Localization Suite</h3>
       <label>Published edition<select id="edition"><option value="4GEeTekDApo">AELORYA · English</option><option value="iCN6_sAJq3I">AEVORYX · Telugu</option></select></label>
       <button class="btn" id="edition-play" type="button">Watch complete ad</button>
-      <label>Framing preview<select id="edition-frame"><option value="wide">Landscape · 16:9</option><option value="vertical">Vertical crop · 9:16</option></select></label>
       <img id="edition-preview" alt="Framing preview of the selected campaign thumbnail" loading="lazy" width="480" height="270">
     </article>
     <article class="experience-panel" id="localization-comparison">
@@ -1083,12 +1081,11 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   };
   drawOrder();
 
-  const edition = get('edition'), framing = get('edition-frame'), editionPreview = get('edition-preview');
+  const edition = get('edition'), editionPreview = get('edition-preview');
   function updateEdition() {
     editionPreview.src = thumbnail(edition.value,'hqdefault');
-    editionPreview.dataset.frame = framing.value;
   }
-  edition.onchange = framing.onchange = updateEdition;
+  edition.onchange = updateEdition;
   get('edition-play').onclick = () => watch(edition.value);
   updateEdition();
 
