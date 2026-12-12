@@ -59,15 +59,18 @@
       ? 'Music is queued to play after the intro or film audio.' : '';
   }
 
+  function prepareMusic() {
+    if (music.getAttribute('src')) return;
+    music.src = '/media/muvesa-ambient.mp3?v=velvet-current';
+    const start = Number(read(positionKey));
+    if (start > 0) music.currentTime = start;
+  }
+
   function sync() {
     if (!enabled || !introSkipped() || document.hidden || audioInUse()) {
       music.pause();
     } else if (music.paused && !pending && !blocked && !failed) {
-      if (!music.getAttribute('src')) {
-        music.src = '/media/muvesa-ambient.mp3?v=velvet-current';
-        const start = Number(read(positionKey));
-        if (start > 0) music.currentTime = start;
-      }
+      prepareMusic();
       pending = music.play().then(() => {
         if (enabled) write(key, 'on');
       }).catch(error => {
@@ -91,6 +94,14 @@
   });
 
   if (!introSkipped()) {
+    const bufferMusic = () => {
+      if (!enabled) return;
+      music.preload = 'auto';
+      prepareMusic();
+    };
+    if (!intro.paused) bufferMusic();
+    else intro.addEventListener('playing', bufferMusic, {once: true});
+
     const introObserver = new MutationObserver(() => {
       if (introSkipped()) {
         introObserver.disconnect();
