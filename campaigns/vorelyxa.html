@@ -97,7 +97,51 @@ html.cinema-active{overflow:hidden}
 #campaign-play .screen-play::before{content:"";width:0;height:0;border-top:clamp(5px,1vw,11px) solid transparent;border-bottom:clamp(5px,1vw,11px) solid transparent;border-left:clamp(9px,1.65vw,18px) solid #fff;transform:translateX(2px)}
 #campaign-play #play-label{font-size:clamp(.68rem,1.4vw,1rem);padding:4px 10px;inset:auto 50% 6px auto;max-width:94%;overflow-wrap:anywhere}
 #cinema-shell.cinema-focused::before{opacity:.6}
-</style></head><body><header><a href="/">MUVESA STUDIOS</a><a id="campaign-work" href="/#work">Selected work</a><label><span data-copy="4">Website language</span><select id="page-language"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option><option value="te" lang="te">తెలుగు</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="ar" lang="ar">العربية</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ta" lang="ta">தமிழ்</option><option value="kn" lang="kn">ಕನ್ನಡ</option><option value="ml" lang="ml">മലയാളം</option></select></label></header><main><p id="campaign-category">Fragrance</p><h1>VORELYXA — The Invisible Has Power</h1><div class="controls"><label><span data-copy="7">Video language</span> <select id="edition-language"><option>English</option></select></label></div><div id="cinema-shell"><div id="campaign-player" class="player"><button type="button" id="campaign-play"><img alt="" id="campaign-poster" width="480" height="270" src="https://i.ytimg.com/vi/hrtqJLRfBJ0/maxresdefault.jpg"><i class="screen-play" aria-hidden="true"></i><span id="play-label" data-copy="16">Watch full ad</span></button></div><div class="view-controls"><button class="btn" id="cinema-toggle" type="button" hidden>Cinema view</button><button class="btn" id="cinema-resume" type="button" hidden>Resume</button><button class="btn" type="button" id="feeling-open" aria-expanded="false" aria-controls="feeling-panel" hidden>I want this feeling</button></div><form id="feeling-panel" hidden><div class="feeling-heading"><strong id="feeling-prompt"></strong><button type="button" class="btn" id="feeling-close"></button></div><label><span data-copy="36"></span><input name="Time" required pattern="[0-9]{1,3}:[0-5][0-9]" placeholder="0:24"></label><div class="feeling-tags" aria-labelledby="feeling-prompt"><button type="button" class="btn" data-feeling-tag="1" aria-pressed="false"></button><button type="button" class="btn" data-feeling-tag="2" aria-pressed="false"></button><button type="button" class="btn" data-feeling-tag="3" aria-pressed="false"></button><button type="button" class="btn" data-feeling-tag="4" aria-pressed="false"></button><button type="button" class="btn" data-feeling-tag="5" aria-pressed="false"></button></div><button type="submit" class="btn main-action" data-copy="38">Save moment</button></form><span class="feeling-status" id="feeling-status" role="status"></span></div><div class="controls"><a class="btn main-action" id="campaign-enquiry" href="/?reference=hrtqJLRfBJ0#brief" data-copy="47">Create a campaign like this</a><a id="campaign-youtube" href="https://www.youtube.com/watch?v=hrtqJLRfBJ0" data-copy="34">Open the video on YouTube</a></div><details id="feeling-shortlist" hidden><summary></summary><ul></ul></details><p id="campaign-hint">Film and saved moments will carry into your enquiry.</p><details><summary data-copy="35">Save a film moment</summary><form id="campaign-mark"><label><span data-copy="36">Time shown in the player</span><input name="Time" placeholder="0:24" pattern="[0-9]{1,3}:[0-5][0-9]" required></label><label><span data-copy="37">What caught your eye?</span><input name="Note" maxlength="180"></label><button class="btn" type="submit" data-copy="38">Save moment</button></form><button id="campaign-time" type="button" class="btn" data-copy="48">Use current video time</button><p id="campaign-status" role="status"></p></details><section class="notes"><h2 id="campaign-director">Director’s note</h2><p id="campaign-note">Selective focus isolates the bottle. A silhouette against falling water and gold and violet accents suggest the fragrance through movement and light.</p><details id="director-cut"><summary data-copy="54">From the director’s desk</summary><div class="director-frames" id="director-shots"></div></details></section><details id="inside-film" open><summary>Step Inside the Film</summary><div class="inside-body">
+
+#shot-explorer{max-width:960px;margin:3rem auto;scroll-margin-top:5rem}
+#shot-explorer h2{margin:0 0 .75rem}
+.shot-stage{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:16/9;background:#171020;border:1px solid #ceb18770}
+.shot-stage img,.shot-stage video,.shot-grade{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.shot-stage [hidden]{display:none}
+.shot-grade{pointer-events:none;clip-path:inset(0 calc(100% - var(--warm,50%)) 0 0);filter:sepia(.5) saturate(1.35) contrast(1.12)}
+.shot-stage [data-shot]{position:absolute;z-index:1;min-height:44px;padding:.3rem .8rem;color:#fff4df;background:#160e20ed;border:1px solid #eacd97;border-radius:20px;cursor:pointer;font:inherit}
+.shot-stage [data-shot][aria-pressed="true"]{background:#ebcd98;color:#160e20}
+.shot-stage [data-shot="bottle"]{top:69%;left:40%}
+.shot-stage [data-shot="light"]{top:16%;left:12%}
+.shot-stage [data-shot="sound"]{top:16%;right:12%}
+.shot-tools,.shot-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}
+.shot-tools video{max-width:100%}
+.shot-tools input{max-width:100%;accent-color:#ebcd98}
+.shot-tools[hidden],.shot-actions [hidden]{display:none}
+</style></head><body><header><a href="/">MUVESA STUDIOS</a><a id="campaign-work" href="/#work">Selected work</a><label><span data-copy="4">Website language</span><select id="page-language"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option><option value="te" lang="te">తెలుగు</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="ar" lang="ar">العربية</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ta" lang="ta">தமிழ்</option><option value="kn" lang="kn">ಕನ್ನಡ</option><option value="ml" lang="ml">മലയാളം</option></select></label></header><main><p id="campaign-category">Fragrance</p><h1>VORELYXA — The Invisible Has Power</h1><div class="controls"><label><span data-copy="7">Video language</span> <select id="edition-language"><option>English</option></select></label></div><div id="cinema-shell"><div id="campaign-player" class="player"><button type="button" id="campaign-play"><img alt="" id="campaign-poster" width="480" height="270" src="https://i.ytimg.com/vi/hrtqJLRfBJ0/maxresdefault.jpg"><i class="screen-play" aria-hidden="true"></i><span id="play-label" data-copy="16">Watch full ad</span></button></div><div class="view-controls"><button class="btn" id="cinema-toggle" type="button" hidden>Cinema view</button><button class="btn" id="cinema-resume" type="button" hidden>Resume</button><button class="btn" type="button" id="feeling-open" aria-expanded="false" aria-controls="feeling-panel" hidden>I want this feeling</button></div><form id="feeling-panel" hidden><div class="feeling-heading"><strong id="feeling-prompt"></strong><button type="button" class="btn" id="feeling-close"></button></div><label><span data-copy="36"></span><input name="Time" required pattern="[0-9]{1,3}:[0-5][0-9]" placeholder="0:24"></label><div class="feeling-tags" aria-labelledby="feeling-prompt"><button type="button" class="btn" data-feeling-tag="1" aria-pressed="false"></button><button type="button" class="btn" data-feeling-tag="2" aria-pressed="false"></button><button type="button" class="btn" data-feeling-tag="3" aria-pressed="false"></button><button type="button" class="btn" data-feeling-tag="4" aria-pressed="false"></button><button type="button" class="btn" data-feeling-tag="5" aria-pressed="false"></button></div><button type="submit" class="btn main-action" data-copy="38">Save moment</button></form><span class="feeling-status" id="feeling-status" role="status"></span></div><div class="controls"><a class="btn main-action" id="campaign-enquiry" href="/?reference=hrtqJLRfBJ0#brief" data-copy="47">Create a campaign like this</a><a id="campaign-youtube" href="https://www.youtube.com/watch?v=hrtqJLRfBJ0" data-copy="34">Open the video on YouTube</a></div><details id="feeling-shortlist" hidden><summary></summary><ul></ul></details><p id="campaign-hint">Film and saved moments will carry into your enquiry.</p><details><summary data-copy="35">Save a film moment</summary><form id="campaign-mark"><label><span data-copy="36">Time shown in the player</span><input name="Time" placeholder="0:24" pattern="[0-9]{1,3}:[0-5][0-9]" required></label><label><span data-copy="37">What caught your eye?</span><input name="Note" maxlength="180"></label><button class="btn" type="submit" data-copy="38">Save moment</button></form><button id="campaign-time" type="button" class="btn" data-copy="48">Use current video time</button><p id="campaign-status" role="status"></p></details><section class="notes"><h2 id="campaign-director">Director’s note</h2><a class="btn" href="#shot-explorer">Explore the shot ↓</a><p id="campaign-note">Selective focus isolates the bottle. A silhouette against falling water and gold and violet accents suggest the fragrance through movement and light.</p><details id="director-cut"><summary data-copy="54">From the director’s desk</summary><div class="director-frames" id="director-shots"></div></details></section>
+<section id="shot-explorer" aria-labelledby="shot-explorer-heading">
+  <h2 id="shot-explorer-heading">Interactive Director’s Cut</h2>
+  <div class="shot-stage" id="shot-stage">
+    <img id="shot-still" src="/media/vorelyxa/director-22.jpg" alt="VORELYXA campaign frame">
+    <img class="shot-grade" id="shot-grade" src="/media/vorelyxa/director-22.jpg" alt="" hidden>
+    <button type="button" data-shot="bottle" aria-pressed="true">Bottle</button>
+    <button type="button" data-shot="light" aria-pressed="false">Light</button>
+    <button type="button" data-shot="sound" aria-pressed="false">Sound</button>
+  </div>
+  <p id="shot-description" aria-live="polite">The close-up uses reflections along the metal cap to define the bottle.</p>
+  <div class="shot-tools" id="shot-bottle-tools">
+    <button class="btn" type="button" id="shot-toggle-frame" aria-pressed="false">Compare with the opening macro</button>
+  </div>
+  <div class="shot-tools" id="shot-light-tools" hidden>
+    <label for="shot-grade-slider">Original and warm color grade</label>
+    <input id="shot-grade-slider" type="range" min="0" max="100" value="50">
+  </div>
+  <div class="shot-tools" id="shot-sound-tools" hidden>
+    <video id="shot-audio-clip" width="480" controls playsinline preload="none" aria-label="VORELYXA sound comparison preview"></video>
+    <button class="btn" type="button" id="shot-toggle-sound" aria-pressed="true">Sound on</button>
+  </div>
+  <div class="shot-actions">
+    <button class="btn" type="button" id="shot-save">Use this as a reference</button>
+    <a id="shot-brief" href="/?reference=hrtqJLRfBJ0#brief" hidden>Open project brief ↗</a>
+  </div>
+  <p id="shot-result" role="status"></p>
+</section>
+<details id="inside-film" open><summary>Step Inside the Film</summary><div class="inside-body">
 <h2>VORELYXA</h2>
 <div class="inside-grid">
 <article><button class="btn" type="button" data-scene="0"><img loading="lazy" alt="" width="320" height="180" src="/media/vorelyxa/director-0.jpg">0:00 · The opening drop</button></article>
@@ -360,6 +404,59 @@ html.cinema-active{overflow:hidden}
     showMoments();
     return true;
   }
+
+  const explorer=get('shot-explorer');
+  const shotButtons=[...explorer.querySelectorAll('[data-shot]')];
+  const shotStill=get('shot-still'), shotGrade=get('shot-grade'), clip=get('shot-audio-clip');
+  const matchFrame=get('shot-toggle-frame'), matchSound=get('shot-toggle-sound'), gradeSlider=get('shot-grade-slider');
+  const shotResult=get('shot-result'), shotBrief=get('shot-brief');
+  let subject='bottle', macro=false;
+  const treatments={
+    bottle:{time:22,note:'Bottle detail at 0:22. Reflections define the metal cap.'},
+    light:{time:22,note:'Compare the original bottle close-up with a warmer color grade.'},
+    sound:{time:0,note:'Compare the opening excerpt with its original sound mix on and off.'}
+  };
+  function currentTreatment(){
+    if(subject==='bottle'&&macro)return {time:0,note:'Opening macro at 0:00. Tight framing gives the first drop scale.'};
+    if(subject==='light')return {...treatments.light,note:treatments.light.note+' Warm comparison coverage: '+gradeSlider.value+'%.'};
+    return treatments[subject];
+  }
+  function drawExplorer(){
+    const treatment=currentTreatment();
+    shotStill.src='/media/vorelyxa/director-'+treatment.time+'.jpg';
+    shotGrade.hidden=subject!=='light';
+    get('shot-description').textContent=treatment.note;
+    shotButtons.forEach(button=>{
+      const active=button.dataset.shot===subject;
+      button.setAttribute('aria-pressed',String(active));
+      get('shot-'+button.dataset.shot+'-tools').hidden=!active;
+    });
+    matchFrame.setAttribute('aria-pressed',String(macro));
+    if(subject!=='sound')clip.pause();
+    else if(!clip.getAttribute('src'))clip.src='/preview-media/vorelyxa-shot-1.mp4';
+    shotResult.textContent='';
+  }
+  shotButtons.forEach(button=>button.onclick=()=>{subject=button.dataset.shot;drawExplorer()});
+  matchFrame.onclick=()=>{macro=!macro;drawExplorer()};
+  gradeSlider.oninput=()=>{
+    get('shot-stage').style.setProperty('--warm',gradeSlider.value+'%');
+    get('shot-description').textContent=currentTreatment().note;
+    shotResult.textContent='';
+  };
+  function updateSound(){
+    const audible=!clip.muted&&clip.volume>0;
+    matchSound.setAttribute('aria-pressed',String(audible));
+    matchSound.textContent=audible?'Sound on':'Sound off';
+  }
+  matchSound.onclick=()=>{clip.muted=!clip.muted;updateSound()};
+  clip.addEventListener('volumechange',updateSound);
+  get('shot-save').onclick=()=>{
+    const {time,note}=currentTreatment();
+    const saved=storeMoment(time,note,true,editions[0][0]);
+    shotResult.textContent=saved?'Reference saved. Open the project brief to include it.':'Browser storage is unavailable.';
+    if(saved)shotBrief.hidden=false;
+  };
+  drawExplorer();
   const inside=get('inside-film'), insideStatus=get('inside-status');
   const showList=get('inside-shared-films');
   const requested=(new URLSearchParams(location.search).get('screening')||'').split(',').slice(0,3);
