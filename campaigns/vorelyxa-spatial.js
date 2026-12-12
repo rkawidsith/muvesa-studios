@@ -27,6 +27,24 @@ export function mount({root,status,moments}){
     if(alpha)renderer.setClearColor(0x000000,0);
     return renderer;
   }
+  function bottleFallback(){
+    const stage=document.createElement('div'), shape=document.createElement('div');
+    stage.setAttribute('role','img');stage.setAttribute('aria-label','Stylized VORELYXA bottle');
+    stage.style.cssText='height:260px;max-width:520px;display:grid;place-items:center;perspective:650px;background:radial-gradient(ellipse at center,#38204a,#0e0913);overflow:hidden';
+    shape.style.cssText='position:relative;width:106px;height:132px;transform-style:preserve-3d';
+    const colors=['linear-gradient(120deg,#2b103c,#815399 48%,#25102f)','#48235f','linear-gradient(60deg,#6a4081,#271232)','#48235f'];
+    const transforms=['translateZ(33px)','rotateY(90deg) translateZ(53px)','rotateY(180deg) translateZ(33px)','rotateY(-90deg) translateZ(53px)'];
+    colors.forEach((color,index)=>{
+      const side=document.createElement('div');side.style.cssText='position:absolute;inset:0;border:1px solid #ad86bb;border-radius:8px;background:'+color+';transform:'+transforms[index]+';display:grid;place-items:center;color:#ffdea6;font:14px Georgia';
+      if(index===1||index===3){side.style.width='66px';side.style.left='20px'}
+      if(index===0)side.textContent='VORELYXA';
+      shape.append(side);
+    });
+    const cap=document.createElement('div');cap.style.cssText='position:absolute;width:65px;height:29px;top:-29px;left:20px;border-radius:50% 50% 28% 28%;background:linear-gradient(90deg,#775331,#e2c19e,#8e6644)';
+    shape.append(cap);stage.append(shape);model.append(stage);
+    const draw=()=>{shape.style.transform='rotateX(-9deg) rotateY('+Number(yaw.value)+'deg)'};
+    yaw.addEventListener('input',draw);draw();preview=stage;
+  }
   function modelPreview(){
     model.hidden=false;if(preview)return;
     try{
@@ -36,7 +54,7 @@ export function mount({root,status,moments}){
       const draw=()=>{object.rotation.y=T.MathUtils.degToRad(Number(yaw.value));renderer.render(scene,camera)};
       renderer.domElement.setAttribute('aria-label','Stylized VORELYXA bottle preview');
       model.append(renderer.domElement);yaw.addEventListener('input',draw);draw();preview=renderer;
-    }catch{status.textContent='3D preview is unavailable on this browser.'}
+    }catch{bottleFallback();status.textContent='Lightweight bottle preview.'}
   }
   function referenceItems(){
     return moments().filter(item=>/^[-\w]{11}$/.test(item.id)).slice(0,3);
