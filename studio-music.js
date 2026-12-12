@@ -11,7 +11,7 @@
   const music = new Audio();
   music.loop = true;
   music.preload = 'none';
-  music.volume = 0.48;
+  music.volume = 0.88;
 
   const button = document.createElement('button');
   button.type = 'button';
@@ -35,8 +35,6 @@
   const introSkipped = () => !intro || introStage?.inert ||
     document.documentElement.classList.contains('skip-premiere');
   let enabled = read(key) === 'on' || Boolean(intro && read(key) !== 'off');
-  let cueReady = introSkipped();
-  let cueTimer;
   let pending = null;
   let blocked = false;
   let failed = false;
@@ -54,15 +52,15 @@
     button.hidden = !introSkipped();
     const surface = cinema?.open ? cinema : document.body;
     if (button.parentElement !== surface) surface.append(button);
-    button.setAttribute('aria-pressed', String(enabled));
+    button.setAttribute('aria-pressed', String(enabled && !blocked && !failed));
     button.textContent = failed ? '♪ Retry music' : !enabled || blocked ? '♪ Play music'
       : '♪ Pause music';
-    button.title = enabled && !blocked && (!cueReady || audioInUse())
+    button.title = enabled && !blocked && (!introSkipped() || audioInUse())
       ? 'Music is queued to play after the intro or film audio.' : '';
   }
 
   function sync() {
-    if (!enabled || !cueReady || document.hidden || audioInUse()) {
+    if (!enabled || !introSkipped() || document.hidden || audioInUse()) {
       music.pause();
     } else if (music.paused && !pending && !blocked && !failed) {
       if (!music.getAttribute('src')) {
@@ -92,22 +90,11 @@
     sync();
   });
 
-  function releaseCue() {
-    clearTimeout(cueTimer);
-    cueReady = true;
-    sync();
-  }
-
-  if (!cueReady) {
-    const scheduleCue = () => {
-      if (!cueReady && cueTimer === undefined) cueTimer = setTimeout(releaseCue, 1100);
-    };
-    intro.addEventListener('playing', scheduleCue, {once: true});
-    if (!intro.paused && intro.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) scheduleCue();
+  if (!introSkipped()) {
     const introObserver = new MutationObserver(() => {
       if (introSkipped()) {
         introObserver.disconnect();
-        releaseCue();
+        sync();
       }
     });
     introObserver.observe(introStage, {attributes: true, attributeFilter: ['inert']});
@@ -115,7 +102,7 @@
   }
 
   function retryAfterInteraction(event) {
-    if (!blocked || !enabled || !cueReady || button.contains(event.target) || audioInUse()) return;
+    if (!blocked || !enabled || !introSkipped() || button.contains(event.target) || audioInUse()) return;
     blocked = false;
     sync();
   }
