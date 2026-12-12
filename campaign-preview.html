@@ -57,7 +57,10 @@
         </div>
       </div>
       <ul id="scene-list" class="scene-list" aria-label="Campaign scenes"></ul>
-      <button class="primary" id="brief-button" type="button">Create a campaign like this</button>
+      <div class="actions">
+        <button id="save-look" type="button">Save this look</button>
+        <button class="primary" id="brief-button" type="button">Create a campaign like this</button>
+      </div>
       <p id="save-status" role="status"></p>
     </section>
   </main>
@@ -119,23 +122,28 @@
       const fallback=artwork(worlds[active].id);
       if(get('scene-image').getAttribute('src')!==fallback)get('scene-image').src=fallback;
     });
-    get('brief-button').addEventListener('click',()=>{
+    function saveLook(openBrief){
       const world=worlds[active],scene=world.scenes[selected],key='muvesa-film-references';
       const seconds=scene.time??0, note=scene.title+' — '+scene.note;
       try{
         const saved=JSON.parse(localStorage.getItem(key)||'[]');
         const references=Array.isArray(saved)?saved.filter(item=>item&&typeof item.id==='string'):[];
-        const prior=references.find(item=>item.id===world.id&&item.seconds===seconds);
+        const matches=item=>item.id===world.id&&item.seconds===seconds&&
+          (scene.time!==undefined ? item.fullFilm!==true : item.scene===scene.title);
+        const prior=references.find(matches);
         const previous=typeof prior?.note==='string'?prior.note:'';
         const combined=previous.includes(note)?previous:[note,previous].filter(Boolean).join(' · ');
-        const record={id:world.id,title:world.name,seconds,fullFilm:scene.time===undefined,note:combined.slice(0,180)};
-        localStorage.setItem(key,JSON.stringify([record,...references.filter(item=>item.id!==world.id||item.seconds!==seconds)].slice(0,20)));
-        location.assign('/?reference='+encodeURIComponent(world.id)+'#brief');
+        const record={id:world.id,title:world.name,seconds,fullFilm:scene.time===undefined,scene:scene.title,note:combined.slice(0,180)};
+        localStorage.setItem(key,JSON.stringify([record,...references.filter(item=>!matches(item))].slice(0,20)));
+        if(openBrief)location.assign('/?reference='+encodeURIComponent(world.id)+'&collection=1#brief');
+        else get('save-status').textContent=scene.title+' saved to your project references.';
       }catch{
         get('save-status').textContent='Browser storage is unavailable. Choose “Watch the campaign” to keep exploring.';
       }
-    });
+    }
+    get('save-look').addEventListener('click',()=>saveLook(false));
+    get('brief-button').addEventListener('click',()=>saveLook(true));
     drawWorld();
   </script>
-</body>
+<script src="/studio-music.js?v=1" defer></script></body>
 </html>

@@ -1,0 +1,107 @@
+(() => {
+  const key = 'muvesa-music-enabled';
+  const positionKey = 'muvesa-music-position';
+  const read = name => {
+    try { return sessionStorage.getItem(name); } catch { return null; }
+  };
+  const write = (name, value) => {
+    try { sessionStorage.setItem(name, value); } catch {}
+  };
+
+  const music = new Audio();
+  music.loop = true;
+  music.preload = 'none';
+  music.volume = 0.48;
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'muvesa-music-toggle';
+  button.setAttribute('aria-label', 'Studio music');
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .muvesa-music-toggle{position:fixed;z-index:95;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));min-height:44px;padding:8px 12px;border:1px solid #e9c891;background:#17101e;color:#ffecd2;border-radius:24px;font:600 .88rem/1.3 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 24px #0006}
+    .muvesa-music-toggle[aria-pressed="true"]{background:#ead1a5;color:#201426}
+    .muvesa-music-toggle:focus-visible{outline:2px solid white;outline-offset:3px}
+    #lookaround .muvesa-music-toggle{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:5}
+    @media(max-width:460px){#lookaround .muvesa-music-toggle{top:68px;bottom:auto}}
+  `;
+  document.head.append(style);
+
+  const cinema = document.getElementById('lookaround');
+  let enabled = read(key) === 'on';
+  let pending = null;
+  let blocked = false;
+  let failed = false;
+
+  function audioInUse() {
+    const screen = document.querySelector('#screen[open], #studio-showreel[open]');
+    const embedded = document.querySelector('iframe[src*="youtube-nocookie.com/embed/"],iframe[src*="youtube.com/embed/"]');
+    const native = [...document.querySelectorAll('video, audio')].some(media =>
+      !media.paused && !media.ended && !media.muted && media.volume > 0
+    );
+    return Boolean(screen || embedded || native);
+  }
+
+  function draw() {
+    const surface = cinema?.open ? cinema : document.body;
+    if (button.parentElement !== surface) surface.append(button);
+    button.setAttribute('aria-pressed', String(enabled));
+    button.textContent = failed ? '♪ Retry music' : !enabled || blocked ? '♪ Play music'
+      : music.paused && audioInUse() ? '♪ Music paused for film' : '♪ Music on';
+  }
+
+  function sync() {
+    if (!enabled || document.hidden || audioInUse()) {
+      music.pause();
+    } else if (music.paused && !pending && !blocked && !failed) {
+      if (!music.getAttribute('src')) {
+        music.src = '/media/muvesa-ambient.mp3';
+        const start = Number(read(positionKey));
+        if (start > 0) music.currentTime = start;
+      }
+      pending = music.play().catch(error => {
+        blocked = error.name === 'NotAllowedError';
+        failed = !blocked && error.name !== 'AbortError';
+      }).finally(() => {
+        pending = null;
+        draw();
+      });
+    }
+    draw();
+  }
+
+  button.addEventListener('click', () => {
+    enabled = blocked || failed || !enabled;
+    blocked = false;
+    failed = false;
+    if (enabled && music.error) music.load();
+    write(key, enabled ? 'on' : 'off');
+    sync();
+  });
+
+  ['play', 'pause', 'ended', 'volumechange', 'close'].forEach(type => {
+    document.addEventListener(type, sync, true);
+  });
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('pageshow', () => {
+    enabled = read(key) === 'on' || enabled && read(key) !== 'off';
+    sync();
+  });
+  window.addEventListener('pagehide', () => {
+    if (music.currentTime > 0) write(positionKey, String(music.currentTime));
+    music.pause();
+  });
+
+  const observer = new MutationObserver(records => {
+    const playerChanged = records.some(record => record.type === 'attributes' ||
+      [...record.addedNodes, ...record.removedNodes].some(node =>
+        node.nodeType === 1 && (node.matches('iframe,video,audio') || node.querySelector('iframe,video,audio'))
+      ));
+    if (playerChanged) sync();
+  });
+  observer.observe(document.body, {
+    subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'open']
+  });
+  sync();
+})();
