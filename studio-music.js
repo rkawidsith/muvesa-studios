@@ -29,7 +29,13 @@
   document.head.append(style);
 
   const cinema = document.getElementById('lookaround');
-  let enabled = read(key) === 'on';
+  const intro = document.getElementById('master-logo');
+  const introStage = intro?.closest('#top');
+  const introSkipped = () => !intro || introStage?.inert ||
+    document.documentElement.classList.contains('skip-premiere');
+  let enabled = read(key) === 'on' || Boolean(intro && read(key) !== 'off');
+  let cueReady = introSkipped();
+  let cueTimer;
   let pending = null;
   let blocked = false;
   let failed = false;
@@ -48,19 +54,23 @@
     if (button.parentElement !== surface) surface.append(button);
     button.setAttribute('aria-pressed', String(enabled));
     button.textContent = failed ? '♪ Retry music' : !enabled || blocked ? '♪ Play music'
-      : music.paused && audioInUse() ? '♪ Music paused for film' : '♪ Music on';
+      : '♪ Pause music';
+    button.title = enabled && !blocked && (!cueReady || audioInUse())
+      ? 'Music is queued to play after the intro or film audio.' : '';
   }
 
   function sync() {
-    if (!enabled || document.hidden || audioInUse()) {
+    if (!enabled || !cueReady || document.hidden || audioInUse()) {
       music.pause();
     } else if (music.paused && !pending && !blocked && !failed) {
       if (!music.getAttribute('src')) {
-        music.src = '/media/muvesa-ambient.mp3';
+        music.src = '/media/muvesa-ambient.mp3?v=soft-intro';
         const start = Number(read(positionKey));
         if (start > 0) music.currentTime = start;
       }
-      pending = music.play().catch(error => {
+      pending = music.play().then(() => {
+        if (enabled) write(key, 'on');
+      }).catch(error => {
         blocked = error.name === 'NotAllowedError';
         failed = !blocked && error.name !== 'AbortError';
       }).finally(() => {
@@ -79,6 +89,35 @@
     write(key, enabled ? 'on' : 'off');
     sync();
   });
+
+  function releaseCue() {
+    clearTimeout(cueTimer);
+    cueReady = true;
+    sync();
+  }
+
+  if (!cueReady) {
+    const scheduleCue = () => {
+      if (!cueReady && cueTimer === undefined) cueTimer = setTimeout(releaseCue, 1100);
+    };
+    intro.addEventListener('playing', scheduleCue, {once: true});
+    if (!intro.paused && intro.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) scheduleCue();
+    const introObserver = new MutationObserver(() => {
+      if (introSkipped()) {
+        introObserver.disconnect();
+        releaseCue();
+      }
+    });
+    introObserver.observe(introStage, {attributes: true, attributeFilter: ['inert']});
+    introObserver.observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
+  }
+
+  function retryAfterInteraction(event) {
+    if (!blocked || !enabled || !cueReady || button.contains(event.target) || audioInUse()) return;
+    blocked = false;
+    sync();
+  }
+  document.addEventListener('click', retryAfterInteraction);
 
   ['play', 'pause', 'ended', 'volumechange', 'close'].forEach(type => {
     document.addEventListener(type, sync, true);
