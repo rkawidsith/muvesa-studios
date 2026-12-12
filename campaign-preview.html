@@ -30,6 +30,9 @@
     .scene-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;padding:0;margin:24px 0}
     .scene-list button{width:100%;height:100%;text-align:start}
     .scene-list span{display:block;font-size:.82rem;margin-top:5px}
+    body[data-preview-world="resort"]{--gold:#ffdbad;--line:#8bccc87a;background:radial-gradient(ellipse at top,#24494d,#10191e 65%)}
+    body[data-preview-world="perfume"]{--gold:#efd0ff;--line:#c5a0e07d;background:radial-gradient(ellipse at top,#422e56,#140f1b 65%)}
+    body[data-preview-world="auto"]{--gold:#ccedff;--line:#89bed97a;background:radial-gradient(ellipse at top,#304663,#10151f 65%)}
     [hidden]{display:none!important}
     @media(max-width:700px){.room{grid-template-columns:1fr}}
   </style>
@@ -114,6 +117,7 @@
       get('save-status').textContent='';
     }
     function drawWorld(){
+      document.body.dataset.previewWorld=active;
       const world=worlds[active];
       worldButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.world===active)));
       get('scene-list').replaceChildren(...world.scenes.map((scene,index)=>{
