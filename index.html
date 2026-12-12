@@ -286,6 +286,7 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 .lookaround-view[data-dragging]{cursor:grabbing}
 .lookaround-screen{cursor:pointer;display:grid;justify-items:center;gap:12px;text-decoration:none}
 .lookaround-screen:is(:hover,:focus-visible) img{border-color:#ffe5ad;box-shadow:0 0 50px #f8cd7690}
+.lookaround-wall .lookaround-studio-logo{width:clamp(160px,39vw,390px);height:auto;aspect-ratio:auto;object-fit:contain;border:0;box-shadow:none;filter:drop-shadow(0 0 22px #e8bc6650)}
 .lookaround-screen:focus-visible,.lookaround-map :focus-visible{outline:2px solid #ffe5ad;outline-offset:4px}
 .lookaround-map{position:absolute;z-index:4;inset:auto 0 clamp(95px,15vh,135px);display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding:0 10px;pointer-events:none}
 .lookaround-map :is(button,a){pointer-events:auto;display:inline-grid;place-items:center;min-height:44px;padding:4px 10px;border:1px solid #efd79990;border-radius:6px;background:#150c20;color:#ffe1b0;font:inherit;font-size:.8rem;text-decoration:none;cursor:pointer}
@@ -1456,7 +1457,12 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
 <div class="lookaround-view" id="lookaround-view">
 <div class="lookaround-room">
 <div class="lookaround-wall" style="--face:0deg"><a class="lookaround-screen" href="/campaigns/vorelyxa.html" aria-label="Explore VORELYXA"><img draggable="false" src="https://i.ytimg.com/vi/hrtqJLRfBJ0/maxresdefault.jpg" loading="lazy" alt="" width="1280" height="720"><span>VORELYXA</span></a></div><div class="lookaround-wall" style="--face:90deg"><a class="lookaround-screen" href="/campaigns/aelorya.html" aria-label="Explore AELORYA"><img draggable="false" src="https://i.ytimg.com/vi/4GEeTekDApo/maxresdefault.jpg" loading="lazy" alt="" width="1280" height="720"><span>AELORYA</span></a></div><div class="lookaround-wall" style="--face:180deg"><a class="lookaround-screen" href="/campaigns/lyum.html" aria-label="Explore LYUM"><img draggable="false" src="https://i.ytimg.com/vi/dOQeRgbV6GE/maxresdefault.jpg" loading="lazy" alt="" width="1280" height="720"><span>LYUM</span></a></div>
-<div class="lookaround-wall" style="--face:270deg"><span>MUVESA STUDIOS</span></div>
+<div class="lookaround-wall" style="--face:270deg">
+  <a class="lookaround-screen" id="lookaround-studio" href="#studio" aria-label="Explore MUVESA Studios">
+    <img class="lookaround-studio-logo" alt="MUVESA STUDIOS" draggable="false">
+    <span>Explore the studio ↗</span>
+  </a>
+</div>
 <div class="lookaround-floor"></div><div class="lookaround-ceiling"></div>
 </div></div>
 <div class="lookaround-top"><p id="lookaround-help">Drag, swipe, or use the arrow keys to look around. Select a screen to open its campaign.</p><button class="btn" id="lookaround-close" type="button" data-interface="33">Close</button></div>
@@ -1479,6 +1485,8 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const walls=[...view.querySelectorAll('.lookaround-wall')];
   const stops=[...room.querySelectorAll('[data-cinema-stop]')];
   const brief=document.getElementById('lookaround-brief');
+  const studio=document.getElementById('lookaround-studio');
+  studio.querySelector('img').src=document.querySelector('header a.brand img').src;
   let yaw=0,pitch=0,drag,suppressClick=false,opener=launch;
   function draw(){
     view.style.setProperty('--yaw',-yaw+'deg');
@@ -1505,17 +1513,18 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   document.querySelectorAll('[data-open-cinema]').forEach(link=>link.addEventListener('click',open));
   close.onclick=()=>room.close();
   room.addEventListener('close',()=>{
-    if(room.returnValue!=='brief'){
+    if(room.returnValue!=='section'){
       const destination=opener.getClientRects().length?opener:launch;
       destination.focus({preventScroll:true});
     }
   });
-  brief.onclick=()=>{
-    room.close('brief');
-    const heading=document.querySelector('#brief h2');
+  [brief,studio].forEach(link=>link.addEventListener('click',event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    room.close('section');
+    const heading=document.querySelector(link.hash+' h2');
     heading?.setAttribute('tabindex','-1');
     heading?.focus({preventScroll:true});
-  };
+  }));
   stops.forEach((stop,index)=>{stop.onclick=()=>{
     const current=Math.round(yaw/90);
     const step=((index-current+2)%4+4)%4-2;
