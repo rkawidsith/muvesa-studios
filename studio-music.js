@@ -64,7 +64,7 @@
       music.pause();
     } else if (music.paused && !pending && !blocked && !failed) {
       if (!music.getAttribute('src')) {
-        music.src = '/media/muvesa-ambient.mp3?v=afterglow';
+        music.src = '/media/muvesa-ambient.mp3?v=velvet-current';
         const start = Number(read(positionKey));
         if (start > 0) music.currentTime = start;
       }
