@@ -1272,6 +1272,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   }
   function render(code,strings){
     dictionary=strings;
+    document.title='MUVESA STUDIOS — '+lookup('The Infinite Creative Universe');
     observation?.disconnect();
     document.body.dir=code==='ar'?'rtl':'ltr';
     document.querySelectorAll('main [lang="en"],main [data-original-language]').forEach(node=>{
@@ -1318,6 +1319,25 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     const openingCopy={"ta":["ஒலியுடன் தொடக்கப் படத்தைப் பாருங்கள்","தவிர்","படம் கிடைக்கவில்லை. காட்சியகத்திற்குச் செல்லுங்கள்."],"te":["ధ్వనితో ప్రారంభ చిత్రాన్ని చూడండి","దాటవేయండి","చిత్రం అందుబాటులో లేదు. చిత్రాల ప్రదర్శనకు వెళ్లండి."],"hi":["आवाज़ के साथ शुरुआती फ़िल्म चलाएँ","छोड़ें","फ़िल्म उपलब्ध नहीं है। गैलरी पर जाएँ।"],"es":["Ver la apertura con sonido","Saltar","El vídeo no está disponible. Continúa a la galería."],"fr":["Lancer le film d’ouverture avec le son","Passer","Le film est indisponible. Continuez vers la galerie."],"ar":["شاهد فيلم الافتتاح مع الصوت","تخطّ","الفيلم غير متاح. تابع إلى المعرض."],"pt":["Ver a abertura com som","Pular","O filme está indisponível. Continue até a galeria."],"it":["Guarda l’apertura con audio","Salta","Il film non è disponibile. Vai alla galleria."],"kn":["ಧ್ವನಿಯೊಂದಿಗೆ ಆರಂಭಿಕ ಚಿತ್ರವನ್ನು ನೋಡಿ","ಮುಂದಕ್ಕೆ ಹೋಗಿ","ಚಿತ್ರ ಲಭ್ಯವಿಲ್ಲ. ಗ್ಯಾಲರಿಗೆ ಮುಂದುವರಿಯಿರಿ."],"ml":["ശബ്ദത്തോടെ തുടക്കചിത്രം കാണൂ","ഒഴിവാക്കുക","ചിത്രം ലഭ്യമല്ല. ഗാലറിയിലേക്ക് പോകൂ."]};
     openingCopy[code].forEach((value,index)=>words[openingKeys[index]]=value);
     words['Film worlds']={"ta":"திரைப்பட உலகங்கள்","te":"చిత్ర ప్రపంచాలు","hi":"फ़िल्मी दुनिया","es":"Mundos de cine","fr":"Univers cinématographiques","ar":"عوالم الأفلام","pt":"Mundos de cinema","it":"Mondi cinematografici","kn":"ಚಲನಚಿತ್ರ ಲೋಕಗಳು","ml":"സിനിമാലോകങ്ങൾ"}[code];
+    const navigationKeys=[
+      '360° Cinema','Campaign Preview','Enter the 360° cinema','Watch the showreel',
+      'Find a campaign style','Project brief','Cinema destinations','MUVESA Studios showreel',
+      'Studio music','♪ Play music','♪ Pause music','♪ Retry music',
+      'The Infinite Creative Universe','Look left','Look right','Explore the studio ↗'
+    ];
+    const navigationCopy={
+      ta:'360° திரையரங்கம்|விளம்பர முன்னோட்டம்|360° திரையரங்கிற்குள் செல்லுங்கள்|படைப்புத் தொகுப்பைப் பாருங்கள்|விளம்பரப் பாணியைத் தேர்ந்தெடுங்கள்|திட்டக் குறிப்பு|திரையரங்கப் பகுதிகள்|MUVESA Studios படைப்புத் தொகுப்பு|ஸ்டுடியோ இசை|♪ இசையை இயக்குங்கள்|♪ இசையை இடைநிறுத்துங்கள்|♪ இசையை மீண்டும் முயலுங்கள்|எல்லையற்ற படைப்புலகம்|இடப்பக்கம் பாருங்கள்|வலப்பக்கம் பாருங்கள்|ஸ்டுடியோவை அறியுங்கள் ↗',
+      te:'360° సినిమా|ప్రచార చిత్రాల ప్రివ్యూ|360° సినిమాలోకి వెళ్లండి|వీడియో సంకలనం చూడండి|ప్రచార శైలిని ఎంచుకోండి|ప్రాజెక్ట్ వివరణ|సినిమా విభాగాలు|MUVESA Studios వీడియో సంకలనం|స్టూడియో సంగీతం|♪ సంగీతాన్ని ప్లే చేయండి|♪ సంగీతాన్ని పాజ్ చేయండి|♪ సంగీతాన్ని మళ్లీ ప్రయత్నించండి|అనంత సృజనాత్మక ప్రపంచం|ఎడమవైపు చూడండి|కుడివైపు చూడండి|స్టూడియోను చూడండి ↗',
+      hi:'360° सिनेमा|अभियान की झलक|360° सिनेमा में जाएँ|शोरील देखें|अभियान की शैली चुनें|प्रोजेक्ट की रूपरेखा|सिनेमा के अनुभाग|MUVESA Studios शोरील|स्टूडियो संगीत|♪ संगीत चलाएँ|♪ संगीत रोकें|♪ संगीत फिर चलाएँ|असीम रचनात्मक संसार|बाईं ओर देखें|दाईं ओर देखें|स्टूडियो देखें ↗',
+      es:'Cine 360°|Vista previa de campañas|Entrar al cine 360°|Ver el vídeo de presentación|Elegir un estilo de campaña|Brief del proyecto|Secciones del cine|Vídeo de presentación de MUVESA Studios|Música del estudio|♪ Reproducir música|♪ Pausar música|♪ Reintentar la música|El universo creativo infinito|Mirar a la izquierda|Mirar a la derecha|Explorar el estudio ↗',
+      fr:'Cinéma à 360°|Aperçu des campagnes|Entrer dans le cinéma à 360°|Voir la bande démo|Choisir un style de campagne|Brief du projet|Espaces du cinéma|Bande démo de MUVESA Studios|Musique du studio|♪ Écouter la musique|♪ Mettre la musique en pause|♪ Relancer la musique|L’univers créatif infini|Regarder à gauche|Regarder à droite|Découvrir le studio ↗',
+      ar:'سينما 360°|معاينة الحملات|ادخل سينما 360°|شاهد عرض الأعمال|اختر أسلوب الحملة|موجز المشروع|أقسام السينما|عرض أعمال MUVESA Studios|موسيقى الاستوديو|♪ شغّل الموسيقى|♪ أوقف الموسيقى مؤقتًا|♪ أعد محاولة تشغيل الموسيقى|عالم الإبداع اللامحدود|انظر إلى اليسار|انظر إلى اليمين|استكشف الاستوديو ↗',
+      pt:'Cinema 360°|Prévia de campanhas|Entrar no cinema 360°|Ver o vídeo de apresentação|Escolher um estilo de campanha|Briefing do projeto|Seções do cinema|Vídeo de apresentação da MUVESA Studios|Música do estúdio|♪ Reproduzir música|♪ Pausar música|♪ Tentar reproduzir novamente|O universo criativo infinito|Olhar para a esquerda|Olhar para a direita|Explorar o estúdio ↗',
+      it:'Cinema a 360°|Anteprima delle campagne|Entra nel cinema a 360°|Guarda lo showreel|Scegli uno stile per la campagna|Brief del progetto|Sezioni del cinema|Showreel di MUVESA Studios|Musica dello studio|♪ Riproduci la musica|♪ Metti in pausa la musica|♪ Riprova a riprodurre|L’universo creativo infinito|Guarda a sinistra|Guarda a destra|Esplora lo studio ↗',
+      kn:'360° ಸಿನಿಮಾ|ಪ್ರಚಾರದ ಮುನ್ನೋಟ|360° ಸಿನಿಮಾವನ್ನು ಪ್ರವೇಶಿಸಿ|ವೀಡಿಯೊ ಸಂಕಲನವನ್ನು ವೀಕ್ಷಿಸಿ|ಪ್ರಚಾರದ ಶೈಲಿಯನ್ನು ಆರಿಸಿ|ಯೋಜನೆಯ ಸಾರಾಂಶ|ಸಿನಿಮಾ ವಿಭಾಗಗಳು|MUVESA Studios ವೀಡಿಯೊ ಸಂಕಲನ|ಸ್ಟುಡಿಯೊ ಸಂಗೀತ|♪ ಸಂಗೀತವನ್ನು ಪ್ಲೇ ಮಾಡಿ|♪ ಸಂಗೀತವನ್ನು ವಿರಾಮಗೊಳಿಸಿ|♪ ಸಂಗೀತವನ್ನು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ|ಅನಂತ ಸೃಜನಶೀಲ ಜಗತ್ತು|ಎಡಕ್ಕೆ ನೋಡಿ|ಬಲಕ್ಕೆ ನೋಡಿ|ಸ್ಟುಡಿಯೊವನ್ನು ಅನ್ವೇಷಿಸಿ ↗',
+      ml:'360° സിനിമ|പ്രചാരണത്തിന്റെ പ്രിവ്യൂ|360° സിനിമയിലേക്ക് കടക്കുക|വീഡിയോ സമാഹാരം കാണുക|പ്രചാരണ ശൈലി തിരഞ്ഞെടുക്കുക|പ്രോജക്റ്റ് സംഗ്രഹം|സിനിമാ വിഭാഗങ്ങൾ|MUVESA Studios വീഡിയോ സമാഹാരം|സ്റ്റുഡിയോ സംഗീതം|♪ സംഗീതം പ്ലേ ചെയ്യുക|♪ സംഗീതം താൽക്കാലികമായി നിർത്തുക|♪ സംഗീതം വീണ്ടും ശ്രമിക്കുക|അനന്തമായ സർഗലോകം|ഇടത്തേക്ക് നോക്കുക|വലത്തേക്ക് നോക്കുക|സ്റ്റുഡിയോ സന്ദർശിക്കുക ↗'
+    };
+    navigationCopy[code].split('|').forEach((value,index)=>words[navigationKeys[index]]=value);
     const markets=new Intl.DisplayNames([code],{type:'region'});
     const languages=new Intl.DisplayNames([code],{type:'language'});
     for(const [name,iso] of Object.entries(marketCodes))words[name]=markets.of(iso);
