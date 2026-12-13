@@ -352,6 +352,70 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 .lookaround-wall[data-campaign-tone]{background:radial-gradient(ellipse at 50% 43%,var(--campaign-glow),var(--campaign-floor) 74%)}
 .lookaround-wall[data-campaign-tone] img{border-color:var(--campaign-accent);box-shadow:0 0 42px var(--campaign-glow),0 16px 45px #000b}
 .lookaround-wall[data-campaign-tone] span{color:var(--campaign-accent)}
+/* Theater finishes stay on the walls while the room turns. */
+#lookaround .lookaround-wall{
+  background:
+    radial-gradient(ellipse at 50% 48%,var(--campaign-glow,#322333) 0,transparent 58%),
+    repeating-linear-gradient(90deg,#20171a 0 72px,#2f2226 73px,#130d11 75px,#20171a 78px);
+}
+#lookaround .lookaround-wall::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(0deg,#090607 0 10%,#614630 10.1%,#241819 10.6%,transparent 24%,transparent 78%,#0b0809 94%);
+}
+#lookaround .lookaround-wall .lookaround-screen{position:relative}
+#lookaround .lookaround-wall:not([inert]) .lookaround-screen img{
+  border:clamp(3px,.45vw,9px) solid #211718;
+  outline:1px solid #d5ab7180;
+  box-shadow:0 0 0 8px #09060799,0 0 70px var(--campaign-glow,#6c4733),0 22px 48px #000b;
+}
+#lookaround .lookaround-wall[inert] .lookaround-screen{visibility:hidden}
+#lookaround .lookaround-floor{
+  background:repeating-linear-gradient(90deg,#4c292e56 0 2px,transparent 2px 16px),radial-gradient(ellipse,#492328,#170e12 70%);
+}
+#lookaround .lookaround-ceiling{
+  background:repeating-linear-gradient(90deg,#1c1517 0 85px,#0c090b 87px 92px),radial-gradient(ellipse,#321d24,#0b080a);
+}
+.lookaround-auditorium{
+  position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;
+  background:linear-gradient(90deg,#0805078c,transparent 20%,transparent 80%,#0805078c);
+}
+.lookaround-side{
+  position:absolute;top:30%;width:clamp(64px,15vw,230px);margin:0;
+  display:grid;justify-items:center;gap:15px;color:#e9cea0;text-align:center;
+}
+.lookaround-side-left{left:clamp(4px,3.2vw,60px);transform:perspective(500px) rotateY(19deg)}
+.lookaround-side-right{right:clamp(4px,3.2vw,60px);transform:perspective(500px) rotateY(-19deg)}
+.lookaround-side::before{
+  content:"";position:absolute;z-index:-1;inset:-38% -14% -43%;
+  border:1px solid #8c64474d;border-radius:4px;
+  background:repeating-linear-gradient(90deg,#291d20 0 18px,#251a1d 18px 20px,#312226 20px 21px);
+  box-shadow:inset 0 0 26px #0009,0 10px 36px #0007;
+}
+.lookaround-side::after{
+  content:"";position:absolute;width:20%;height:11px;top:-23px;border-radius:4px;
+  background:linear-gradient(#fff0c0,#c77f47);
+  box-shadow:0 3px 18px 8px #f0a8564a,0 22px 32px 10px #cc83494f;
+}
+.lookaround-side img{
+  box-sizing:border-box;width:100%;aspect-ratio:16/9;object-fit:cover;
+  border:clamp(2px,.45vw,8px) solid #170f12;outline:1px solid #ac845b;
+  filter:brightness(.78) saturate(.84);box-shadow:0 12px 22px #000b;
+}
+.lookaround-side figcaption{font:600 clamp(.58rem,1.1vw,.86rem)/1.2 system-ui,sans-serif}
+.lookaround-seats{position:absolute;bottom:11%;width:28%;height:clamp(28px,7vh,76px);opacity:.8;
+  background:radial-gradient(ellipse at 50% 90%,#1b080c 0 53%,#6e363c 55% 58%,#32161c 60% 65%,transparent 67%) 0 0/clamp(26px,5vw,78px) 100% repeat-x;
+  filter:drop-shadow(0 8px 9px #000a);
+}
+.lookaround-seats-left{left:-2%;transform:skewY(6deg)}
+.lookaround-seats-right{right:-2%;transform:skewY(-6deg)}
+#lookaround[data-playing] .lookaround-auditorium{opacity:.42}
+@media(max-width:620px){
+  .lookaround-side{width:clamp(44px,15vw,82px);top:34%;gap:6px}
+  .lookaround-side::after{height:6px;top:-14px}
+  .lookaround-side figcaption{font-size:.53rem}
+  .lookaround-seats{bottom:17%}
+}
+
 .campaign-door[data-campaign-tone]{border-color:var(--campaign-accent);background-color:var(--campaign-floor)}
 @media(max-width:640px){
   #premiere-world .world-picture img,#premiere-world #world-ripple{object-position:62% center}
@@ -1869,6 +1933,11 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
 <div class="lookaround-floor"></div><div class="lookaround-ceiling"></div>
 </div></div>
 <div class="lookaround-top"><p id="lookaround-help">Drag, swipe, or use the arrow keys to look around. Select a screen to watch its film.</p><button class="btn" id="lookaround-close" type="button" data-interface="33">Close</button></div>
+<div class="lookaround-auditorium" aria-hidden="true">
+  <figure class="lookaround-side lookaround-side-left"><img alt="" width="320" height="180"><figcaption></figcaption></figure>
+  <figure class="lookaround-side lookaround-side-right"><img alt="" width="320" height="180"><figcaption></figcaption></figure>
+  <div class="lookaround-seats lookaround-seats-left"></div><div class="lookaround-seats lookaround-seats-right"></div>
+</div>
 <div id="lookaround-playback" hidden></div>
 <div class="lookaround-controls">
 <nav class="lookaround-map" aria-label="Cinema destinations">
@@ -1894,6 +1963,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const close=document.getElementById('lookaround-close'), title=document.getElementById('lookaround-name');
   const exhibits=[["VORELYXA","vorelyxa","hrtqJLRfBJ0"],["AELORYA","aelorya","4GEeTekDApo"],["LYUM","lyum","dOQeRgbV6GE"],["MUVESA STUDIOS","",""]];
   const walls=[...view.querySelectorAll('.lookaround-wall')];
+  const sidePosters=[...room.querySelectorAll('.lookaround-side')];
   const stops=[...room.querySelectorAll('[data-cinema-stop]')];
   const brief=document.getElementById('lookaround-brief');
   const previewLink=document.getElementById('lookaround-preview');
@@ -2018,6 +2088,16 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     const active=activeStop();
     const [name,slug]=exhibits[active];
     walls.forEach((wall,index)=>{wall.inert=index!==active});
+    sidePosters.forEach((poster,side)=>{
+      const step=side===0?3:1;
+      const neighbor=(active+step)%4;
+      const next=exhibits[neighbor][2]?neighbor:(neighbor+step)%4;
+      const image=poster.querySelector('img');
+      const source=walls[next].querySelector('img').src;
+      if(image.src!==source)image.src=source;
+      const label=poster.querySelector('figcaption');
+      if(label.textContent!==exhibits[next][0])label.textContent=exhibits[next][0];
+    });
     stops.forEach((stop,index)=>stop.setAttribute('aria-current',String(index===active)));
     if(title.textContent!==name)title.textContent=name;
     film.hidden=!slug;
