@@ -323,14 +323,13 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 @media(prefers-reduced-motion:reduce){.lookaround-room{transition:none}}
 .lookaround-controls{position:absolute;z-index:4;inset:auto 0 0;background:linear-gradient(transparent,#09050df4 32%);padding:8px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .lookaround-controls .lookaround-map,.lookaround-controls .lookaround-bar{position:static;background:none}
-.lookaround-controls .lookaround-bar{display:block;padding:2px 58px 0;min-height:48px}
-.lookaround-controls .lookaround-bar div{min-width:0}
+.lookaround-controls .lookaround-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;padding:0 0 4px;min-height:44px}
 .lookaround-controls .lookaround-bar a{display:inline-flex;align-items:center;padding:4px 8px}
 .lookaround-controls .lookaround-bar a[hidden],#lookaround-watch[hidden]{display:none}
-#lookaround-left,#lookaround-right{position:fixed;z-index:6;top:50%;transform:translateY(-50%);width:50px;height:50px;padding:0;display:grid;place-content:center;background:#f6dba9;color:#1b1022;border:2px solid #fff0cc;box-shadow:0 4px 18px #0009;font-size:1.35rem}
-@media(max-width:620px){#lookaround-left,#lookaround-right{top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:none;width:46px;height:46px}}
-#lookaround-left{left:max(12px,env(safe-area-inset-left))}
-#lookaround-right{right:max(12px,env(safe-area-inset-right))}
+.lookaround-navigation{direction:ltr;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;width:min(100%,520px);height:52px;margin-inline:auto;padding:2px 4px;border:1px solid #f7dca46b;border-radius:10px;background:#150c20}
+.lookaround-navigation strong{text-align:center;font-size:clamp(.72rem,2.7vw,.95rem);overflow-wrap:anywhere;color:#fff0d7}
+#lookaround-left,#lookaround-right{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:46px;padding:3px 5px;background:#f6dba9;color:#1b1022;border:1px solid #fff0cc;border-radius:6px;font-size:clamp(.72rem,2.5vw,.91rem);line-height:1.15;white-space:normal}
+.lookaround-navigation [aria-hidden]{font-size:1.2rem;flex:none}
 #lookaround[open] .muvesa-music-toggle{top:clamp(70px,10vh,106px);bottom:auto}
 #lookaround-playback{position:absolute;z-index:2;transform-origin:top left;overflow:hidden;background:#000;border:1px solid #ebc789a0;box-shadow:0 12px 42px #000b}
 #lookaround-playback[hidden]{display:none}
@@ -339,7 +338,6 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 #lookaround[data-playing] .lookaround-view{pointer-events:none}
 #lookaround[data-playing] .lookaround-top{padding:10px 14px;justify-content:flex-end}
 #lookaround[data-playing] .lookaround-top p,#lookaround[data-playing] .lookaround-map,#lookaround[open][data-playing] .muvesa-music-toggle{display:none}
-#lookaround[data-playing] .lookaround-bar div{display:flex;min-height:44px;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px}
 #lookaround[data-playing] .lookaround-bar a{display:none}
 
 
@@ -1881,7 +1879,12 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   <a href="/campaign-preview.html" id="lookaround-preview">Campaign Preview</a>
   <a href="#brief" id="lookaround-brief">Project brief</a>
 </nav>
-<div class="lookaround-bar"><button class="btn" id="lookaround-left" type="button" aria-label="Look left">←</button><div><strong id="lookaround-name" aria-live="polite">VORELYXA</strong><button class="btn" id="lookaround-watch" type="button">Watch full ad</button><a id="lookaround-film" href="/campaigns/vorelyxa.html">Open campaign</a><a id="lookaround-treatments" href="/campaigns/vorelyxa.html?from=cinema#three-films">One product, three films ↗</a></div><button class="btn" id="lookaround-right" type="button" aria-label="Look right">→</button></div></div>
+<div class="lookaround-bar"><button class="btn" id="lookaround-watch" type="button">Watch full ad</button><a id="lookaround-film" href="/campaigns/vorelyxa.html">Open campaign</a><a id="lookaround-treatments" href="/campaigns/vorelyxa.html?from=cinema#three-films">One product, three films ↗</a></div>
+<nav class="lookaround-navigation" aria-label="Cinema navigation">
+  <button class="btn" id="lookaround-left" type="button"><span aria-hidden="true">←</span><span dir="auto">Look left</span></button>
+  <strong id="lookaround-name" dir="auto" aria-live="polite">VORELYXA</strong>
+  <button class="btn" id="lookaround-right" type="button"><span dir="auto">Look right</span><span aria-hidden="true">→</span></button>
+</nav></div>
 </dialog><script>
 (()=>{
   const room=document.getElementById('lookaround'), launch=document.getElementById('lookaround-open');
@@ -1912,7 +1915,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     if(!returning){
       const top=help.getBoundingClientRect().bottom-roomBox.top+6;
       const bottom=controls.getBoundingClientRect().top-roomBox.top-6;
-      const side=roomBox.width>620?72:8;
+      const side=roomBox.width>620?24:8;
       const width=Math.max(1,Math.min(roomBox.width-2*side,(bottom-top)*16/9));
       const height=width*9/16;
       Object.assign(playback.style,{
