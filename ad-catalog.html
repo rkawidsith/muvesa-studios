@@ -32,16 +32,16 @@
       .catalog-filters label:first-child{grid-column:1/-1}
     }
   </style>
-</head>
+<script src="/site-locales.js"></script></head>
 <body>
   <header><a href="/">MUVESA STUDIOS</a><a href="/?resume=portfolio#work">← Website portfolio</a><a href="/languages.html?page=catalog">Languages</a></header>
   <main>
-    <h1>Published ads</h1>
+    <h1 data-locale-text>Published ads</h1>
     <p>Full-length commercials and their published editions. Each link opens the corresponding video on YouTube.</p>
     <div class="catalog-filters" hidden>
-      <label>Search ads <input type="search" id="ad-search" placeholder="Campaign, industry, or language"></label>
-      <label>Industry <select id="ad-industry"><option value="">All industries</option></select></label>
-      <label>Language <select id="ad-language"><option value="">All languages</option></select></label>
+      <label><span data-locale-text>Search ads</span> <input type="search" id="ad-search" placeholder="Campaign, industry, or language"></label>
+      <label><span data-locale-text>Industry</span> <select id="ad-industry"><option value="">All industries</option></select></label>
+      <label><span data-locale-text>Language</span> <select id="ad-language"><option value="">All languages</option></select></label>
     </div>
     <p id="ad-count" role="status">58 ads and editions</p>
     <details data-industry="Skincare">
@@ -184,6 +184,19 @@
       industry.addEventListener('change',render);
       language.addEventListener('change',render);
       search.closest('.catalog-filters').hidden=false;
+    })();
+  </script>
+  <script>
+    (() => {
+      const shared=window.muvesaLocales;
+      const code=shared?.stored();
+      const copy=shared?.dictionaries[code];
+      if(!copy)return;
+      document.documentElement.lang=code;
+      document.body.dir=shared.rtl.has(code)?'rtl':'ltr';
+      for(const label of document.querySelectorAll('[data-locale-text]')){
+        label.textContent=copy[label.textContent]??label.textContent;
+      }
     })();
   </script>
 </body>

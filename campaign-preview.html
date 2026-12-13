@@ -37,11 +37,11 @@
     [hidden]{display:none!important}
     @media(max-width:700px){.room{grid-template-columns:1fr}}
   </style>
-</head>
+<script src="/site-locales.js"></script></head>
 <body>
   <header><a href="/">MUVESA STUDIOS</a><a href="/#work">Portfolio</a><a id="preview-cinema" href="/?cinema=vorelyxa#campaign-worlds">← 360° cinema</a><a href="/languages.html?page=preview">Languages</a></header>
   <main>
-    <h1>Campaign Preview Room</h1>
+    <h1 data-locale-text="Campaign Preview">Campaign Preview Room</h1>
     <p>Choose what you want your audience to feel. Explore a scene and save the direction for your campaign.</p>
     <div class="choices" role="group" aria-label="Campaign feeling">
       <button type="button" data-world="resort" aria-pressed="true">Create a sense of escape</button>
@@ -167,5 +167,18 @@
     get('brief-button').addEventListener('click',()=>saveLook(true));
     drawWorld();
   </script>
-<script src="/studio-music.js?v=1" defer></script></body>
+<script src="/studio-music.js?v=1" defer></script>  <script>
+    (() => {
+      const shared=window.muvesaLocales;
+      const code=shared?.stored();
+      const copy=shared?.dictionaries[code];
+      if(!copy)return;
+      document.documentElement.lang=code;
+      document.body.dir=shared.rtl.has(code)?'rtl':'ltr';
+      for(const label of document.querySelectorAll('[data-locale-text]')){
+        label.textContent=copy[label.dataset.localeText||label.textContent]??label.textContent;
+      }
+    })();
+  </script>
+</body>
 </html>
