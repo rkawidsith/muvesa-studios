@@ -395,31 +395,46 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   .lookaround-gallery-ring-bottom{bottom:-34%;height:54%}
 }
 
-.lookaround-film-ring{position:absolute;inset:8% 0 23%;z-index:1;pointer-events:none}
-.lookaround-film-ring::before{
-  content:"";position:absolute;inset:2% 9% 3%;border:1px solid #d3a4736b;border-radius:50%;
-  box-shadow:0 0 16px #db9d6c28,inset 0 0 12px #db9d6c20;
+
+.lookaround-orbit-layout{position:absolute;inset:8% 0 24%;display:grid;place-items:center;container-type:size;z-index:1;pointer-events:none}
+.lookaround-orbit-stage{position:relative;width:min(59dvh,calc(100vw - 82px));aspect-ratio:1}
+@supports(width:1cqh){.lookaround-orbit-stage{width:min(calc(100cqh - 58px),calc(100cqw - 82px))}}
+.lookaround-film-ring{position:absolute;inset:0;pointer-events:none}
+.lookaround-film-ring::before,.lookaround-film-ring::after{
+  content:"";position:absolute;inset:0;border:1px solid #e4b785a6;border-radius:50%;pointer-events:none;
 }
-.lookaround-film-ring[hidden],.lookaround-orbit-card[hidden]{display:none}
+.lookaround-film-ring::before{box-shadow:0 0 21px #db9d6c44,inset 0 0 17px #db9d6c39}
+.lookaround-film-ring::after{inset:4%;border-color:#b9896540}
+.lookaround-film-ring[hidden],.lookaround-orbit-card[hidden],#lookaround-center[hidden]{display:none}
+#lookaround-center{
+  position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);
+  display:block;width:67%;padding:0;border:3px solid #22171c;outline:1px solid #d6ad78;
+  border-radius:6px;overflow:hidden;background:#090509;color:#fff0cf;pointer-events:auto;cursor:pointer;
+  box-shadow:0 0 0 5px #090608cc,0 0 42px #b77e6350,0 14px 38px #000b;
+}
+#lookaround-center img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+#lookaround-center span{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  display:grid;place-items:center;width:clamp(33px,5vw,58px);aspect-ratio:1;
+  background:#150e1ad9;border:1px solid #f0d2a3;border-radius:50%;color:#ffe9c0;
+  padding-inline-start:2px;font-size:clamp(.9rem,2vw,1.35rem);
+}
 .lookaround-orbit-card{
-  position:absolute;left:var(--orbit-x);top:var(--orbit-y);
-  transform:translate(-50%,-50%) perspective(460px) rotateY(var(--orbit-tilt,0deg));
-  pointer-events:auto;width:clamp(76px,9vw,150px);padding:4px;
-  display:grid;gap:4px;border:1px solid #ad845dc9;border-radius:8px;
+  position:absolute;left:var(--orbit-x);top:var(--orbit-y);transform:translate(-50%,-50%);
+  pointer-events:auto;width:22%;min-width:42px;padding:3px;
+  display:grid;gap:3px;border:1px solid #ad845dc9;border-radius:8px;
   background:#1c1119;color:#ffe7c4;cursor:pointer;text-align:center;
-  box-shadow:0 10px 24px #0009,0 0 15px #d89f6c24;
+  box-shadow:0 8px 22px #0009,0 0 15px #d89f6c24;
   transition:left .28s ease,top .28s ease,box-shadow .2s ease;
 }
 .lookaround-orbit-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
-.lookaround-orbit-card span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 clamp(.65rem,1.1vw,.85rem)/1.3 system-ui,sans-serif}
-.lookaround-orbit-card:is(:hover,:focus-visible){outline:2px solid #ffe5b1;outline-offset:2px;box-shadow:0 0 26px #f5b56885}
-#lookaround[data-playing] .lookaround-film-ring{opacity:.25}
-#lookaround[data-playing] .lookaround-orbit-card{pointer-events:none}
+.lookaround-orbit-card span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 clamp(.55rem,1vw,.83rem)/1.25 system-ui,sans-serif}
+.lookaround-orbit-card:is(:hover,:focus-visible),#lookaround-center:focus-visible{outline:2px solid #ffe5b1;outline-offset:2px;box-shadow:0 0 26px #f5b56885}
+#lookaround[data-playing] .lookaround-orbit-layout{opacity:.25}
+#lookaround[data-playing] :is(.lookaround-orbit-card,#lookaround-center){pointer-events:none}
 @media(max-width:620px){
-  .lookaround-film-ring{inset-block:15% 32%}
-  .lookaround-film-ring::before{inset-inline:7%}
-  .lookaround-orbit-card{width:clamp(48px,13vw,80px);padding:2px}
-  .lookaround-orbit-card span{font-size:.56rem}
+  .lookaround-orbit-layout{inset-block:13% 31%}
+  .lookaround-orbit-card{padding:2px}
 }
 @media(prefers-reduced-motion:reduce){.lookaround-orbit-card{transition:none}}
 #lookaround .lookaround-screen{border:0;padding:0;background:none;font:inherit;color:inherit}
@@ -1947,10 +1962,10 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
 </script><dialog id="lookaround" aria-labelledby="lookaround-name">
 <div class="lookaround-view" id="lookaround-view">
 <div class="lookaround-room">
-<div class="lookaround-wall" style="--face:0deg"><button type="button" class="lookaround-screen"><img draggable="false" alt="" width="1280" height="720"><span></span></button></div>
-<div class="lookaround-wall" style="--face:90deg"><button type="button" class="lookaround-screen"><img draggable="false" alt="" width="1280" height="720"><span></span></button></div>
-<div class="lookaround-wall" style="--face:180deg"><button type="button" class="lookaround-screen"><img draggable="false" alt="" width="1280" height="720"><span></span></button></div>
-<div class="lookaround-wall" style="--face:270deg"><button type="button" class="lookaround-screen"><img draggable="false" alt="" width="1280" height="720"><span></span></button></div>
+<div class="lookaround-wall" style="--face:0deg"></div>
+<div class="lookaround-wall" style="--face:90deg"></div>
+<div class="lookaround-wall" style="--face:180deg"></div>
+<div class="lookaround-wall" style="--face:270deg"></div>
 <div class="lookaround-floor"></div><div class="lookaround-ceiling"></div>
 </div></div>
 <div class="lookaround-top"><p id="lookaround-help">Drag, swipe, or use the arrow keys to look around. Select a screen to watch its film.</p><button class="btn" id="lookaround-close" type="button" data-interface="33">Close</button></div>
@@ -1959,7 +1974,10 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   <div class="lookaround-gallery-ring lookaround-gallery-ring-bottom"></div>
   <div class="lookaround-seats lookaround-seats-left"></div><div class="lookaround-seats lookaround-seats-right"></div>
 </div>
-<div class="lookaround-film-ring" id="lookaround-film-ring" role="group" aria-label="Cinema destinations" hidden></div>
+<div class="lookaround-orbit-layout"><div class="lookaround-orbit-stage">
+  <div class="lookaround-film-ring" id="lookaround-film-ring" role="group" aria-label="Cinema destinations" hidden></div>
+  <button id="lookaround-center" type="button" aria-label="Watch full ad" hidden><img alt="" width="1280" height="720"><span aria-hidden="true">▶</span></button>
+</div></div>
 <div id="lookaround-playback" hidden></div>
 <div id="lookaround-empty" hidden><p>No dubbed videos are available in this language yet.</p><a class="btn" href="/ad-catalog.html">Browse all films ↗</a></div>
 <div class="lookaround-controls">
@@ -1986,6 +2004,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const leadFilms=['hrtqJLRfBJ0','4GEeTekDApo','dOQeRgbV6GE'];
   const walls=[...view.querySelectorAll('.lookaround-wall')];
   const filmRing=document.getElementById('lookaround-film-ring');
+  const center=document.getElementById('lookaround-center');
   const stopList=document.getElementById('lookaround-film-list');
   const empty=document.getElementById('lookaround-empty');
   const brief=document.getElementById('lookaround-brief');
@@ -2039,6 +2058,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     current.media.pause?.();
     delete room.dataset.playing;
     filmRing.inert=false;
+    center.inert=false;
     watch.textContent=caption('Watch full ad');
     if(animate&&room.open){
       const still=current.poster.cloneNode();
@@ -2064,13 +2084,14 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     if(!movie)return;
     const {name,id}=movie;
     const code=document.documentElement.lang||'en';
-    const poster=walls[activeFace()].querySelector('img');
+    const poster=center.querySelector('img');
     const native=id==='dOQeRgbV6GE';
     const media=document.createElement(native?'video':'iframe');
     const current={poster,media,player:null};
     screening=current;
     room.dataset.playing='';
     filmRing.inert=true;
+    center.inert=true;
     watch.textContent=caption('Stop preview');
     playback.hidden=false;
     if(native){
@@ -2100,7 +2121,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     watch.focus({preventScroll:true});
   }
   watch.addEventListener('click',startScreening);
-  walls.forEach(wall=>wall.querySelector('button').addEventListener('click',startScreening));
+  center.addEventListener('click',startScreening);
   window.addEventListener('resize',()=>sizePlayback());
 
   function buildExhibits(code){
@@ -2123,16 +2144,6 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     if(code==='en')films.push({id:'sXIb5Q65QZY',name:'The Imprint'});
     return [...new Map(films.map(movie=>[movie.id,movie])).values()];
   }
-  function setPoster(element,movie){
-    const image=element.querySelector('img');
-    const label=element.querySelector('span,figcaption');
-    if(!movie)return;
-    if(image.dataset.video!==movie.id){
-      image.dataset.video=movie.id;
-      image.src=posterFor(movie.id);
-      if(label)label.textContent=movie.name;
-    }
-  }
   function draw(){
     view.style.setProperty('--yaw',-yaw+'deg');
     view.style.setProperty('--pitch',pitch+'deg');
@@ -2141,14 +2152,21 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     empty.hidden=Boolean(movie);
     walls.forEach((wall,index)=>{
       wall.inert=!movie||index!==face;
-      wall.querySelector('button').hidden=!movie;
       if(movie){
         const entry=exhibits[modulo(active+modulo(index-face+1,4)-1,exhibits.length)];
-        setPoster(wall,entry);
         const tone=entry.path?.split('/').pop().split('.')[0]||'';
         if(wall.dataset.campaignTone!==tone)wall.dataset.campaignTone=tone;
       }
     });
+    center.hidden=!movie;
+    if(movie){
+      const image=center.querySelector('img');
+      if(image.dataset.video!==movie.id){
+        image.dataset.video=movie.id;
+        image.src=posterFor(movie.id);
+      }
+      center.setAttribute('aria-label',caption('Watch full ad')+' · '+movie.name);
+    }
     placeOrbit(active);
     [...stopList.children].forEach((stop,index)=>stop.setAttribute('aria-current',String(index===active)));
     if(title.textContent!==name)title.textContent=name;
@@ -2172,19 +2190,13 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     lastOrbit=active;
     const count=exhibits.length-1;
     filmRing.hidden=count<1;
-    const rightCount=Math.ceil(count/2);
-    const leftCount=count-rightCount;
-    const arc=(index,total)=>total<2?0:((index/(total-1))-.5)*1.42;
     [...filmRing.children].forEach((button,index)=>{
       const position=modulo(index-active,exhibits.length)-1;
       button.hidden=position<0;
       if(position<0)return;
-      const rightSide=position<rightCount;
-      const angle=rightSide?arc(position,rightCount):arc(position-rightCount,leftCount);
-      const sign=rightSide?1:-1;
-      button.style.setProperty('--orbit-x',50+sign*39*Math.cos(angle)+'%');
-      button.style.setProperty('--orbit-y',46+35*Math.sin(angle)+'%');
-      button.style.setProperty('--orbit-tilt',sign*-18+'deg');
+      const angle=(position/count)*2*Math.PI-Math.PI/2;
+      button.style.setProperty('--orbit-x',50+50*Math.cos(angle)+'%');
+      button.style.setProperty('--orbit-y',50+50*Math.sin(angle)+'%');
     });
   }
   function moveTo(index){
@@ -2274,8 +2286,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     if(screening||exhibits.length<2||drag||event.button!==0)return;
     suppressClick=false;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY,yaw,pitch};
-    const target=event.target.closest('.lookaround-screen')||view;
-    target.setPointerCapture(event.pointerId);
+    view.setPointerCapture(event.pointerId);
   });
   view.addEventListener('pointermove',event=>{
     if(drag?.id!==event.pointerId)return;
