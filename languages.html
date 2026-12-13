@@ -31,7 +31,6 @@
     <h1>Website languages</h1>
     <section aria-labelledby="built-in">
       <h2 id="built-in">Choose a site language</h2>
-      <p class="help">Navigation and key controls follow your choice. Some campaign notes and descriptions remain in English.</p>
       <ul id="site-language-list">
         <li><a class="language-choice" data-site-language="en" href="/?lang=en" lang="en">English</a></li>
         <li><a class="language-choice" data-site-language="te" href="/?lang=te" lang="te">తెలుగు</a></li>
@@ -78,10 +77,12 @@
       const path=pages[page];
       document.getElementById('language-back').href=path;
       document.getElementById('language-english-source').href=path+'?lang=en&translate=1';
-      if(path.startsWith('/campaigns/')){
-        for(const link of document.querySelectorAll('[data-site-language]')){
-          link.href=path+'?lang='+link.dataset.siteLanguage;
-        }
+      for(const link of document.querySelectorAll('[data-site-language]')){
+        const code=link.dataset.siteLanguage;
+        link.href=path+'?lang='+encodeURIComponent(code);
+        link.addEventListener('click',()=>{
+          try{localStorage.setItem('muvesa-interface-language',code)}catch{}
+        });
       }
     })();
   </script>
