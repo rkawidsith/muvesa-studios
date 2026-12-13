@@ -357,6 +357,8 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 }
 
 #estimate .estimate{min-width:0}
+#estimate .estimate-pilot{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:48px;margin-top:12px;border-color:#e7bd7b;background:#e7bd7b;color:#170f1a;text-align:start}
+#estimate .estimate-pilot strong{white-space:nowrap}
 #estimate .estimate output{font-size:clamp(2rem,5.2vw,5.1rem);overflow-wrap:anywhere}
 #estimate fieldset{border:0;padding:0;margin:0 0 20px;min-width:0}
 #estimate legend{padding:0;margin:0 0 8px;color:#fff4e6}
@@ -486,6 +488,10 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
       <h2 id="estimate-heading">What will my ad cost?</h2>
       <p class="lead">Choose what you want to make. You can ask for a quote even if you’re still exploring.</p>
       <p class="quiet">Planning estimates in USD. No payment or commitment required.</p>
+      <button class="btn estimate-pilot" id="estimate-pilot" type="button">
+        <span>A short ad to test an idea</span>
+        <strong id="estimate-pilot-price">$1,500+ USD</strong>
+      </button>
     </div>
     <div class="estimate">
       <fieldset id="est-goals">
@@ -497,7 +503,7 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
       </fieldset>
       <div class="eyebrow">Estimated production budget · USD</div>
       <div aria-live="polite">
-        <output id="estimate-value">$2,500–$3,500</output>
+        <output id="estimate-value" tabindex="-1">$2,500–$3,500</output>
         <p id="estimate-includes">One 30-second brand film with script, storyboard, editing, sound design and two revision rounds.</p>
       </div>
       <details id="est-extras">
@@ -1049,12 +1055,20 @@ function estimateRender(){
   estimateOptions.querySelectorAll('[data-est-price]').forEach(label=>{
     label.textContent='+'+estimateExtras[label.dataset.estPrice].map(value=>format.format(value)).join('–');
   });
+  $('#estimate-pilot-price').textContent=format.format(estimatePlans.pilot.price[0])+'+ USD';
   const total=plan.price?.map((price,index)=>estimateSelected().reduce((sum,field)=>sum+estimateExtras[field.value][index],price));
   $('#estimate-value').textContent=total?total.map(value=>format.format(value)).join('–'):estimateTranslate('Quote to be discussed');
   $('#estimate-includes').textContent=plan.includes;
   return total;
 }
 estimateSection.addEventListener('change',estimateRender);
+$('#estimate-pilot').addEventListener('click',()=>{
+  estimateChoices.querySelector('[value="pilot"]').checked=true;
+  estimateRender();
+  const output=$('#estimate-value');
+  output.focus({preventScroll:true});
+  output.scrollIntoView({block:'nearest'});
+});
 document.addEventListener('muvesa:language',estimateRender);
 estimateRender();
 $('#estimate-apply').onclick=()=>{
