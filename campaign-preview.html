@@ -69,6 +69,9 @@
     </section>
   </main>
   <script>
+    const shared=window.muvesaLocales;
+    const code=shared.request();
+    const translate=shared.translator(code);
     const get=id=>document.getElementById(id);
     const returnRoom=new URLSearchParams(location.search).get('cinema');
     if(['vorelyxa','aelorya','lyum','studio'].includes(returnRoom)){
@@ -158,7 +161,7 @@
         const record={id:world.id,title:world.name,seconds,fullFilm:scene.time===undefined,scene:scene.title,note:combined.slice(0,180)};
         localStorage.setItem(key,JSON.stringify([record,...references.filter(item=>!matches(item))].slice(0,20)));
         if(openBrief)location.assign('/?reference='+encodeURIComponent(world.id)+'&collection=1#brief');
-        else get('save-status').textContent=scene.title+' saved to your project references.';
+        else get('save-status').textContent=translate(scene.title)+' · '+translate('Saved to your project references.');
       }catch{
         get('save-status').textContent='Browser storage is unavailable. You can still open the campaign from this page.';
       }
@@ -166,19 +169,11 @@
     get('save-look').addEventListener('click',()=>saveLook(false));
     get('brief-button').addEventListener('click',()=>saveLook(true));
     drawWorld();
+    if(shared.supplemental[code] || shared.dictionaries[code]) {
+      const title=document.querySelector('h1');
+      title.textContent=shared.dictionaries[code]?.['Campaign Preview']??translate('Campaign Preview');
+    }
+    shared.localizeDocument(code);
   </script>
-<script src="/studio-music.js?v=1" defer></script>  <script>
-    (() => {
-      const shared=window.muvesaLocales;
-      const code=shared?.stored();
-      const copy=shared?.dictionaries[code];
-      if(!copy)return;
-      document.documentElement.lang=code;
-      document.body.dir=shared.rtl.has(code)?'rtl':'ltr';
-      for(const label of document.querySelectorAll('[data-locale-text]')){
-        label.textContent=copy[label.dataset.localeText||label.textContent]??label.textContent;
-      }
-    })();
-  </script>
-</body>
+<script src="/studio-music.js?v=1" defer></script></body>
 </html>

@@ -393,6 +393,7 @@ html.cinema-active{overflow:hidden}
   const worldCopy={"en":["Enter the immersive world","VORELYXA immersive worlds","AR · The bottle reveal","VR · The screening room","MR · The gallery","Explore in your browser","Opening-shot preview"],"ta":["மெய்நிகர் உலகத்திற்குள் செல்லுங்கள்","VORELYXA மெய்நிகர் உலகங்கள்","AR · புட்டியின் காட்சி","VR · திரையரங்கு","MR · காட்சியகம்","உலாவியில் பாருங்கள்","தொடக்கக் காட்சியின் முன்னோட்டம்"],"te":["లీనమయ్యే ప్రపంచంలోకి వెళ్లండి","VORELYXA లీనమయ్యే ప్రపంచాలు","AR · పరిమళ సీసా","VR · ప్రదర్శన మందిరం","MR · గ్యాలరీ","బ్రౌజర్‌లో చూడండి","ప్రారంభ దృశ్యం"],"hi":["इमर्सिव दुनिया में प्रवेश करें","VORELYXA की इमर्सिव दुनिया","AR · परफ़्यूम की बोतल","VR · स्क्रीनिंग कक्ष","MR · गैलरी","ब्राउज़र में देखें","शुरुआती दृश्य का पूर्वावलोकन"],"es":["Entra en el mundo inmersivo","Mundos inmersivos de VORELYXA","RA · El frasco","RV · La sala de cine","RM · La galería","Explorar en el navegador","Vista previa de la apertura"],"fr":["Entrez dans le monde immersif","Mondes immersifs de VORELYXA","RA · Le flacon","RV · La salle de cinéma","RM · La galerie","Explorez dans le navigateur","Aperçu du plan d’ouverture"],"ar":["ادخل العالم الغامر","عوالم VORELYXA الغامرة","AR · الكشف عن الزجاجة","VR · قاعة العرض","MR · المعرض","استكشف في المتصفح","معاينة اللقطة الافتتاحية"],"pt":["Entre no mundo imersivo","Mundos imersivos da VORELYXA","RA · O frasco","RV · A sala de cinema","RM · A galeria","Explore no navegador","Prévia da abertura"],"it":["Entra nel mondo immersivo","Mondi immersivi di VORELYXA","RA · Il flacone","RV · La sala cinema","RM · La galleria","Esplora nel browser","Anteprima dell’apertura"],"kn":["ತಲ್ಲೀನ ಜಗತ್ತನ್ನು ಪ್ರವೇಶಿಸಿ","VORELYXA ತಲ್ಲೀನ ಜಗತ್ತುಗಳು","AR · ಸುಗಂಧದ ಬಾಟಲಿ","VR · ಪ್ರದರ್ಶನ ಕೊಠಡಿ","MR · ಕಲಾ ಗ್ಯಾಲರಿ","ಬ್ರೌಸರ್‌ನಲ್ಲಿ ನೋಡಿ","ಆರಂಭಿಕ ದೃಶ್ಯದ ಮುನ್ನೋಟ"],"ml":["ഇമ്മേഴ്‌സീവ് ലോകത്തേക്ക് കടക്കൂ","VORELYXA ഇമ്മേഴ്‌സീവ് ലോകങ്ങൾ","AR · പെർഫ്യൂം കുപ്പി","VR · പ്രദർശനശാല","MR · ഗാലറി","ബ്രൗസറിൽ കാണൂ","തുടക്കദൃശ്യത്തിന്റെ മുൻകാഴ്ച"]};
   function locale(code){
     ui.value=Object.hasOwn(words,code)?code:'en';
+    ui.options[ui.options.length-1].textContent=window.muvesaLocales?.translator(ui.value)('More languages…')??'More languages…';
     text=words[ui.value];
     document.documentElement.lang=ui.value;
     document.body.dir=window.muvesaLocales?.rtl.has(ui.value)||ui.value==='ar'?'rtl':'ltr';
@@ -411,7 +412,9 @@ html.cinema-active{overflow:hidden}
   const expanded=window.muvesaLocales;
   if(expanded){
     for(const [code,copy] of Object.entries(expanded.dictionaries)){
-      words[code]={...words.en,copy:expanded.extendCopy(words.en.copy,code),work:copy['Selected work']};
+      const translate=expanded.translator(code);
+      words[code]={...words.en,copy:expanded.extendCopy(words.en.copy,code)};
+      for(const key of ['category','note','hint','director','subtitles','work']) words[code][key]=translate(words.en[key]);
     }
     expanded.addOptions(ui);
   }

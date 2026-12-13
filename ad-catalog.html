@@ -146,6 +146,9 @@
   </main>
   <script>
     (() => {
+      const shared=window.muvesaLocales;
+      const code=shared.request();
+      const translate=shared.localizeDocument(code)??(text=>text);
       const search=document.getElementById('ad-search');
       const industry=document.getElementById('ad-industry');
       const language=document.getElementById('ad-language');
@@ -163,7 +166,7 @@
         const filtering=Boolean(query||industry.value||language.value);
         let total=0;
         for(const group of groups){
-          const title=normalize(group.querySelector('summary').textContent);
+          const title=normalize(group.querySelector('summary').textContent+' '+group.dataset.industry);
           const matchesIndustry=!industry.value||group.dataset.industry===industry.value;
           let visible=0;
           for(const entry of group.querySelectorAll('li')){
@@ -178,25 +181,17 @@
           if(filtering&&visible)group.open=true;
           total+=visible;
         }
-        status.textContent=total?total+(total===1?' ad or edition':' ads and editions'):'No matching ads. Try another search or filter.';
+        const pattern=translate('Published editions: {count}');
+        status.textContent=total ? (pattern==='Published editions: {count}'
+          ? total+(total===1?' ad or edition':' ads and editions')
+          : pattern.replace('{count}',new Intl.NumberFormat(code).format(total)))
+          : translate('No matching ads. Try another search or filter.');
       }
       search.addEventListener('input',render);
       industry.addEventListener('change',render);
       language.addEventListener('change',render);
       search.closest('.catalog-filters').hidden=false;
-    })();
-  </script>
-  <script>
-    (() => {
-      const shared=window.muvesaLocales;
-      const code=shared?.stored();
-      const copy=shared?.dictionaries[code];
-      if(!copy)return;
-      document.documentElement.lang=code;
-      document.body.dir=shared.rtl.has(code)?'rtl':'ltr';
-      for(const label of document.querySelectorAll('[data-locale-text]')){
-        label.textContent=copy[label.textContent]??label.textContent;
-      }
+      render();
     })();
   </script>
 </body>
