@@ -117,7 +117,7 @@
       get('scene-title').textContent=world.name+' · '+scene.title;
       get('scene-description').textContent=scene.note;
       get('film-link').href=active==='auto'?world.url:world.url+'?from=preview';
-      get('film-link').textContent=active==='auto'?'Watch on YouTube ↗':'Open campaign ↗';
+      get('film-link').textContent=active==='auto'?'Watch full ad':'Open campaign ↗';
       get('craft-link').hidden=active!=='perfume';
       [...get('scene-list').querySelectorAll('button')].forEach((button,index)=>{
         button.setAttribute('aria-pressed',String(index===selected));
@@ -175,5 +175,5 @@
     }
     shared.localizeDocument(code);
   </script>
-<script src="/studio-music.js?v=2" defer></script></body>
+<script src="/studio-music.js?v=2" defer></script><script src="/video-links.js" defer></script></body>
 </html>
