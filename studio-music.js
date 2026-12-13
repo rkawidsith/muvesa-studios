@@ -63,7 +63,7 @@
     const screen = document.querySelector('#screen[open], #studio-showreel[open]');
     const embedded = document.querySelector('iframe[src*="youtube-nocookie.com/embed/"],iframe[src*="youtube.com/embed/"]');
     const native = [...document.querySelectorAll('video, audio')].some(media =>
-      !media.paused && !media.ended && !media.muted && media.volume > 0
+      !media.matches('#master-logo, #world-ripple') && !media.paused && !media.ended
     );
     return Boolean(screen || embedded || native);
   }
@@ -92,7 +92,8 @@
     } else if (music.paused && !pending && !blocked && !failed) {
       prepareMusic();
       pending = music.play().then(() => {
-        if (enabled) write(key, 'on');
+        if (!enabled || document.hidden || audioInUse()) music.pause();
+        else write(key, 'on');
       }).catch(error => {
         blocked = error.name === 'NotAllowedError';
         failed = !blocked && error.name !== 'AbortError';

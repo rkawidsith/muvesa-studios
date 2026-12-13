@@ -607,7 +607,7 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
     <article class="experience-panel">
       <h3>Edit Suite</h3>
       <p>Reorder three VORELYXA video excerpts and compare the pacing.</p>
-      <video id="edit-video" playsinline muted preload="none" poster="https://i.ytimg.com/vi/hrtqJLRfBJ0/hqdefault.jpg" aria-label="VORELYXA edit preview"></video>
+      <video id="edit-video" playsinline preload="none" poster="https://i.ytimg.com/vi/hrtqJLRfBJ0/hqdefault.jpg" aria-label="VORELYXA edit preview"></video>
       <ol id="edit-order"></ol>
       <label>Pace<select id="edit-pace"><option value="1">Quiet luxury</option><option value="1.65">Launch cut</option></select></label>
       <button class="btn" id="edit-play" type="button">Preview sequence</button>
@@ -1238,6 +1238,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     if (active) { stopEdit(); editStatus.textContent = 'Preview stopped'; return; }
     active = true;
     position = 0;
+    preview.muted=false;
     editPlay.textContent = 'Stop preview';
     playNext();
   };
@@ -1963,8 +1964,10 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   launch.addEventListener('click', () => {
     openingBrief=false;
     reel.showModal();
-    if (!video.getAttribute('src')) video.src = '/media/muvesa-showreel.mp4?v=3';
+    if (!video.getAttribute('src')) video.src = '/media/muvesa-showreel.mp4?v=4';
     video.currentTime = 0;
+    video.muted = false;
+    video.volume = 1;
     video.play().catch(() => {});
   });
   document.getElementById('close-showreel').addEventListener('click', () => reel.close());
@@ -1981,4 +1984,4 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   });
 })();
 </script>
-<script src="/studio-music.js?v=1" defer></script></body></html>
+<script src="/studio-music.js?v=2" defer></script></body></html>
