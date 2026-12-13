@@ -1195,9 +1195,10 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       }
       li.append(link, item.note?' — '+item.note:'');
       [-1,1].forEach(offset=>{
-        const move=document.createElement('button'), target=index+offset;
+        const target=index+offset;
+        if(target<0||target>=saved.length)return;
+        const move=document.createElement('button');
         move.type='button';move.className='btn';move.textContent=offset<0?'Move up':'Move down';
-        move.disabled=target<0||target>=saved.length;
         move.setAttribute('aria-label',move.textContent+' '+link.textContent);
         move.onclick=()=>{
           [saved[index],saved[target]]=[saved[target],saved[index]];
