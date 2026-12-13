@@ -205,7 +205,8 @@ html.cinema-active{overflow:hidden}
   const storage=(key,value)=>{
     try{if(value===undefined)return localStorage.getItem(key);localStorage.setItem(key,String(value))}catch{}
   };
-  const audioCode=storage(audioKey);
+  const localeQuery=new URLSearchParams(location.search).get('lang');
+  const audioCode=localeQuery||storage('muvesa-interface-language')||storage(audioKey);
   const linkedEdition=new URLSearchParams(location.search).get('edition');
   let selected=editions.find(edition=>edition[0]===linkedEdition)||editions.find(edition=>edition[1]===audioCode&&!edition[2].includes('subtitles'))||editions[0];
   let text=words.en, playback=false, preferred='';
@@ -249,6 +250,7 @@ html.cinema-active{overflow:hidden}
     player?.destroy();
     player=null;
     frame.src='https://www.youtube-nocookie.com/embed/'+selected[0]+'?autoplay=1&enablejsapi=1&start='+start+'&origin='+encodeURIComponent(location.origin);
+    frame.src+='&hl='+encodeURIComponent(window.muvesaLocales.playerLanguage(ui.value));
     frame.title=title;frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;
     video.replaceChildren(frame);playback=true;feelOpen.hidden=false;updateCinema();
     connectPlayer(frame);
@@ -427,7 +429,7 @@ html.cinema-active{overflow:hidden}
   ui.add(new Option('More languages…','more'));
   ui.onchange=()=>{
     if(ui.value==='more'){location.assign('/languages.html?page=vorelyxa');return}
-    try{localStorage.setItem('muvesa-interface-language',ui.value)}catch{}
+    expanded?.selectLanguage(ui.value);
     locale(ui.value);
   };
   picker.onchange=()=>{

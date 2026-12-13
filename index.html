@@ -710,11 +710,14 @@ function openScreening(button){
     $('#moment-status').textContent='';
     $('.reference-marker').open=false;
   }
-  $('#film-title').textContent=button.dataset.title;
+  d.dataset.filmTitle=button.dataset.title;
+  const title=window.muvesaTranslate?.(d.dataset.filmTitle)??d.dataset.filmTitle;
+  $('#film-title').textContent=title;
   d.dataset.adLanguage=selectedLanguage;
   const frame=document.createElement('iframe');
   frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
-  frame.title=button.dataset.title;
+  frame.src+='&hl='+encodeURIComponent(window.muvesaLocales.playerLanguage(document.documentElement.lang));
+  frame.title=title;
   frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
   frame.allowFullscreen=true;
   $('#player').replaceChildren(frame);
@@ -900,7 +903,7 @@ function listDubbedVideos(code){
   const language=new Intl.DisplayNames([code],{type:'language'}).of(code);
   const seen=new Set();
   const items=[];
-  for(const {card,links} of workCards){
+  for(const {originalTitle,links} of workCards){
     const matches=links.filter(edition=>editionMatches(edition,code));
     for(const [index,link] of matches.entries()){
       const original=link.querySelector('button[data-video]');
@@ -910,7 +913,7 @@ function listDubbedVideos(code){
       const play=document.createElement('button');
       play.type='button';
       play.className='btn';
-      play.textContent=card.querySelector('h3').textContent+(matches.length>1?' · '+new Intl.NumberFormat(code).format(index+1):'');
+      play.textContent=originalTitle+(matches.length>1?' · '+new Intl.NumberFormat(code).format(index+1):'');
       play.dataset.video=original.dataset.video;
       play.dataset.title=play.textContent;
       play.dataset.adLanguage=language;
@@ -944,7 +947,7 @@ function filterWork(){
     const localizedButton=showPrimary?null:matches[0]?.querySelector('button[data-video]');
     const id=localizedButton?.dataset.video??originalId;
     const label=localizedButton?.textContent.replace('▶','').trim();
-    const title=label?card.querySelector('h3').textContent+' · '+label:originalTitle;
+    const title=label?originalTitle+' · '+(localizedButton.dataset.adLanguage||new Intl.DisplayNames(['en'],{type:'language'}).of(localizedButton.closest('li').dataset.filmLanguage)):originalTitle;
     if(poster.dataset.video!==id){
       poster.dataset.video=id;
       poster.querySelector('img').src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
@@ -1586,6 +1589,12 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       node.lang=code;
     });
     localize(document.body);
+    if(d.open&&d.dataset.filmTitle){
+      const title=lookup(d.dataset.filmTitle);
+      $('#film-title').textContent=title;
+      const frame=$('#player iframe');
+      if(frame)frame.title=title;
+    }
     localize(document.querySelector('title'));
     watch();
   }
@@ -1687,6 +1696,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const browser=/^zh(?:-|$)/i.test(browserLanguage)?'zh-Hans':browserLanguage.split('-')[0];
   function render(language){
     const code=Object.hasOwn(translations,language)?language:'en';
+    if(d.open&&document.documentElement.lang!==code)d.close();
     picker.value=code;
     document.documentElement.lang=code;
     const copy=translations[code];
@@ -1710,7 +1720,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     }
     manual=picker.value;
     countryFilter.value='';
-    try{localStorage.setItem('muvesa-interface-language',manual)}catch{}
+    expanded?.selectLanguage(manual);
     render(manual);
   });
   country.addEventListener('change',()=>{
