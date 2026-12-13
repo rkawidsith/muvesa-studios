@@ -339,13 +339,19 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 #premiere-world .world-quick-actions .btn{position:relative;z-index:2;min-height:44px;background:#140e1bea;color:#fff0cf;border-color:#d9b47ba0}
 #studio-showreel{width:min(920px,calc(100% - 24px));padding:clamp(12px,3vw,24px);border:1px solid #d9b47ba0;background:#140e1b;color:#ffefd2}
 #studio-showreel::backdrop{background:#08050de8}
-#studio-showreel video{display:block;width:100%;max-height:56dvh;background:#08050a;aspect-ratio:16/9}
+#studio-showreel video{display:block;width:100%;max-height:52dvh;background:#08050a;aspect-ratio:16/9}
 .showreel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .showreel-head h2{font-size:clamp(1rem,3.5vw,1.8rem);margin:0}
 .showreel-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-top:8px}
 .showreel-links a{display:inline-flex;align-items:center;min-height:44px}
 .showreel-links .world-primary{color:#1e1325;background:#ebc789}
 .showreel-credit{font-size:.8rem;margin:8px 0 0}
+.showreel-library{margin-top:10px;padding:0 12px 8px;border:1px solid #d9b47b62;border-radius:8px}
+.showreel-library summary{cursor:pointer;padding:11px 0;min-height:44px}
+#showreel-catalog{max-height:32dvh;overflow:auto;overscroll-behavior:contain}
+#showreel-catalog details{border-top:1px solid #d9b47b4d;padding-inline:6px}
+#showreel-catalog li a{display:inline-flex;align-items:center;min-height:44px}
+
 
 @media(max-width:540px){#premiere-world .world-quick-actions .btn{padding-inline:10px;font-size:.88rem}}
 
@@ -442,10 +448,19 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
         <a href="/campaigns/aelorya.html#campaign-case-study">AELORYA</a>
         <a href="/campaigns/lyum.html#campaign-case-study">LYUM</a>
       </div>
+      <details class="showreel-library" id="showreel-library">
+        <summary>Published ads</summary>
+        <div id="showreel-catalog"></div>
+        <a href="/ad-catalog.html">Browse all films ↗</a>
+      </details>
       <div class="showreel-links">
         <span>Movie trailers</span>
-        <a href="https://www.youtube.com/watch?v=cUdLGUk5lJE">The Lost Hour · MUVESA Studios ↗</a>
-        <a href="https://www.youtube.com/watch?v=sXIb5Q65QZY">The Imprint · Hollywood Short Films ↗</a>
+        <a href="https://www.youtube.com/watch?v=cUdLGUk5lJE" target="_blank" rel="noopener">The Lost Hour · MUVESA Studios ↗</a>
+        <a href="https://www.youtube.com/watch?v=sXIb5Q65QZY" target="_blank" rel="noopener">The Imprint · Hollywood Short Films ↗</a>
+      </div>
+      <div class="showreel-links">
+        <a href="https://www.youtube.com/@MuvesaStudios/videos" target="_blank" rel="noopener">MUVESA Studios on YouTube ↗</a>
+        <a href="https://www.youtube.com/@HollywoodShortFilmsOfficialRK/videos" target="_blank" rel="noopener">Hollywood Short Films on YouTube ↗</a>
       </div>
       <p class="showreel-credit"><a href="https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1300033">Clean Soul by Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Edited for length and volume.</p>
     </dialog><section class="chapter" id="work"><h2 data-interface="5">Selected work</h2><p class="lead" data-interface="19">Independent concept films by MUVESA STUDIOS.</p><section id="screening-finder" class="screening-finder" hidden aria-labelledby="finder-heading"><div><h3 id="finder-heading">Find films for your brand</h3><label for="finder-industry">Industry</label><select id="finder-industry"><option value="">All industries</option><option value="fragrance">Fragrance</option><option value="hospitality">Hospitality</option><option value="skincare">Skincare</option><option value="property">Real estate</option><option value="auto">Automotive</option><option value="watch">Watches</option><option value="jewellery">Jewellery</option></select></div><ul id="finder-films" aria-live="polite"></ul><a id="finder-share" class="btn" href="#work">Open client screening</a></section><div class="portfolio-country"><label for="work-language" data-interface="7">Video language</label><select id="work-language"><option value="" data-interface="9">All languages</option><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option><option value="te" lang="te">తెలుగు</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="ar" lang="ar">العربية</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ta" lang="ta">தமிழ்</option><option value="kn" lang="kn">ಕನ್ನಡ</option><option value="ml" lang="ml">മലയാളം</option><option value="mr" lang="mr">मराठी</option><option value="he" lang="he">עברית</option><option value="fa" lang="fa">فارسی</option><option value="tr" lang="tr">Türkçe</option><option value="el" lang="el">Ελληνικά</option><option value="vi" lang="vi">Tiếng Việt</option><option value="pl" lang="pl">Polski</option><option value="bn" lang="bn">বাংলা</option><option value="nl" lang="nl">Nederlands</option></select></div><details class="portfolio-more"><summary data-interface="46">More filters</summary><label class="quiet" for="work-search" data-interface="10">Find a film</label><input class="search" id="work-search" placeholder="Search campaign or industry" type="search"/><div class="portfolio-country"><label for="work-country" data-interface="6">Country</label><select id="work-country"><option value="" data-interface="8">All countries</option><option value="international">International release</option><option>Argentina</option><option>Belgium</option><option>Brazil</option><option>Canada</option><option>Chile</option><option>Colombia</option><option>Cyprus</option><option>Egypt</option><option>France</option><option>Greece</option><option>India</option><option>Iran</option><option>Israel</option><option>Italy</option><option>Mexico</option><option>Peru</option><option>Portugal</option><option>Saudi Arabia</option><option>Singapore</option><option>Spain</option><option>Sri Lanka</option><option>Switzerland</option><option>Türkiye</option><option>United Arab Emirates</option><option>Bangladesh</option><option>Netherlands</option><option>Poland</option><option>Vietnam</option></select><p class="quiet" id="work-country-note" data-interface="42">Countries are matched by the available edition languages.</p><div class="market-shortcuts" aria-label="Featured markets"><button class="btn" type="button" data-choose-market="India">India</button><button class="btn" type="button" data-choose-market="United Arab Emirates">United Arab Emirates</button><button class="btn" type="button" data-choose-market="France">France</button><button class="btn" type="button" data-choose-market="Spain">Spain</button><button class="btn" type="button" data-choose-market="Brazil">Brazil</button></div></div><div class="portfolio-country"><label for="work-feeling" data-interface="18">I’m looking for</label><select id="work-feeling"><option value="">Any creative direction</option><option value="quiet">Quiet luxury</option><option value="energy">High energy</option><option value="human">Human warmth</option></select></div><div class="portfolio-country"><label for="work-craft" data-interface="52">Film craft</label><select id="work-craft"><option value="">All approaches</option><option value="product">Product detail</option><option value="character">Character-led storytelling</option><option value="location">Location-led storytelling</option><option value="motion">Motion and performance</option></select></div><div aria-label="Filter portfolio" class="filters"><button aria-pressed="true" class="btn" data-filter="all">All films</button><button aria-pressed="false" class="btn" data-filter="auto">Automotive</button><button aria-pressed="false" class="btn" data-filter="fragrance">Fragrance</button><button aria-pressed="false" class="btn" data-filter="jewellery">Jewellery</button><button aria-pressed="false" class="btn" data-filter="property">Real estate</button><button aria-pressed="false" class="btn" data-filter="hospitality">Hospitality</button><button aria-pressed="false" class="btn" data-filter="watch">Watches</button><button aria-pressed="false" class="btn" data-filter="skincare">Skincare</button></div></details><div id="screening-view" hidden><h2>Client screening</h2><p>Watch the selected complete films and choose a reference for your project.</p><a class="btn" href="#brief" data-interface="3">Start a project</a> <a id="screening-clear" href="#work">Browse all films ↗</a></div><div hidden id="work-empty"><p role="status" data-interface="11">No matching films. Try another filter.</p><a class="btn" href="/ad-catalog.html">Browse all films ↗</a></div><div class="work"><article class="project" data-type="skincare" data-craft="product" data-feeling="quiet">
@@ -1904,10 +1919,51 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const launch = document.getElementById('open-showreel');
   const video = reel.querySelector('video');
   let openingBrief=false;
+  const library=reel.querySelector('#showreel-library');
+  const catalog=reel.querySelector('#showreel-catalog');
+  let catalogLoaded=false;
+  library.addEventListener('toggle',async()=>{
+    if(!library.open||catalogLoaded)return;
+    catalogLoaded=true;
+    try{
+      const response=await fetch('/ad-catalog.html');
+      if(!response.ok)throw new Error('Catalog unavailable');
+      const source=new DOMParser().parseFromString(await response.text(),'text/html');
+      const groups=Array.from(source.querySelectorAll('details[data-industry]'),group=>{
+        const result=document.createElement('details');
+        const title=document.createElement('summary');
+        title.textContent=group.querySelector('summary').firstChild.textContent.trim();
+        const list=document.createElement('ul');
+        group.querySelectorAll('li[data-language]').forEach(edition=>{
+          const link=edition.querySelector('a[href]');
+          if(!link)return;
+          const url=new URL(link.getAttribute('href'),location.origin);
+          if(url.origin!=='https://www.youtube.com'||url.pathname!=='/watch'||!/^[\w-]{11}$/.test(url.searchParams.get('v')||''))return;
+          const item=document.createElement('li');
+          const watch=document.createElement('a');
+          watch.href=url.href;
+          watch.textContent=link.textContent.trim();
+          if(edition.dataset.kind==='Dubbed')watch.textContent=watch.textContent.replace(/\s*↗$/,'')+' · Dubbed ↗';
+          watch.target='_blank';
+          watch.rel='noopener';
+          item.append(watch);
+          list.append(item);
+        });
+        result.append(title,list);
+        return result;
+      });
+      catalog.replaceChildren(...groups);
+    }catch{
+      catalogLoaded=false;
+    }
+  });
+  reel.addEventListener('click',event=>{
+    if(event.target.closest('a[href^="https://www.youtube.com/"]'))video.pause();
+  });
   launch.addEventListener('click', () => {
     openingBrief=false;
     reel.showModal();
-    if (!video.getAttribute('src')) video.src = '/media/muvesa-showreel.mp4?v=2';
+    if (!video.getAttribute('src')) video.src = '/media/muvesa-showreel.mp4?v=3';
     video.currentTime = 0;
     video.play().catch(() => {});
   });
