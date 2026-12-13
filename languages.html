@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Choose a MUVESA Studios website language or use your browser to read in another language.">
+  <title>Website languages · MUVESA STUDIOS</title>
+  <style>
+    :root{color-scheme:dark;--text:#fff2e9;--gold:#f4d5a9;--line:#f4d5a957}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at top,#2c1c36,#110c17 72%);color:var(--text);font:1rem/1.55 system-ui,sans-serif}
+    header,main{width:min(970px,calc(100% - 32px));margin:auto}
+    header{padding:16px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+    main{padding:clamp(24px,6vw,64px) 0}
+    h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.05}
+    h1{margin:0 0 28px;font-size:clamp(2.8rem,7vw,5.2rem)}
+    h2{font-size:clamp(1.55rem,3.5vw,2.3rem);margin:0 0 10px}
+    section+section{border-top:1px solid var(--line);padding-top:24px;margin-top:28px}
+    ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(142px,100%),1fr));gap:8px;list-style:none;margin:0;padding:0}
+    a{color:var(--gold);text-underline-offset:.2em}
+    .language-choice,.button{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:#1d1424;text-decoration:none}
+    .language-choice{width:100%}
+    :focus-visible{outline:2px solid #fff1d3;outline-offset:3px}
+    .button{background:var(--gold);color:#1d1424;font-weight:700}
+    .help{font-size:.9rem;color:#e2d5e4}
+  </style>
+</head>
+<body>
+  <header><a href="/">MUVESA STUDIOS</a><a id="language-back" href="/">← Back to website</a></header>
+  <main>
+    <h1>Website languages</h1>
+    <section aria-labelledby="built-in">
+      <h2 id="built-in">Choose a site language</h2>
+      <ul>
+        <li><a class="language-choice" data-site-language="en" href="/?lang=en" lang="en">English</a></li>
+        <li><a class="language-choice" data-site-language="te" href="/?lang=te" lang="te">తెలుగు</a></li>
+        <li><a class="language-choice" data-site-language="ta" href="/?lang=ta" lang="ta">தமிழ்</a></li>
+        <li><a class="language-choice" data-site-language="hi" href="/?lang=hi" lang="hi">हिन्दी</a></li>
+        <li><a class="language-choice" data-site-language="kn" href="/?lang=kn" lang="kn">ಕನ್ನಡ</a></li>
+        <li><a class="language-choice" data-site-language="ml" href="/?lang=ml" lang="ml">മലയാളം</a></li>
+        <li><a class="language-choice" data-site-language="ar" href="/?lang=ar" lang="ar" dir="rtl">العربية</a></li>
+        <li><a class="language-choice" data-site-language="es" href="/?lang=es" lang="es">Español</a></li>
+        <li><a class="language-choice" data-site-language="fr" href="/?lang=fr" lang="fr">Français</a></li>
+        <li><a class="language-choice" data-site-language="it" href="/?lang=it" lang="it">Italiano</a></li>
+        <li><a class="language-choice" data-site-language="pt" href="/?lang=pt" lang="pt">Português</a></li>
+      </ul>
+    </section>
+    <section aria-labelledby="more-languages">
+      <h2 id="more-languages">Read in another language</h2>
+      <p>Open the English page, then choose <strong>Translate</strong> in your browser’s address bar or page menu. Pick your language from the browser’s list.</p>
+      <a class="button" id="language-english-source" href="/?lang=en&amp;translate=1">Open English page for translation ↗</a>
+      <p class="help">This is automatic translation. Available languages and wording depend on your browser. Ad audio follows the editions available in the video player.</p>
+      <p><a href="https://support.google.com/chrome/answer/173424">Chrome translation help ↗</a></p>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const pages={vorelyxa:'/campaigns/vorelyxa.html',aelorya:'/campaigns/aelorya.html',lyum:'/campaigns/lyum.html',catalog:'/ad-catalog.html',preview:'/campaign-preview.html'};
+      const page=new URLSearchParams(location.search).get('page');
+      if(!Object.hasOwn(pages,page))return;
+      const path=pages[page];
+      document.getElementById('language-back').href=path;
+      document.getElementById('language-english-source').href=path+'?lang=en&translate=1';
+      if(path.startsWith('/campaigns/')){
+        for(const link of document.querySelectorAll('[data-site-language]')){
+          link.href=path+'?lang='+link.dataset.siteLanguage;
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

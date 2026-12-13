@@ -182,7 +182,12 @@ html.cinema-active{overflow:hidden}
     document.querySelectorAll('[data-frame]').forEach(button=>button.querySelector('span').textContent=frameWords[ui.value]+' '+button.dataset.frame);
     draw();
   }
-  ui.onchange=()=>{try{localStorage.setItem('muvesa-interface-language',ui.value)}catch{}locale(ui.value)};
+  ui.add(new Option('More languages…','more'));
+  ui.onchange=()=>{
+    if(ui.value==='more'){location.assign('/languages.html?page=lyum');return}
+    try{localStorage.setItem('muvesa-interface-language',ui.value)}catch{}
+    locale(ui.value);
+  };
   picker.onchange=()=>{
     savePosition();
     selected=editions.find(edition=>edition[0]===picker.value)||editions[0];
@@ -208,7 +213,14 @@ html.cinema-active{overflow:hidden}
     try{localStorage.setItem('muvesa-film-references',JSON.stringify(saved.slice(0,20)));get('campaign-status').textContent=text.hint}
     catch{get('campaign-status').textContent=storageMessage[ui.value]||'Browser storage unavailable.'}
   };
-  locale(preferred||(navigator.language||'en').split('-')[0]);
+  const languageRequest=new URLSearchParams(location.search);
+  const requestedLanguage=languageRequest.get('lang');
+  if(Object.hasOwn(words,requestedLanguage)){
+    if(languageRequest.get('translate')!=='1'){
+      try{localStorage.setItem('muvesa-interface-language',requestedLanguage)}catch{}
+    }
+    locale(requestedLanguage);
+  }else locale(preferred||(navigator.language||'en').split('-')[0]);
 })();</script><script>
 (() => {
   const link=document.getElementById('campaign-return');

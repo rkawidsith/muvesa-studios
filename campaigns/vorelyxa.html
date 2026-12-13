@@ -408,7 +408,12 @@ html.cinema-active{overflow:hidden}
     tags.forEach(tag=>tag.textContent=labels[Number(tag.dataset.feelingTag)]);
     draw();
   }
-  ui.onchange=()=>{try{localStorage.setItem('muvesa-interface-language',ui.value)}catch{}locale(ui.value)};
+  ui.add(new Option('More languages…','more'));
+  ui.onchange=()=>{
+    if(ui.value==='more'){location.assign('/languages.html?page=vorelyxa');return}
+    try{localStorage.setItem('muvesa-interface-language',ui.value)}catch{}
+    locale(ui.value);
+  };
   picker.onchange=()=>{
     savePosition();
     closeFeeling();feelStatus.textContent='';
@@ -560,7 +565,14 @@ html.cinema-active{overflow:hidden}
     const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();loadWorld()}},{rootMargin:'320px'});
     observer.observe(atrium);
   }else loadWorld();
-  locale(preferred||(navigator.language||'en').split('-')[0]);
+  const languageRequest=new URLSearchParams(location.search);
+  const requestedLanguage=languageRequest.get('lang');
+  if(Object.hasOwn(words,requestedLanguage)){
+    if(languageRequest.get('translate')!=='1'){
+      try{localStorage.setItem('muvesa-interface-language',requestedLanguage)}catch{}
+    }
+    locale(requestedLanguage);
+  }else locale(preferred||(navigator.language||'en').split('-')[0]);
 })();</script><script>
 (() => {
   const link=document.getElementById('campaign-return');
