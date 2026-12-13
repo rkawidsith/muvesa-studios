@@ -200,15 +200,13 @@ html.cinema-active{overflow:hidden}
   let player, playerReady=false, youtubeApi;
   const viewWords={"en":["Original audio","Dubbed","Subtitled","Cinema view","Exit cinema","Resume"],"ta":["மூல ஒலி","மொழிமாற்றக் குரல்","வசனவரிகள்","திரையரங்கக் காட்சி","திரையரங்கிலிருந்து வெளியேறு","தொடர்ந்து பாருங்கள்"],"te":["అసలు ఆడియో","డబ్బింగ్","ఉపశీర్షికలు","సినిమా వీక్షణ","సినిమా వీక్షణ నుంచి బయటకు","కొనసాగించండి"],"hi":["मूल ऑडियो","डब किया हुआ","उपशीर्षक","सिनेमा व्यू","सिनेमा व्यू बंद करें","फिर शुरू करें"],"es":["Audio original","Doblaje","Subtítulos","Modo cine","Salir del modo cine","Continuar"],"fr":["Audio original","Doublage","Sous-titres","Mode cinéma","Quitter le mode cinéma","Reprendre"],"ar":["الصوت الأصلي","مدبلج","ترجمة نصية","عرض سينمائي","الخروج من العرض السينمائي","متابعة المشاهدة"],"pt":["Áudio original","Dublado","Legendado","Modo cinema","Sair do modo cinema","Continuar"],"it":["Audio originale","Doppiato","Sottotitolato","Modalità cinema","Esci dalla modalità cinema","Riprendi"],"kn":["ಮೂಲ ಧ್ವನಿ","ಡಬ್ ಮಾಡಿದ ಆವೃತ್ತಿ","ಉಪಶೀರ್ಷಿಕೆಗಳು","ಸಿನಿಮಾ ನೋಟ","ಸಿನಿಮಾ ನೋಟದಿಂದ ಹೊರಬನ್ನಿ","ಮುಂದುವರಿಸಿ"],"ml":["യഥാർഥ ശബ്ദം","ഡബ്ബ് ചെയ്തത്","ഉപശീർഷകം","സിനിമാ കാഴ്ച","സിനിമാ കാഴ്ചയിൽ നിന്ന് പുറത്തുകടക്കുക","തുടരുക"]};
   const shell=get('cinema-shell'), cinema=get('cinema-toggle'), resume=get('cinema-resume');
-  const audioKey='muvesa-audio-language';
   const positionKey=id=>'muvesa-screening-position:'+id;
   const storage=(key,value)=>{
     try{if(value===undefined)return localStorage.getItem(key);localStorage.setItem(key,String(value))}catch{}
   };
-  const localeQuery=new URLSearchParams(location.search).get('lang');
-  const audioCode=localeQuery||storage('muvesa-interface-language')||storage(audioKey);
   const linkedEdition=new URLSearchParams(location.search).get('edition');
-  let selected=editions.find(edition=>edition[0]===linkedEdition)||editions.find(edition=>edition[1]===audioCode&&!edition[2].includes('subtitles'))||editions[0];
+  let explicitEdition=editions.find(edition=>edition[0]===linkedEdition);
+  let selected=explicitEdition||editions[0];
   let text=words.en, playback=false, preferred='';
   let positionsTimer;
   const clock=seconds=>Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
@@ -400,6 +398,15 @@ html.cinema-active{overflow:hidden}
   const worldCopy={"en":["Enter the immersive world","VORELYXA immersive worlds","AR · The bottle reveal","VR · The screening room","MR · The gallery","Explore in your browser","Opening-shot preview"],"ta":["மெய்நிகர் உலகத்திற்குள் செல்லுங்கள்","VORELYXA மெய்நிகர் உலகங்கள்","AR · புட்டியின் காட்சி","VR · திரையரங்கு","MR · காட்சியகம்","உலாவியில் பாருங்கள்","தொடக்கக் காட்சியின் முன்னோட்டம்"],"te":["లీనమయ్యే ప్రపంచంలోకి వెళ్లండి","VORELYXA లీనమయ్యే ప్రపంచాలు","AR · పరిమళ సీసా","VR · ప్రదర్శన మందిరం","MR · గ్యాలరీ","బ్రౌజర్‌లో చూడండి","ప్రారంభ దృశ్యం"],"hi":["इमर्सिव दुनिया में प्रवेश करें","VORELYXA की इमर्सिव दुनिया","AR · परफ़्यूम की बोतल","VR · स्क्रीनिंग कक्ष","MR · गैलरी","ब्राउज़र में देखें","शुरुआती दृश्य का पूर्वावलोकन"],"es":["Entra en el mundo inmersivo","Mundos inmersivos de VORELYXA","RA · El frasco","RV · La sala de cine","RM · La galería","Explorar en el navegador","Vista previa de la apertura"],"fr":["Entrez dans le monde immersif","Mondes immersifs de VORELYXA","RA · Le flacon","RV · La salle de cinéma","RM · La galerie","Explorez dans le navigateur","Aperçu du plan d’ouverture"],"ar":["ادخل العالم الغامر","عوالم VORELYXA الغامرة","AR · الكشف عن الزجاجة","VR · قاعة العرض","MR · المعرض","استكشف في المتصفح","معاينة اللقطة الافتتاحية"],"pt":["Entre no mundo imersivo","Mundos imersivos da VORELYXA","RA · O frasco","RV · A sala de cinema","RM · A galeria","Explore no navegador","Prévia da abertura"],"it":["Entra nel mondo immersivo","Mondi immersivi di VORELYXA","RA · Il flacone","RV · La sala cinema","RM · La galleria","Esplora nel browser","Anteprima dell’apertura"],"kn":["ತಲ್ಲೀನ ಜಗತ್ತನ್ನು ಪ್ರವೇಶಿಸಿ","VORELYXA ತಲ್ಲೀನ ಜಗತ್ತುಗಳು","AR · ಸುಗಂಧದ ಬಾಟಲಿ","VR · ಪ್ರದರ್ಶನ ಕೊಠಡಿ","MR · ಕಲಾ ಗ್ಯಾಲರಿ","ಬ್ರೌಸರ್‌ನಲ್ಲಿ ನೋಡಿ","ಆರಂಭಿಕ ದೃಶ್ಯದ ಮುನ್ನೋಟ"],"ml":["ഇമ്മേഴ്‌സീവ് ലോകത്തേക്ക് കടക്കൂ","VORELYXA ഇമ്മേഴ്‌സീവ് ലോകങ്ങൾ","AR · പെർഫ്യൂം കുപ്പി","VR · പ്രദർശനശാല","MR · ഗാലറി","ബ്രൗസറിൽ കാണൂ","തുടക്കദൃശ്യത്തിന്റെ മുൻകാഴ്ച"]};
   function locale(code){
     ui.value=Object.hasOwn(words,code)?code:'en';
+    const matching=editions.find(edition=>edition[1]===ui.value&&!edition[2].includes('subtitles'));
+    const next=explicitEdition||matching||editions[0];
+    if(next!==selected){
+      savePosition();
+      selected=next;
+      form.reset();
+      get('campaign-status').textContent='';
+      if(playback)addPlayer();
+    }
     queueMicrotask(()=>window.muvesaLocales?.localizeDocument(ui.value));
     ui.options[ui.options.length-1].textContent=window.muvesaLocales?.translator(ui.value)('More languages…')??'More languages…';
     text=words[ui.value];
@@ -436,7 +443,7 @@ html.cinema-active{overflow:hidden}
     savePosition();
     closeFeeling();feelStatus.textContent='';
     selected=editions.find(edition=>edition[0]===picker.value)||editions[0];
-    if(!selected[2].includes('subtitles'))storage(audioKey,selected[1]);
+    explicitEdition=selected;
     const shareUrl=new URL(location.href);
     shareUrl.searchParams.set('edition',selected[0]);
     history.replaceState(history.state,'',shareUrl);
