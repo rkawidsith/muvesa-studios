@@ -1285,7 +1285,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const supported=new Set(['ta','te','hi','es','fr','ar','pt','it','kn','ml']);
   const originals=new WeakMap();
   const attributes=['title','placeholder','aria-label','alt'];
-  const exclude='script,style,svg,noscript,template,code,iframe,[data-interface],option[lang],#film-title';
+  const exclude='script,style,svg,noscript,template,code,iframe,[data-interface],option[lang],[translate="no"],textarea,[contenteditable],#film-title';
   let dictionary=null, observation;
   const canonical=text=>text.trim().replace(/\s+/g,' ');
   function lookup(text){
@@ -1293,15 +1293,19 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     const single=value=>{
       const key=canonical(value);
       const counted=key.match(/^(More editions)\s*\((\d+)\)$|^(Edition|Commercial)\s+(\d+)$/);
-      const parts=key.split(' · ');
+      const pieces=key.split(/( · | — )/);
       const action=key.match(/^(Move up|Move down|Remove) (.+)$/);
       let target=dictionary[key];
       if(!target&&action&&dictionary[action[1]])target=dictionary[action[1]]+' · '+action[2];
       if(!target&&counted){
-        target=counted[1]?dictionary[counted[1]]+' ('+counted[2]+')':dictionary[counted[3]]+' '+counted[4];
+        const label=dictionary[counted[1]||counted[3]];
+        if(label)target=counted[1]?label+' ('+counted[2]+')':label+' '+counted[4];
       }
-      if(!target&&parts.length>1&&parts.every(part=>Object.hasOwn(dictionary,part)))target=parts.map(part=>dictionary[part]).join(' · ');
-      if(!target||typeof target!=='string')return value;
+      if(!target&&key==='Open campaign screening ↗'&&dictionary['Open campaign ↗'])target=dictionary['Open campaign ↗'];
+      if(!target&&pieces.length>1&&pieces.some((part,index)=>index%2===0&&Object.hasOwn(dictionary,part))){
+        target=pieces.map((part,index)=>index%2===0&&Object.hasOwn(dictionary,part)?dictionary[part]:part).join('');
+      }
+      if(!target||typeof target!=='string'||/^(?:MUVESA STUDIOS|VORELYXA|AELORYA|LYUM|AEVORYX|VELORIAN|AURELIS|AURON X1)$/.test(key))return value;
       return value.match(/^\s*/)[0]+target+value.match(/\s*$/)[0];
     };
     const full=single(text);
@@ -1383,8 +1387,15 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const marketCodes={Vietnam:'VN',Poland:'PL',Bangladesh:'BD',Netherlands:'NL','Argentina':'AR','Belgium':'BE','Brazil':'BR','Canada':'CA','Chile':'CL','Colombia':'CO','Cyprus':'CY','Egypt':'EG','France':'FR','Greece':'GR','India':'IN','Iran':'IR','Israel':'IL','Italy':'IT','Mexico':'MX','Peru':'PE','Portugal':'PT','Saudi Arabia':'SA','Singapore':'SG','Spain':'ES','Sri Lanka':'LK','Switzerland':'CH','Türkiye':'TR','United Arab Emirates':'AE'};
   const videoCodes={Vietnamese:'vi',Polish:'pl',Bengali:'bn',Dutch:'nl',English:'en',Hindi:'hi',Telugu:'te',Tamil:'ta',Kannada:'kn',Malayalam:'ml',Spanish:'es',French:'fr',Arabic:'ar',Portuguese:'pt',Italian:'it',Marathi:'mr',Hebrew:'he',Persian:'fa',Turkish:'tr',Greek:'el'};
   window.muvesaLocalizePage=code=>{
-    const expanded=window.muvesaLocales?.dictionaries[code];
-    if(expanded){render(code,expanded);return}
+    const shared=window.muvesaLocales;
+    const expanded=shared?.dictionaries[code];
+    const show=words=>{
+      render(code,words);
+      shared?.load(code).then(extra=>{
+        if(extra&&document.documentElement.lang===code)render(code,{...extra,...words});
+      });
+    };
+    if(expanded){show(expanded);return}
     if(!supported.has(code)){render('en',null);return}
     const briefKeys=["Campaign reference","Reference language","Not specified","Project enquiry","Move up","Move down","Remove","Film references from MUVESA STUDIOS","References added to your project brief.","Spanish subtitles","Browser storage unavailable."];
     const briefCopy={"ta":"பிரசாரக் குறிப்பு|குறிப்பின் மொழி|குறிப்பிடப்படவில்லை|திட்ட விசாரணை|மேலே நகர்த்து|கீழே நகர்த்து|அகற்று|MUVESA STUDIOS திரைப்படக் குறிப்புகள்|குறிப்புகள் உங்கள் திட்டச் சுருக்கத்தில் சேர்க்கப்பட்டன.|ஸ்பானிஷ் வசனவரிகள்|உலாவியில் சேமிக்க முடியவில்லை.","te":"ప్రచార సూచన|సూచన భాష|పేర్కొనలేదు|ప్రాజెక్ట్ విచారణ|పైకి తరలించండి|కిందికి తరలించండి|తొలగించండి|MUVESA STUDIOS చిత్ర సూచనలు|మీ ప్రాజెక్ట్ వివరాలకు సూచనలు జోడించబడ్డాయి.|స్పానిష్ ఉపశీర్షికలు|బ్రౌజర్‌లో సేవ్ చేయడం సాధ్యం కాలేదు.","hi":"अभियान संदर्भ|संदर्भ की भाषा|निर्दिष्ट नहीं|प्रोजेक्ट पूछताछ|ऊपर ले जाएँ|नीचे ले जाएँ|हटाएँ|MUVESA STUDIOS के फ़िल्म संदर्भ|संदर्भ आपके प्रोजेक्ट ब्रीफ़ में जोड़ दिए गए।|स्पैनिश उपशीर्षक|ब्राउज़र में सहेजना उपलब्ध नहीं है।","es":"Referencia de campaña|Idioma de la referencia|Sin especificar|Consulta sobre el proyecto|Subir|Bajar|Eliminar|Referencias de MUVESA STUDIOS|Referencias añadidas al resumen del proyecto.|Subtítulos en español|No se puede guardar en el navegador.","fr":"Référence de campagne|Langue de la référence|Non renseigné|Demande de projet|Monter|Descendre|Supprimer|Références de MUVESA STUDIOS|Références ajoutées au descriptif du projet.|Sous-titres espagnols|Enregistrement dans le navigateur indisponible.","ar":"مرجع الحملة|لغة المرجع|غير محدد|استفسار عن مشروع|نقل لأعلى|نقل لأسفل|إزالة|مراجع أفلام MUVESA STUDIOS|تمت إضافة المراجع إلى ملخص المشروع.|ترجمة نصية بالإسبانية|لا يمكن الحفظ في المتصفح.","pt":"Referência da campanha|Idioma da referência|Não especificado|Consulta sobre o projeto|Subir|Descer|Remover|Referências da MUVESA STUDIOS|Referências adicionadas ao resumo do projeto.|Legendas em espanhol|Não foi possível salvar no navegador.","it":"Riferimento della campagna|Lingua del riferimento|Non specificato|Richiesta di progetto|Sposta su|Sposta giù|Rimuovi|Riferimenti di MUVESA STUDIOS|Riferimenti aggiunti al riepilogo del progetto.|Sottotitoli in spagnolo|Salvataggio nel browser non disponibile.","kn":"ಪ್ರಚಾರದ ಉಲ್ಲೇಖ|ಉಲ್ಲೇಖದ ಭಾಷೆ|ನಿರ್ದಿಷ್ಟಪಡಿಸಿಲ್ಲ|ಯೋಜನೆ ವಿಚಾರಣೆ|ಮೇಲಕ್ಕೆ ಸರಿಸಿ|ಕೆಳಕ್ಕೆ ಸರಿಸಿ|ತೆಗೆದುಹಾಕಿ|MUVESA STUDIOS ಚಲನಚಿತ್ರ ಉಲ್ಲೇಖಗಳು|ಉಲ್ಲೇಖಗಳನ್ನು ಯೋಜನೆಯ ಸಾರಾಂಶಕ್ಕೆ ಸೇರಿಸಲಾಗಿದೆ.|ಸ್ಪ್ಯಾನಿಷ್ ಉಪಶೀರ್ಷಿಕೆಗಳು|ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಲಿಲ್ಲ.","ml":"പ്രചാരണ സൂചന|സൂചനയുടെ ഭാഷ|വ്യക്തമാക്കിയിട്ടില്ല|പദ്ധതി അന്വേഷണം|മുകളിലേക്ക് നീക്കുക|താഴേക്ക് നീക്കുക|നീക്കം ചെയ്യുക|MUVESA STUDIOS ചലച്ചിത്ര സൂചനകൾ|സൂചനകൾ പദ്ധതി സംഗ്രഹത്തിൽ ചേർത്തു.|സ്പാനിഷ് ഉപശീർഷകങ്ങൾ|ബ്രൗസറിൽ സൂക്ഷിക്കാനായില്ല."};
@@ -1444,7 +1455,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       words[name]=value;
       words['· '+name]='· '+value;
     }
-    render(code,words);
+    show(words);
   };
 })();
 </script><script>

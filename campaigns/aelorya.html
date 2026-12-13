@@ -174,6 +174,7 @@ html.cinema-active{overflow:hidden}
   const storageMessage={"ta":"உலாவியில் சேமிக்க முடியவில்லை.","te":"బ్రౌజర్‌లో సేవ్ చేయడం సాధ్యం కాలేదు.","hi":"ब्राउज़र में सहेजना उपलब्ध नहीं है।","es":"No se puede guardar en el navegador.","fr":"Enregistrement dans le navigateur indisponible.","ar":"لا يمكن الحفظ في المتصفح.","pt":"Não foi possível salvar no navegador.","it":"Salvataggio nel browser non disponibile.","kn":"ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಲಿಲ್ಲ.","ml":"ബ്രൗസറിൽ സൂക്ഷിക്കാനായില്ല."};
   function locale(code){
     ui.value=Object.hasOwn(words,code)?code:'en';
+    queueMicrotask(()=>window.muvesaLocales?.localizeDocument(ui.value));
     ui.options[ui.options.length-1].textContent=window.muvesaLocales?.translator(ui.value)('More languages…')??'More languages…';
     text=words[ui.value];
     document.documentElement.lang=ui.value;

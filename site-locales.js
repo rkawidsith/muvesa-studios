@@ -462,59 +462,126 @@
     'Simplified Chinese':'zh-Hans'
   };
   const request = () => new URLSearchParams(location.search).get('lang') || stored() || 'en';
+  const supported = new Set(['en','te','ta','hi','kn','ml','ar','es','fr','it','pt', ...Object.keys(dictionaries)]);
+  const extended = new Map();
+  const downloads = new Map();
+  function load(code) {
+    if (code === 'en' || !supported.has(code)) return Promise.resolve(null);
+    if (!downloads.has(code)) {
+      const pending = fetch('/locales/'+code+'.json')
+        .then(response => {
+          if (!response.ok) throw new Error('Locale unavailable');
+          return response.json();
+        })
+        .then(copy => {
+          extended.set(code, copy);
+          return copy;
+        })
+        .catch(() => {
+          downloads.delete(code);
+          return null;
+        });
+      downloads.set(code, pending);
+    }
+    return downloads.get(code);
+  }
+  const canonical = text => text.trim().replace(/\s+/g, ' ');
   const translator = code => {
+    if (code === 'en') return source => source;
     const copy = {...dictionaries[code], ...supplemental[code]};
     const names = new Intl.DisplayNames([code], {type:'language'});
     for (const [label, tag] of Object.entries(videoCodes)) copy[label] = names.of(tag);
-    const lookup = key => Object.hasOwn(copy,key) ? copy[key] : undefined;
+    const lookup = key => Object.hasOwn(copy,key) ? copy[key] : extended.get(code)?.[key];
     return source => {
-      const key = source.trim().replace(/\s+/g, ' ');
-      const pieces = key.split('·').map(part => part.trim());
-      const languageEdition = key.match(/^(.+?) (original|subtitles|edition)(?: (\d+))?$/);
-      const suffixes = {original:'Original', subtitles:'Subtitles', edition:'Edition'};
-      if (languageEdition && Object.hasOwn(videoCodes,languageEdition[1]) && copy[suffixes[languageEdition[2]]]) {
-        const [, language, kind, number] = languageEdition;
-        return source.replace(source.trim(), () => [copy[language], copy[suffixes[kind]], number].filter(Boolean).join(' · '));
+      const key = canonical(source);
+      if (!key || /^(?:MUVESA STUDIOS|VORELYXA|AELORYA|LYUM|AEVORYX|VELORIAN|AURELIS|AURON X1)$/.test(key)) return source;
+      const exact = lookup(key);
+      if (exact && exact !== key) return source.replace(source.trim(), () => exact);
+      const prefixes = [
+        [/^(\d+) ads? (?:or edition|and editions)$/, 'Published editions: {count}'],
+        [/^(Edition|Commercial|Frame) (\d+)$/, null]
+      ];
+      for (const [pattern, label] of prefixes) {
+        const match = key.match(pattern);
+        if (!match) continue;
+        const translated = lookup(label || match[1]);
+        if (translated) return label ? translated.replace('{count}', new Intl.NumberFormat(code).format(+match[1])) : translated+' '+match[2];
       }
-      const translated = lookup(key) ?? (pieces.length > 1 && pieces.some(lookup) ? pieces.map(part => lookup(part) ?? part).join(' · ').trim() : undefined);
-      return translated && translated !== key ? source.replace(source.trim(), () => translated) : source;
+      const edition = key.match(/^(.+?) (original|subtitles|edition)(?: (\d+))?$/);
+      const suffixes = {original:'Original', subtitles:'Subtitles', edition:'Edition'};
+      if (edition && Object.hasOwn(videoCodes,edition[1]) && lookup(suffixes[edition[2]])) {
+        const [, language, kind, number] = edition;
+        return source.replace(source.trim(), () => [lookup(language), lookup(suffixes[kind]), number].filter(Boolean).join(' · '));
+      }
+      const pieces = key.split(/\s*[·—]\s*/);
+      if (pieces.length > 1 && pieces.some(lookup)) {
+        let position = 0;
+        const translated = key.replace(/[^·—]+/g, part => {
+          const value = pieces[position++];
+          return lookup(value) ? part.replace(part.trim(), () => lookup(value)) : part;
+        });
+        return source.replace(source.trim(), () => translated);
+      }
+      return source;
     };
   };
+
+  const originals = new WeakMap();
+  let watcher, activeCode;
   function localizeDocument(code = request()) {
-    if (code === 'en' || !/^[a-z]{2,3}(?:-[a-zA-Z]{4})?$/.test(code)) return;
+    if (!supported.has(code)) code = 'en';
+    activeCode = code;
     const translate = translator(code);
     document.documentElement.lang = code;
     document.body.dir = rtl.has(code) ? 'rtl' : 'ltr';
-    const exclusions = 'script,style,svg,iframe,template,noscript,option[lang],[translate="no"],[data-site-language]';
-    const apply = root => {
+    const attributes = ['title','alt','aria-label','placeholder'];
+    const exclusions = 'script,style,svg,iframe,template,noscript,option[lang],[translate="no"],[data-site-language],[contenteditable],textarea';
+    function update(node, attribute) {
+      const value = attribute ? node.getAttribute(attribute) : node.nodeValue;
+      if (!value?.trim()) return;
+      let fields = originals.get(node);
+      if (!fields) originals.set(node, fields = new Map());
+      const previous = fields.get(attribute);
+      const original = previous?.rendered === value ? previous.original : value;
+      const rendered = translate(original);
+      fields.set(attribute,{original,rendered});
+      if (rendered === value) return;
+      if (attribute) node.setAttribute(attribute,rendered);
+      else {
+        if (node.parentElement.matches('option:not([value])')) node.parentElement.value = node.parentElement.value;
+        node.nodeValue = rendered;
+      }
+    }
+    function apply(root) {
+      if (!root) return;
       if (root.nodeType === Node.TEXT_NODE) {
-        if (!root.parentElement || root.parentElement.closest(exclusions) || !root.nodeValue.trim()) return;
-        const result = translate(root.nodeValue);
-        if (result !== root.nodeValue) {
-          if (root.parentElement.matches('option:not([value])')) root.parentElement.value = root.parentElement.value;
-          root.nodeValue = result;
-        }
+        if (root.parentElement && !root.parentElement.closest(exclusions)) update(root);
         return;
       }
       if (root.nodeType !== Node.ELEMENT_NODE || root.closest(exclusions)) return;
-      for (const attr of ['title','alt','aria-label','placeholder']) {
-        const source = root.getAttribute(attr);
-        if (source) {
-          const result = translate(source);
-          if (result !== source) root.setAttribute(attr,result);
-        }
-      }
+      for (const attribute of attributes) update(root,attribute);
       root.childNodes.forEach(apply);
-    };
-    apply(document.body);
-    new MutationObserver(records => {
-      for (const record of records) {
-        if (record.type === 'childList') record.addedNodes.forEach(apply);
-        else apply(record.target);
-      }
-    }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,
-      attributeFilter:['title','alt','aria-label','placeholder']});
+    }
+    function refresh() {
+      if (activeCode !== code) return;
+      watcher?.disconnect();
+      apply(document.querySelector('title'));
+      const summary = document.querySelector('meta[name="description"]');
+      if (summary) update(summary,'content');
+      apply(document.body);
+      watcher = new MutationObserver(records => {
+        for (const record of records) {
+          if (record.type === 'childList') record.addedNodes.forEach(apply);
+          else if (record.type === 'attributes') {
+            if (!record.target.closest(exclusions)) update(record.target,record.attributeName);
+          } else apply(record.target);
+        }
+      });
+      watcher.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attributes});
+    }
+    refresh();
+    if (code !== 'en' && !extended.has(code)) load(code).then(copy => {if(copy) refresh()});
     return translate;
   }
-  window.muvesaLocales = {dictionaries, rtl, name, addOptions, extendCopy, stored, supplemental, request, translator, localizeDocument};
+  window.muvesaLocales = {dictionaries, rtl, name, addOptions, extendCopy, stored, supplemental, request, translator, localizeDocument, load};
 })();
