@@ -327,7 +327,8 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 .lookaround-controls .lookaround-bar div{min-width:0}
 .lookaround-controls .lookaround-bar a{display:inline-flex;align-items:center;padding:4px 8px}
 .lookaround-controls .lookaround-bar a[hidden],#lookaround-watch[hidden]{display:none}
-#lookaround-left,#lookaround-right{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));width:46px;height:46px;padding:0;display:grid;place-content:center}
+#lookaround-left,#lookaround-right{position:fixed;z-index:6;top:50%;transform:translateY(-50%);width:50px;height:50px;padding:0;display:grid;place-content:center;background:#f6dba9;color:#1b1022;border:2px solid #fff0cc;box-shadow:0 4px 18px #0009;font-size:1.35rem}
+@media(max-width:620px){#lookaround-left,#lookaround-right{top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:none;width:46px;height:46px}}
 #lookaround-left{left:max(12px,env(safe-area-inset-left))}
 #lookaround-right{right:max(12px,env(safe-area-inset-right))}
 #lookaround[open] .muvesa-music-toggle{top:clamp(70px,10vh,106px);bottom:auto}
@@ -336,7 +337,9 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 #lookaround-playback :is(iframe,video,img){display:block;width:100%;height:100%;border:0;object-fit:cover}
 #lookaround-playback :is(iframe,video){object-fit:contain}
 #lookaround[data-playing] .lookaround-view{pointer-events:none}
-#lookaround[data-playing] .lookaround-top p,#lookaround[data-playing] .lookaround-map{visibility:hidden}
+#lookaround[data-playing] .lookaround-top{padding:10px 14px;justify-content:flex-end}
+#lookaround[data-playing] .lookaround-top p,#lookaround[data-playing] .lookaround-map,#lookaround[open][data-playing] .muvesa-music-toggle{display:none}
+#lookaround[data-playing] .lookaround-bar div{display:flex;min-height:44px;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px}
 #lookaround[data-playing] .lookaround-bar a{display:none}
 
 
@@ -1902,20 +1905,23 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   let screening, zoom;
   const activeStop=()=>(Math.round(yaw/90)%4+4)%4;
   const caption=text=>window.muvesaTranslate?.(text)??text;
-  function screenBounds(poster){
-    const image=poster.getBoundingClientRect(), roomBox=room.getBoundingClientRect();
-    const top=help.getBoundingClientRect().bottom-roomBox.top;
-    const bottom=controls.getBoundingClientRect().top-roomBox.top;
-    const width=Math.max(1,Math.min(image.width*1.08,roomBox.width-24,(bottom-top-16)*16/9));
-    const height=width*9/16;
-    const x=Math.min(roomBox.width-width-12,Math.max(12,image.left-roomBox.left+(image.width-width)/2));
-    const y=Math.min(bottom-height-8,Math.max(top+8,image.top-roomBox.top+(image.height-height)/2));
-    return {image,roomBox,x,y,width,height};
-  }
   function sizePlayback(animate=false,returning=false){
     if(!screening)return;
-    const {image,roomBox,x,y,width,height}=screenBounds(screening.poster);
-    Object.assign(playback.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'});
+    const image=screening.poster.getBoundingClientRect();
+    const roomBox=room.getBoundingClientRect();
+    if(!returning){
+      const top=help.getBoundingClientRect().bottom-roomBox.top+6;
+      const bottom=controls.getBoundingClientRect().top-roomBox.top-6;
+      const side=roomBox.width>620?72:8;
+      const width=Math.max(1,Math.min(roomBox.width-2*side,(bottom-top)*16/9));
+      const height=width*9/16;
+      Object.assign(playback.style,{
+        left:(roomBox.width-width)/2+'px',
+        top:top+(bottom-top-height)/2+'px',
+        width:width+'px',height:height+'px'
+      });
+    }
+    const [x,y,width,height]=['left','top','width','height'].map(key=>parseFloat(playback.style[key]));
     zoom?.cancel();
     if(!animate||reducedMotion.matches||document.body.classList.contains('motion-off')||!playback.animate)return;
     const original=`translate(${image.left-roomBox.left-x}px,${image.top-roomBox.top-y}px) scale(${image.width/width},${image.height/height})`;
