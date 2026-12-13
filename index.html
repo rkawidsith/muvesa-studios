@@ -321,6 +321,24 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   .lookaround-bar a{padding:0 4px}
 }
 @media(prefers-reduced-motion:reduce){.lookaround-room{transition:none}}
+.lookaround-controls{position:absolute;z-index:4;inset:auto 0 0;background:linear-gradient(transparent,#09050df4 32%);padding:8px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.lookaround-controls .lookaround-map,.lookaround-controls .lookaround-bar{position:static;background:none}
+.lookaround-controls .lookaround-bar{display:block;padding:2px 58px 0;min-height:48px}
+.lookaround-controls .lookaround-bar div{min-width:0}
+.lookaround-controls .lookaround-bar a{display:inline-flex;align-items:center;padding:4px 8px}
+.lookaround-controls .lookaround-bar a[hidden],#lookaround-watch[hidden]{display:none}
+#lookaround-left,#lookaround-right{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));width:46px;height:46px;padding:0;display:grid;place-content:center}
+#lookaround-left{left:max(12px,env(safe-area-inset-left))}
+#lookaround-right{right:max(12px,env(safe-area-inset-right))}
+#lookaround[open] .muvesa-music-toggle{top:clamp(70px,10vh,106px);bottom:auto}
+#lookaround-playback{position:absolute;z-index:2;transform-origin:top left;overflow:hidden;background:#000;border:1px solid #ebc789a0;box-shadow:0 12px 42px #000b}
+#lookaround-playback[hidden]{display:none}
+#lookaround-playback :is(iframe,video,img){display:block;width:100%;height:100%;border:0;object-fit:cover}
+#lookaround-playback :is(iframe,video){object-fit:contain}
+#lookaround[data-playing] .lookaround-view{pointer-events:none}
+#lookaround[data-playing] .lookaround-top p,#lookaround[data-playing] .lookaround-map{visibility:hidden}
+#lookaround[data-playing] .lookaround-bar a{display:none}
+
 
 
 .premiere-light{position:fixed;inset:0;z-index:90;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 58% 42%,#dbb1f476,transparent 66%),linear-gradient(125deg,transparent 18%,#ebba6944 49%,transparent 76%);animation:premiere-light-handoff 920ms ease-out both}
@@ -1849,7 +1867,9 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
 </div>
 <div class="lookaround-floor"></div><div class="lookaround-ceiling"></div>
 </div></div>
-<div class="lookaround-top"><p id="lookaround-help">Drag, swipe, or use the arrow keys to look around. Select a screen to open its campaign.</p><button class="btn" id="lookaround-close" type="button" data-interface="33">Close</button></div>
+<div class="lookaround-top"><p id="lookaround-help">Drag, swipe, or use the arrow keys to look around. Select a screen to watch its film.</p><button class="btn" id="lookaround-close" type="button" data-interface="33">Close</button></div>
+<div id="lookaround-playback" hidden></div>
+<div class="lookaround-controls">
 <nav class="lookaround-map" aria-label="Cinema destinations">
   <button type="button" data-cinema-stop="0">VORELYXA</button>
   <button type="button" data-cinema-stop="1">AELORYA</button>
@@ -1858,7 +1878,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   <a href="/campaign-preview.html" id="lookaround-preview">Campaign Preview</a>
   <a href="#brief" id="lookaround-brief">Project brief</a>
 </nav>
-<div class="lookaround-bar"><button class="btn" id="lookaround-left" type="button" aria-label="Look left">←</button><div><strong id="lookaround-name" aria-live="polite">VORELYXA</strong><a id="lookaround-film" href="/campaigns/vorelyxa.html">Open campaign</a><a id="lookaround-treatments" href="/campaigns/vorelyxa.html?from=cinema#three-films">One product, three films ↗</a></div><button class="btn" id="lookaround-right" type="button" aria-label="Look right">→</button></div>
+<div class="lookaround-bar"><button class="btn" id="lookaround-left" type="button" aria-label="Look left">←</button><div><strong id="lookaround-name" aria-live="polite">VORELYXA</strong><button class="btn" id="lookaround-watch" type="button">Watch full ad</button><a id="lookaround-film" href="/campaigns/vorelyxa.html">Open campaign</a><a id="lookaround-treatments" href="/campaigns/vorelyxa.html?from=cinema#three-films">One product, three films ↗</a></div><button class="btn" id="lookaround-right" type="button" aria-label="Look right">→</button></div></div>
 </dialog><script>
 (()=>{
   const room=document.getElementById('lookaround'), launch=document.getElementById('lookaround-open');
@@ -1866,7 +1886,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const view=document.getElementById('lookaround-view'), film=document.getElementById('lookaround-film');
   const left=document.getElementById('lookaround-left'), right=document.getElementById('lookaround-right');
   const close=document.getElementById('lookaround-close'), title=document.getElementById('lookaround-name');
-  const exhibits=[["VORELYXA","vorelyxa"],["AELORYA","aelorya"],["LYUM","lyum"],["MUVESA STUDIOS",""]];
+  const exhibits=[["VORELYXA","vorelyxa","hrtqJLRfBJ0"],["AELORYA","aelorya","4GEeTekDApo"],["LYUM","lyum","dOQeRgbV6GE"],["MUVESA STUDIOS","",""]];
   const walls=[...view.querySelectorAll('.lookaround-wall')];
   const stops=[...room.querySelectorAll('[data-cinema-stop]')];
   const brief=document.getElementById('lookaround-brief');
@@ -1874,15 +1894,125 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const studio=document.getElementById('lookaround-studio');
   studio.querySelector('img').src=document.querySelector('header a.brand img').src;
   let yaw=0,pitch=0,drag,suppressClick=false,opener=launch;
+  const watch=document.getElementById('lookaround-watch');
+  const playback=document.getElementById('lookaround-playback');
+  const controls=room.querySelector('.lookaround-controls');
+  const help=room.querySelector('.lookaround-top');
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let screening, zoom;
+  const activeStop=()=>(Math.round(yaw/90)%4+4)%4;
+  const caption=text=>window.muvesaTranslate?.(text)??text;
+  function screenBounds(poster){
+    const image=poster.getBoundingClientRect(), roomBox=room.getBoundingClientRect();
+    const top=help.getBoundingClientRect().bottom-roomBox.top;
+    const bottom=controls.getBoundingClientRect().top-roomBox.top;
+    const width=Math.max(1,Math.min(image.width*1.08,roomBox.width-24,(bottom-top-16)*16/9));
+    const height=width*9/16;
+    const x=Math.min(roomBox.width-width-12,Math.max(12,image.left-roomBox.left+(image.width-width)/2));
+    const y=Math.min(bottom-height-8,Math.max(top+8,image.top-roomBox.top+(image.height-height)/2));
+    return {image,roomBox,x,y,width,height};
+  }
+  function sizePlayback(animate=false,returning=false){
+    if(!screening)return;
+    const {image,roomBox,x,y,width,height}=screenBounds(screening.poster);
+    Object.assign(playback.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'});
+    zoom?.cancel();
+    if(!animate||reducedMotion.matches||document.body.classList.contains('motion-off')||!playback.animate)return;
+    const original=`translate(${image.left-roomBox.left-x}px,${image.top-roomBox.top-y}px) scale(${image.width/width},${image.height/height})`;
+    zoom=playback.animate({transform:returning?['none',original]:[original,'none']},{duration:260,easing:'ease-out'});
+    return zoom;
+  }
+  function stopScreening(animate=false){
+    if(!screening){
+      zoom?.cancel();
+      playback.hidden=true;
+      playback.replaceChildren();
+      return;
+    }
+    const current=screening;
+    current.player?.destroy();
+    current.media.pause?.();
+    delete room.dataset.playing;
+    watch.textContent=caption('Watch full ad');
+    if(animate&&room.open){
+      const still=current.poster.cloneNode();
+      still.removeAttribute('loading');
+      playback.replaceChildren(still);
+      const transition=sizePlayback(true,true);
+      if(transition){
+        screening=null;
+        transition.finished.catch(()=>{}).then(()=>{if(!screening&&zoom===transition){playback.hidden=true;playback.replaceChildren()}});
+        watch.focus({preventScroll:true});
+        return;
+      }
+    }
+    screening=null;
+    zoom?.cancel();
+    playback.replaceChildren();
+    playback.hidden=true;
+    if(animate&&room.open)watch.focus({preventScroll:true});
+  }
+  function startScreening(){
+    if(screening){stopScreening(true);return}
+    const index=activeStop();
+    const [name,,original]=exhibits[index];
+    if(!original)return;
+    const code=document.documentElement.lang||'en';
+    const card=workCards.find(entry=>entry.originalId===original);
+    const match=code==='en'?null:card?.links.find(link=>editionMatches(link,code));
+    const id=match?.querySelector('[data-video]')?.dataset.video||original;
+    const poster=walls[index].querySelector('img');
+    const native=id==='dOQeRgbV6GE';
+    const media=document.createElement(native?'video':'iframe');
+    const current={poster,media,player:null};
+    screening=current;
+    room.dataset.playing='';
+    watch.textContent=caption('Stop preview');
+    playback.hidden=false;
+    if(native){
+      media.src='/media/lyum-screening.mp4';
+      media.controls=true;
+      media.playsInline=true;
+      media.setAttribute('aria-label',name);
+      media.addEventListener('ended',()=>{if(screening===current)stopScreening(true)},{once:true});
+    }else{
+      const url=new URL('/embed/'+id,'https://www.youtube-nocookie.com');
+      url.search=new URLSearchParams({autoplay:1,enablejsapi:1,playsinline:1,origin:location.origin,hl:window.muvesaLocales?.playerLanguage(code)||code});
+      media.src=url.href;
+      media.title=name;
+      media.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+      media.allowFullscreen=true;
+      media.referrerPolicy='strict-origin-when-cross-origin';
+    }
+    playback.replaceChildren(media);
+    sizePlayback(true);
+    if(native)media.play().catch(()=>{});
+    else loadYouTubeApi().then(api=>{
+      if(screening!==current)return;
+      current.player=new api.Player(media,{events:{
+        onStateChange:event=>{if(screening===current&&event.data===0)stopScreening(true)}
+      }});
+    }).catch(()=>{});
+    watch.focus({preventScroll:true});
+  }
+  watch.addEventListener('click',startScreening);
+  walls.slice(0,3).forEach(wall=>wall.querySelector('a').addEventListener('click',event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    startScreening();
+  }));
+  window.addEventListener('resize',()=>sizePlayback());
+
   function draw(){
     view.style.setProperty('--yaw',-yaw+'deg');
     view.style.setProperty('--pitch',pitch+'deg');
-    const active=(Math.round(yaw/90)%4+4)%4;
+    const active=activeStop();
     const [name,slug]=exhibits[active];
     walls.forEach((wall,index)=>{wall.inert=index!==active});
     stops.forEach((stop,index)=>stop.setAttribute('aria-current',String(index===active)));
     if(title.textContent!==name)title.textContent=name;
     film.hidden=!slug;
+    watch.hidden=!slug;
     document.getElementById('lookaround-treatments').hidden=slug!=='vorelyxa';
     if(slug){
       const address='/campaigns/'+slug+'.html?from=cinema';
@@ -1891,7 +2021,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     }
     previewLink.href='/campaign-preview.html?cinema='+(slug||'studio');
   }
-  function turn(step){yaw=(Math.round(yaw/90)+step)*90;pitch=0;draw()}
+  function turn(step){stopScreening();yaw=(Math.round(yaw/90)+step)*90;pitch=0;draw()}
   function openRoom(trigger,index=0){
     opener=trigger;
     room.returnValue="";yaw=index*90;pitch=0;draw();
@@ -1915,7 +2045,9 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     openRoom(launch,roomIndex);
   }
   close.onclick=()=>room.close();
+  room.addEventListener('cancel',event=>{if(screening){event.preventDefault();stopScreening(true)}});
   room.addEventListener('close',()=>{
+    stopScreening();
     if(room.returnValue!=='section'){
       const destination=opener.getClientRects().length?opener:launch;
       destination.focus({preventScroll:true});
@@ -1939,7 +2071,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();turn(event.key==='ArrowLeft'?-1:1)}
   });
   view.addEventListener('pointerdown',event=>{
-    if(drag||event.button!==0)return;
+    if(screening||drag||event.button!==0)return;
     suppressClick=false;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY,yaw,pitch};
     const target=event.target.closest('.lookaround-screen')||view;
