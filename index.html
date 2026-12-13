@@ -402,6 +402,13 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   filter:brightness(.78) saturate(.84);box-shadow:0 12px 22px #000b;
 }
 .lookaround-side figcaption{font:600 clamp(.58rem,1.1vw,.86rem)/1.2 system-ui,sans-serif}
+#lookaround .lookaround-screen{border:0;padding:0;background:none;font:inherit;color:inherit}
+#lookaround-film-list{pointer-events:auto;display:flex;gap:6px;max-width:100%;overflow-x:auto;padding:2px 2px 5px;overscroll-behavior-inline:contain;scrollbar-width:thin}
+#lookaround-film-list button{white-space:nowrap;flex:none}
+#lookaround-empty{position:absolute;z-index:2;inset:22% 12% auto;padding:clamp(16px,5vw,50px);text-align:center;background:#190f19;border:1px solid #dfbc836f;border-radius:8px}
+#lookaround-empty[hidden],#lookaround .lookaround-side[hidden],#lookaround-film-list:empty{display:none}
+.lookaround-navigation button:disabled{cursor:default;opacity:.38}
+
 .lookaround-seats{position:absolute;bottom:11%;width:28%;height:clamp(28px,7vh,76px);opacity:.8;
   background:radial-gradient(ellipse at 50% 90%,#1b080c 0 53%,#6e363c 55% 58%,#32161c 60% 65%,transparent 67%) 0 0/clamp(26px,5vw,78px) 100% repeat-x;
   filter:drop-shadow(0 8px 9px #000a);
@@ -932,7 +939,7 @@ const countryFilter=$('#work-country'), languageFilter=$('#work-language'), feel
 const workCards=$$('#work .project').map(card=>{
   const poster=card.querySelector('.poster[data-video]');
   return {
-    card,poster,originalId:poster.dataset.video,originalTitle:poster.dataset.title,
+    card,poster,originalId:poster.dataset.video,originalTitle:poster.dataset.title,originalAudio:poster.dataset.adLanguage,
     direct:card.querySelector(':scope > a[href*="watch?v="]'),
     editions:card.querySelector('.portfolio-editions'),
     links:[...card.querySelectorAll('[data-markets]')]
@@ -1923,13 +1930,10 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
 </script><dialog id="lookaround" aria-labelledby="lookaround-name">
 <div class="lookaround-view" id="lookaround-view">
 <div class="lookaround-room">
-<div class="lookaround-wall" data-campaign-tone="vorelyxa" style="--face:0deg"><a class="lookaround-screen" href="/campaigns/vorelyxa.html" aria-label="Explore VORELYXA"><img draggable="false" src="https://i.ytimg.com/vi/hrtqJLRfBJ0/maxresdefault.jpg" loading="lazy" alt="" width="1280" height="720"><span>VORELYXA</span></a></div><div class="lookaround-wall" data-campaign-tone="aelorya" style="--face:90deg"><a class="lookaround-screen" href="/campaigns/aelorya.html" aria-label="Explore AELORYA"><img draggable="false" src="https://i.ytimg.com/vi/4GEeTekDApo/maxresdefault.jpg" loading="lazy" alt="" width="1280" height="720"><span>AELORYA</span></a></div><div class="lookaround-wall" data-campaign-tone="lyum" style="--face:180deg"><a class="lookaround-screen" href="/campaigns/lyum.html" aria-label="Explore LYUM"><img draggable="false" src="https://i.ytimg.com/vi/dOQeRgbV6GE/maxresdefault.jpg" loading="lazy" alt="" width="1280" height="720"><span>LYUM</span></a></div>
-<div class="lookaround-wall" style="--face:270deg">
-  <a class="lookaround-screen" id="lookaround-studio" href="#studio" aria-label="Explore MUVESA Studios">
-    <img class="lookaround-studio-logo" alt="MUVESA STUDIOS" draggable="false">
-    <span>Explore the studio ↗</span>
-  </a>
-</div>
+<div class="lookaround-wall" style="--face:0deg"><button type="button" class="lookaround-screen"><img draggable="false" alt="" width="1280" height="720"><span></span></button></div>
+<div class="lookaround-wall" style="--face:90deg"><button type="button" class="lookaround-screen"><img draggable="false" alt="" width="1280" height="720"><span></span></button></div>
+<div class="lookaround-wall" style="--face:180deg"><button type="button" class="lookaround-screen"><img draggable="false" alt="" width="1280" height="720"><span></span></button></div>
+<div class="lookaround-wall" style="--face:270deg"><button type="button" class="lookaround-screen"><img draggable="false" alt="" width="1280" height="720"><span></span></button></div>
 <div class="lookaround-floor"></div><div class="lookaround-ceiling"></div>
 </div></div>
 <div class="lookaround-top"><p id="lookaround-help">Drag, swipe, or use the arrow keys to look around. Select a screen to watch its film.</p><button class="btn" id="lookaround-close" type="button" data-interface="33">Close</button></div>
@@ -1939,12 +1943,11 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   <div class="lookaround-seats lookaround-seats-left"></div><div class="lookaround-seats lookaround-seats-right"></div>
 </div>
 <div id="lookaround-playback" hidden></div>
+<div id="lookaround-empty" hidden><p>No dubbed videos are available in this language yet.</p><a class="btn" href="/ad-catalog.html">Browse all films ↗</a></div>
 <div class="lookaround-controls">
 <nav class="lookaround-map" aria-label="Cinema destinations">
-  <button type="button" data-cinema-stop="0">VORELYXA</button>
-  <button type="button" data-cinema-stop="1">AELORYA</button>
-  <button type="button" data-cinema-stop="2">LYUM</button>
-  <button type="button" data-cinema-stop="3">Studio</button>
+  <div id="lookaround-film-list"></div>
+  <a href="#studio" id="lookaround-studio">Studio</a>
   <a href="/campaign-preview.html" id="lookaround-preview">Campaign Preview</a>
   <a href="#brief" id="lookaround-brief">Project brief</a>
 </nav>
@@ -1961,22 +1964,27 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const view=document.getElementById('lookaround-view'), film=document.getElementById('lookaround-film');
   const left=document.getElementById('lookaround-left'), right=document.getElementById('lookaround-right');
   const close=document.getElementById('lookaround-close'), title=document.getElementById('lookaround-name');
-  const exhibits=[["VORELYXA","vorelyxa","hrtqJLRfBJ0"],["AELORYA","aelorya","4GEeTekDApo"],["LYUM","lyum","dOQeRgbV6GE"],["MUVESA STUDIOS","",""]];
+  let exhibits=[];
+  const leadFilms=['hrtqJLRfBJ0','4GEeTekDApo','dOQeRgbV6GE'];
   const walls=[...view.querySelectorAll('.lookaround-wall')];
   const sidePosters=[...room.querySelectorAll('.lookaround-side')];
-  const stops=[...room.querySelectorAll('[data-cinema-stop]')];
+  const stopList=document.getElementById('lookaround-film-list');
+  const empty=document.getElementById('lookaround-empty');
   const brief=document.getElementById('lookaround-brief');
   const previewLink=document.getElementById('lookaround-preview');
   const studio=document.getElementById('lookaround-studio');
-  studio.querySelector('img').src=document.querySelector('header a.brand img').src;
-  let yaw=0,pitch=0,drag,suppressClick=false,opener=launch;
+  let yaw=0,pitch=0,offset=0,drag,suppressClick=false,opener=launch;
   const watch=document.getElementById('lookaround-watch');
   const playback=document.getElementById('lookaround-playback');
   const controls=room.querySelector('.lookaround-controls');
   const help=room.querySelector('.lookaround-top');
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let screening, zoom;
-  const activeStop=()=>(Math.round(yaw/90)%4+4)%4;
+  const modulo=(number,total)=>((number%total)+total)%total;
+  const activeFace=()=>modulo(Math.round(yaw/90),4);
+  const activeStop=()=>modulo(offset+Math.round(yaw/90),exhibits.length);
+  const currentFilm=()=>exhibits[activeStop()];
+  const posterFor=id=>'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
   const caption=text=>window.muvesaTranslate?.(text)??text;
   function sizePlayback(animate=false,returning=false){
     if(!screening)return;
@@ -2033,14 +2041,11 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   }
   function startScreening(){
     if(screening){stopScreening(true);return}
-    const index=activeStop();
-    const [name,,original]=exhibits[index];
-    if(!original)return;
+    const movie=currentFilm();
+    if(!movie)return;
+    const {name,id}=movie;
     const code=document.documentElement.lang||'en';
-    const card=workCards.find(entry=>entry.originalId===original);
-    const match=code==='en'?null:card?.links.find(link=>editionMatches(link,code));
-    const id=match?.querySelector('[data-video]')?.dataset.video||original;
-    const poster=walls[index].querySelector('img');
+    const poster=walls[activeFace()].querySelector('img');
     const native=id==='dOQeRgbV6GE';
     const media=document.createElement(native?'video':'iframe');
     const current={poster,media,player:null};
@@ -2075,46 +2080,97 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     watch.focus({preventScroll:true});
   }
   watch.addEventListener('click',startScreening);
-  walls.slice(0,3).forEach(wall=>wall.querySelector('a').addEventListener('click',event=>{
-    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-    event.preventDefault();
-    startScreening();
-  }));
+  walls.forEach(wall=>wall.querySelector('button').addEventListener('click',startScreening));
   window.addEventListener('resize',()=>sizePlayback());
 
+  function buildExhibits(code){
+    const ordered=[...leadFilms.map(id=>workCards.find(card=>card.originalId===id)).filter(Boolean),
+      ...workCards.filter(card=>!leadFilms.includes(card.originalId))];
+    const films=[];
+    for(const {originalId,originalTitle,originalAudio,links} of ordered){
+      const path=campaignPaths[originalId];
+      const name=originalTitle.split(' — ')[0];
+      if(code==='en'&&originalAudio==='English')films.push({id:originalId,name,path});
+      const matches=links.filter(link=>editionMatches(link,code));
+      matches.forEach((link,index)=>{
+        const button=link.querySelector('[data-video]');
+        if(!button)return;
+        const id=button.dataset.video;
+        const label=matches.length>1?name+' · '+new Intl.NumberFormat(code).format(index+1):name;
+        films.push({id,name:label,path});
+      });
+    }
+    if(code==='en')films.push({id:'sXIb5Q65QZY',name:'The Imprint'});
+    return [...new Map(films.map(movie=>[movie.id,movie])).values()];
+  }
+  function setPoster(element,movie){
+    const image=element.querySelector('img');
+    const label=element.querySelector('span,figcaption');
+    if(!movie)return;
+    if(image.dataset.video!==movie.id){
+      image.dataset.video=movie.id;
+      image.src=posterFor(movie.id);
+      if(label)label.textContent=movie.name;
+    }
+  }
   function draw(){
     view.style.setProperty('--yaw',-yaw+'deg');
     view.style.setProperty('--pitch',pitch+'deg');
-    const active=activeStop();
-    const [name,slug]=exhibits[active];
-    walls.forEach((wall,index)=>{wall.inert=index!==active});
-    sidePosters.forEach((poster,side)=>{
-      const step=side===0?3:1;
-      const neighbor=(active+step)%4;
-      const next=exhibits[neighbor][2]?neighbor:(neighbor+step)%4;
-      const image=poster.querySelector('img');
-      const source=walls[next].querySelector('img').src;
-      if(image.src!==source)image.src=source;
-      const label=poster.querySelector('figcaption');
-      if(label.textContent!==exhibits[next][0])label.textContent=exhibits[next][0];
+    const active=activeStop(), face=activeFace(), movie=currentFilm();
+    const name=movie?.name||caption('360° Cinema');
+    empty.hidden=Boolean(movie);
+    walls.forEach((wall,index)=>{
+      wall.inert=!movie||index!==face;
+      wall.querySelector('button').hidden=!movie;
+      if(movie){
+        const entry=exhibits[modulo(active+modulo(index-face+1,4)-1,exhibits.length)];
+        setPoster(wall,entry);
+        const tone=entry.path?.split('/').pop().split('.')[0]||'';
+        if(wall.dataset.campaignTone!==tone)wall.dataset.campaignTone=tone;
+      }
     });
-    stops.forEach((stop,index)=>stop.setAttribute('aria-current',String(index===active)));
+    sidePosters.forEach((poster,side)=>{
+      poster.hidden=exhibits.length<2;
+      if(exhibits.length>1)setPoster(poster,exhibits[modulo(active+(side===0?-1:1),exhibits.length)]);
+    });
+    [...stopList.children].forEach((stop,index)=>stop.setAttribute('aria-current',String(index===active)));
     if(title.textContent!==name)title.textContent=name;
-    film.hidden=!slug;
-    watch.hidden=!slug;
-    document.getElementById('lookaround-treatments').hidden=slug!=='vorelyxa';
-    if(slug){
-      const address='/campaigns/'+slug+'.html?from=cinema';
-      film.href=address;
-      walls[active].querySelector('a').href=address;
-    }
-    previewLink.href='/campaign-preview.html?cinema='+(slug||'studio');
+    left.disabled=right.disabled=exhibits.length<2;
+    film.hidden=!movie?.path;
+    watch.hidden=!movie;
+    document.getElementById('lookaround-treatments').hidden=movie?.path!==campaignPaths.hrtqJLRfBJ0;
+    if(movie?.path)film.href=movie.path+'?from=cinema&edition='+encodeURIComponent(movie.id);
+    previewLink.href='/campaign-preview.html?cinema='+(movie?.path?.split('/').pop().split('.')[0]||'studio');
   }
-  function turn(step){stopScreening();yaw=(Math.round(yaw/90)+step)*90;pitch=0;draw()}
-  function openRoom(trigger,index=0){
+  function turn(step){
+    if(exhibits.length<2)return;
+    stopScreening();
+    yaw=(Math.round(yaw/90)+step)*90;
+    pitch=0;
+    draw();
+  }
+  function openRoom(trigger,slug){
     opener=trigger;
-    room.returnValue="";yaw=index*90;pitch=0;draw();
-    room.showModal();
+    room.returnValue='';
+    exhibits=buildExhibits(document.documentElement.lang||'en');
+    const index=exhibits.findIndex(movie=>movie.path==='/campaigns/'+slug+'.html');
+    yaw=0;offset=Math.max(0,index);pitch=0;
+    stopList.replaceChildren(...exhibits.map((movie,index)=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.dataset.cinemaStop=''+index;
+      button.textContent=movie.name;
+      button.addEventListener('click',()=>{
+        const distance=index-activeStop();
+        const step=Math.sign(distance);
+        if(!step)return;
+        offset+=distance-step;
+        turn(step);
+      });
+      return button;
+    }));
+    draw();
+    if(!room.open)room.showModal();
     close.focus();
   }
   function open(event){
@@ -2127,11 +2183,10 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   document.querySelectorAll('[data-open-cinema]').forEach(link=>link.addEventListener('click',open));
   const destination=new URL(location.href);
   const requestedRoom=destination.searchParams.get('cinema');
-  const roomIndex=requestedRoom==='studio'?3:exhibits.findIndex(([,slug])=>slug&&slug===requestedRoom);
-  if(roomIndex>=0){
+  if(['studio','vorelyxa','aelorya','lyum'].includes(requestedRoom)){
     destination.searchParams.delete('cinema');
     history.replaceState(history.state,'',destination);
-    openRoom(launch,roomIndex);
+    openRoom(launch,requestedRoom);
   }
   close.onclick=()=>room.close();
   room.addEventListener('cancel',event=>{if(screening){event.preventDefault();stopScreening(true)}});
@@ -2149,18 +2204,13 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     heading?.setAttribute('tabindex','-1');
     heading?.focus({preventScroll:true});
   }));
-  stops.forEach((stop,index)=>{stop.onclick=()=>{
-    const current=Math.round(yaw/90);
-    const step=((index-current+2)%4+4)%4-2;
-    turn(step);
-  }});
   left.onclick=()=>turn(-1);
   right.onclick=()=>turn(1);
   room.addEventListener('keydown',event=>{
     if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();turn(event.key==='ArrowLeft'?-1:1)}
   });
   view.addEventListener('pointerdown',event=>{
-    if(screening||drag||event.button!==0)return;
+    if(screening||exhibits.length<2||drag||event.button!==0)return;
     suppressClick=false;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY,yaw,pitch};
     const target=event.target.closest('.lookaround-screen')||view;
