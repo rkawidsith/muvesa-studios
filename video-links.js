@@ -55,7 +55,7 @@
     sourceLink = link;
     const code = document.documentElement.lang || 'en';
     const translate = window.muvesaTranslate || window.muvesaLocales?.translator(code) || (text => text);
-    const context = link.closest('.project')?.querySelector('h3')?.textContent ||
+    const context = link.dataset.screeningTitle || link.closest('.project')?.querySelector('h3')?.textContent ||
       link.closest('details[data-industry], #showreel-catalog details')?.querySelector('summary')?.firstChild?.textContent;
     const label = link.textContent.trim().replace(/\s*↗$/, '');
     const title = context?.trim() || label || translate('Watch full ad');

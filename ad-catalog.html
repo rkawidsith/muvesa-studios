@@ -44,7 +44,29 @@
       <label><span data-locale-text>Language</span> <select id="ad-language"><option value="">All languages</option></select></label>
     </div>
     <p id="ad-count" role="status">61 ads and editions</p>
-    <div class="film-gallery">
+    <div class="catalog-view-switch" hidden>
+      <button type="button" id="catalog-theater-view" aria-controls="catalog-theater" aria-pressed="true">360° Cinema</button>
+      <button type="button" id="catalog-list-view" aria-controls="catalog-list" aria-pressed="false">List view</button>
+    </div>
+    <section id="catalog-theater" aria-label="360° Cinema" hidden>
+      <div class="catalog-projector">
+        <figure class="catalog-center">
+          <a id="catalog-watch" href="#"><img id="catalog-poster" width="480" height="270" alt=""><span aria-hidden="true">▶</span></a>
+          <figcaption><strong id="catalog-spotlight-title" aria-live="polite"></strong></figcaption>
+        </figure>
+        <div id="catalog-ring" role="group"></div>
+      </div>
+      <div class="catalog-screen-controls">
+        <label><span>Video language</span> <select id="catalog-edition"></select></label>
+        <a id="catalog-director" hidden>Campaign case study ↗</a>
+      </div>
+      <div class="catalog-arrows">
+        <button type="button" id="catalog-previous">← <span>Look left</span></button>
+        <span id="catalog-position"></span>
+        <button type="button" id="catalog-next"><span>Look right</span> →</button>
+      </div>
+    </section>
+    <div class="film-gallery" id="catalog-list">
     <details data-industry="Skincare">
       <summary>LYUM — Signature Skincare Commercial <span class="industry">· Skincare</span> <small>(4)</small></summary>
       <ul>
@@ -165,6 +187,22 @@
       const status=document.getElementById('ad-count');
       const groups=[...document.querySelectorAll('details[data-industry]')];
       const entries=[...document.querySelectorAll('li[data-language]')];
+      const get=id=>document.getElementById(id);
+      const theater=get('catalog-theater'), list=get('catalog-list');
+      const theaterView=get('catalog-theater-view'), listView=get('catalog-list-view');
+      const ring=get('catalog-ring'), watch=get('catalog-watch'), poster=get('catalog-poster');
+      const spotlightTitle=get('catalog-spotlight-title'), editionPicker=get('catalog-edition');
+      const directorLink=get('catalog-director'), previous=get('catalog-previous'), next=get('catalog-next');
+      const position=get('catalog-position'), numbers=new Intl.NumberFormat(code);
+      let results=[], selected, edition;
+      let mode=history.state?.catalogView==='list'?'list':'theater';
+      const savedFilm=history.state?.catalogFilm;
+      const savedEdition=history.state?.catalogEdition;
+      for(const element of [theaterView,listView,theater.querySelector('label span'),previous.querySelector('span'),next.querySelector('span')]){
+        element.textContent=translate(element.textContent.trim());
+      }
+      ring.setAttribute('aria-label',translate('Cinema destinations'));
+      theater.setAttribute('aria-label',translate('360° Cinema'));
       const normalize=text=>text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
       function addOptions(control,values){
         for(const value of [...new Set(values.filter(Boolean))].sort())control.add(new Option(value,value));
@@ -184,6 +222,7 @@
         image.alt='';
         image.loading='lazy';
         image.src=originalId==='4GEeTekDApo'?'/media/campaign-stills/aelorya-cover.webp':'https://i.ytimg.com/vi/'+originalId+'/mqdefault.jpg';
+        const title=summary.firstChild.textContent.trim();
         summary.append(image);
         const campaign=campaignPages[originalId];
         const director=document.createElement('a');
@@ -192,7 +231,7 @@
           director.textContent=translate('Campaign case study')+' ↗';
           group.append(director);
         }
-        return {group,editions,idOf,campaign,director};
+        return {group,editions,idOf,campaign,director,title,poster:image.src,id:originalId,matching:[]};
       });
       addOptions(industry,groups.map(group=>group.dataset.industry));
       addOptions(language,entries.map(entry=>entry.dataset.language));
@@ -202,11 +241,113 @@
         const match=[...language.options].find(option=>normalize(option.value)===normalize(name));
         if(match)language.value=match.value;
       }
+      const filters=history.state?.catalogFilters;
+      if(filters){
+        search.value=filters.search;
+        if([...industry.options].some(option=>option.value===filters.industry))industry.value=filters.industry;
+        if([...language.options].some(option=>option.value===filters.language))language.value=filters.language;
+      }
+      function campaignUrl(card,entry){
+        const [slug,anchor]=card.campaign;
+        const path=new URL('/campaigns/'+slug+'.html',location.origin);
+        path.searchParams.set('lang',code);
+        path.searchParams.set('edition',card.idOf(entry));
+        path.hash=anchor;
+        return path.href;
+      }
+      function remember(){
+        history.replaceState({
+          ...history.state,catalogView:mode,catalogFilm:selected?.id,catalogEdition:edition,
+          catalogFilters:{search:search.value,industry:industry.value,language:language.value}
+        },'');
+      }
+      function updateView(){
+        const show=mode==='theater';
+        theater.hidden=!show||!results.length;
+        list.hidden=show;
+        theaterView.setAttribute('aria-pressed',String(show));
+        listView.setAttribute('aria-pressed',String(!show));
+      }
+      function updateEdition(){
+        if(!selected)return;
+        const entry=selected.matching.find(item=>selected.idOf(item)===edition);
+        if(!entry)return;
+        watch.href=entry.querySelector('a').href;
+        watch.dataset.screeningTitle=selected.title;
+        watch.setAttribute('aria-label',translate('Watch full ad')+' · '+selected.title+' · '+editionPicker.selectedOptions[0].textContent);
+        directorLink.hidden=!selected.campaign;
+        if(selected.campaign)directorLink.href=campaignUrl(selected,entry);
+        remember();
+      }
+      function selectFilm(card,keepEdition=false){
+        selected=card;
+        if(!selected)return;
+        const active=results.indexOf(card);
+        const match=keepEdition&&card.matching.find(item=>card.idOf(item)===edition);
+        const entry=match||card.matching.find(item=>item.dataset.kind==='Original')||card.matching[0];
+        edition=card.idOf(entry);
+        editionPicker.replaceChildren(...card.matching.map(item=>new Option(
+          item.querySelector('a').textContent.trim().replace(/\s*↗$/,''),
+          card.idOf(item)
+        )));
+        editionPicker.value=edition;
+        poster.src=card.poster;
+        spotlightTitle.textContent=card.title;
+        position.textContent=numbers.format(active+1)+' / '+numbers.format(results.length);
+        previous.disabled=next.disabled=results.length<2;
+        ring.replaceChildren(...results.map((film,index)=>{
+          const button=document.createElement('button');
+          button.type='button';
+          button.setAttribute('aria-pressed',String(index===active));
+          const image=new Image(480,270);
+          image.alt='';
+          image.loading='lazy';
+          image.src=film.poster;
+          const label=document.createElement('span');
+          label.textContent=film.title;
+          button.append(image,label);
+          if(index===active)button.classList.add('catalog-current');
+          const slot=(index-active+results.length)%results.length;
+          const angle=(slot-1)*2*Math.PI/Math.max(1,results.length-1)-Math.PI/2;
+          const depth=Math.sin(angle), side=Math.cos(angle);
+          button.style.setProperty('--poster-x',50+43*side+'%');
+          button.style.setProperty('--poster-y',51+34*depth+'%');
+          button.style.setProperty('--poster-angle',-side*28+'deg');
+          button.style.setProperty('--poster-scale',.91+depth*.12);
+          button.style.setProperty('--poster-layer',depth>0?'3':'1');
+          button.addEventListener('click',()=>{selectFilm(film);watch.focus({preventScroll:true})});
+          return button;
+        }));
+        const current=ring.children[active];
+        const bounds=ring.getBoundingClientRect(), item=current.getBoundingClientRect();
+        if(item.left<bounds.left)ring.scrollBy(item.left-bounds.left,0);
+        else if(item.right>bounds.right)ring.scrollBy(item.right-bounds.right,0);
+        updateEdition();
+      }
+      function turn(step){
+        if(results.length<2)return;
+        selectFilm(results[(results.indexOf(selected)+step+results.length)%results.length]);
+      }
+      previous.onclick=()=>turn(-1);
+      next.onclick=()=>turn(1);
+      theater.addEventListener('keydown',event=>{
+        if(event.target===editionPicker||event.altKey||event.ctrlKey||event.metaKey)return;
+        if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+          event.preventDefault();
+          turn(event.key==='ArrowLeft'?-1:1);
+        }
+      });
+      editionPicker.addEventListener('change',()=>{edition=editionPicker.value;updateEdition()});
+      theaterView.onclick=()=>{mode='theater';updateView();selectFilm(selected,true);remember()};
+      listView.onclick=()=>{mode='list';updateView();remember()};
+      theaterView.closest('.catalog-view-switch').hidden=false;
+      edition=savedEdition;
       function render(){
         const query=normalize(search.value).trim();
         const filtering=Boolean(query||industry.value||language.value);
         let total=0;
-        for(const {group,editions,idOf,campaign,director} of cards){
+        for(const card of cards){
+          const {group,editions,campaign,director}=card;
           const title=normalize(group.querySelector('summary').textContent+' '+group.dataset.industry);
           const matchesIndustry=!industry.value||group.dataset.industry===industry.value;
           const matching=[];
@@ -217,20 +358,22 @@
             entry.hidden=!matches;
             if(matches)matching.push(entry);
           }
+          card.matching=matching;
           const visible=matching.length;
           if(campaign&&visible){
             const edition=language.value?matching[0]:matching.find(entry=>entry.dataset.kind==='Original')||matching[0];
-            const path=new URL('/campaigns/'+campaign[0]+'.html',location.origin);
-            path.searchParams.set('lang',code);
-            path.searchParams.set('edition',idOf(edition));
-            path.hash=campaign[1];
-            director.href=path.href;
+            director.href=campaignUrl(card,edition);
           }
           group.hidden=!visible;
           group.querySelector('small').textContent='('+visible+')';
           if(filtering&&visible)group.open=true;
           total+=visible;
         }
+        results=cards.filter(card=>card.matching.length);
+        updateView();
+        const current=results.includes(selected)?selected:results.find(card=>card.id===savedFilm)||results[0];
+        selectFilm(current,true);
+        if(!current)remember();
         const pattern=translate('Published editions: {count}');
         status.textContent=total ? (pattern==='Published editions: {count}'
           ? total+(total===1?' ad or edition':' ads and editions')
