@@ -11,6 +11,9 @@
     body{margin:0;background:#120d18;color:#fff4e8;font:1rem/1.55 system-ui,sans-serif}
     header,main{width:min(960px,calc(100% - 32px));margin:auto}
     header{padding:18px 0;border-bottom:1px solid #e2c19b72;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+    .catalog-header{position:sticky;top:0;z-index:10;align-items:center;gap:6px 12px;padding-block:8px}
+    .catalog-header a{display:inline-flex;align-items:center;min-height:44px}
+    .catalog-header .catalog-close{border:1px solid #d8ae7a;border-radius:999px;padding:0 14px;background:#edc994;color:#25152a;text-decoration:none;font-weight:650}
     main{padding:clamp(24px,5vw,56px) 0 56px}
     h1{font:400 clamp(2.8rem,7vw,5.5rem)/1 Georgia,serif;margin:0}
     p{color:#e6d7e6;margin:12px 0 24px}
@@ -34,7 +37,11 @@
   </style>
 <script src="/site-locales.js"></script><link rel="stylesheet" href="/screening-house.css"></head>
 <body class="screening-house" data-house="catalog">
-  <header><a href="/">MUVESA STUDIOS</a><a href="/?resume=portfolio#work">← Website portfolio</a><a href="/languages.html?page=catalog">Languages</a></header>
+  <header class="catalog-header">
+    <a href="/">MUVESA STUDIOS</a>
+    <a href="/languages.html?page=catalog">Languages</a>
+    <a class="catalog-close" id="catalog-close" href="/?resume=portfolio#work"><span data-locale-text>Close</span><span aria-hidden="true">&nbsp;×</span></a>
+  </header>
   <main>
     <h1 data-locale-text>Published ads</h1>
     <p>Full-length commercials and their published editions.</p>
@@ -189,6 +196,10 @@
       const groups=[...document.querySelectorAll('details[data-industry]')];
       const entries=[...document.querySelectorAll('li[data-language]')];
       const get=id=>document.getElementById(id);
+      const closeLink=get('catalog-close');
+      const returnUrl=new URL(closeLink.href);
+      returnUrl.searchParams.set('lang',code);
+      closeLink.href=returnUrl.href;
       const theater=get('catalog-theater'), list=get('catalog-list');
       const theaterView=get('catalog-theater-view'), listView=get('catalog-list-view');
       const ring=get('catalog-ring'), watch=get('catalog-watch'), poster=get('catalog-poster');
