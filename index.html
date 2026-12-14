@@ -397,20 +397,39 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 
 
 .lookaround-orbit-layout{position:absolute;inset:var(--cinema-top,8%) 0 var(--cinema-bottom,24%);display:grid;place-items:center;container-type:size;z-index:1;pointer-events:none}
-.lookaround-orbit-stage{position:relative;width:min(72dvh,calc(100vw - 82px));aspect-ratio:1.2}
-@supports(width:1cqh){.lookaround-orbit-stage{width:max(0px,min(calc((100cqh - 72px) * 1.2),calc(100cqw - 90px),850px))}}
+.lookaround-orbit-stage{
+  position:relative;width:min(115dvh,calc(100vw - 76px),1080px);aspect-ratio:1.85;
+  isolation:isolate;
+}
+@supports(width:1cqh){
+  .lookaround-orbit-stage{width:max(0px,min(calc((100cqh - 54px) * 1.85),calc(100cqw - 76px),1080px))}
+}
+.lookaround-orbit-stage::before{
+  content:"";position:absolute;z-index:-1;inset:-13% -12%;
+  background:radial-gradient(ellipse at 50% 47%,#784a7859,transparent 48%),
+    conic-gradient(from 155deg at 50% 15%,transparent 0deg,#dba7791f 18deg,transparent 32deg 328deg,#8b72da28 344deg,transparent 360deg);
+  pointer-events:none;
+}
 .lookaround-film-ring{position:absolute;inset:0;pointer-events:none}
 .lookaround-film-ring::before,.lookaround-film-ring::after{
-  content:"";position:absolute;inset:-2% -4%;border:1px solid #bb8b635e;border-radius:50%;pointer-events:none;
+  content:"";position:absolute;pointer-events:none;border-radius:50%;
 }
-.lookaround-film-ring::before{background:radial-gradient(ellipse,#e8ac6026,transparent 66%);box-shadow:0 0 0 7px #170e18,0 0 0 8px #b3825954,0 0 32px #db9d6c55,inset 0 0 34px #db9d6c28}
-.lookaround-film-ring::after{inset:4%;border-color:#b9896540}
+.lookaround-film-ring::before{
+  inset:20% -5% 2%;
+  background:radial-gradient(ellipse at 50% 35%,#0c0711, #221323 56%,#4a2935 81%,#1a1019);
+  border:2px solid #e1ad7c9c;
+  box-shadow:inset 0 0 28px #dca57128,0 3px #f1bc8960,0 9px #21121c,0 11px #8e5964,0 20px #130c16,0 28px 40px #000b;
+}
+.lookaround-film-ring::after{
+  inset:24% 0 8%;border:1px solid #d6a27678;
+  box-shadow:inset 0 0 0 5px #130b16,inset 0 0 0 6px #bc8a6850,0 0 22px #dd996531;
+}
 .lookaround-film-ring[hidden],.lookaround-orbit-card[hidden],#lookaround-center[hidden]{display:none}
 #lookaround-center{
-  position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);
-  display:block;width:67%;padding:0;border:5px solid #22171c;outline:1px solid #d6ad78;
+  position:absolute;z-index:3;left:50%;top:46%;transform:translate(-50%,-50%);
+  display:block;width:49%;padding:0;border:5px solid #22171c;outline:1px solid #d6ad78;
   border-radius:6px;overflow:hidden;background:#090509;color:#fff0cf;pointer-events:auto;cursor:pointer;
-  box-shadow:0 0 0 5px #090608cc,0 0 42px #b77e6350,0 14px 38px #000b;
+  box-shadow:0 0 0 5px #090608cc,0 0 42px #b77e6370,0 19px 0 -10px #986365,0 34px 38px #000d;
 }
 #lookaround-center img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 #lookaround-center span{
@@ -420,11 +439,11 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   padding-inline-start:2px;font-size:clamp(.9rem,2vw,1.35rem);
 }
 .lookaround-orbit-card{
-  position:absolute;left:var(--orbit-x);top:var(--orbit-y);transform:translate(-50%,-50%) perspective(420px) rotateY(var(--wall-angle,0deg));
-  pointer-events:auto;width:22%;min-width:46px;padding:4px;
+  position:absolute;left:var(--orbit-x);top:var(--orbit-y);transform:translate(-50%,-50%) perspective(450px) rotateY(var(--wall-angle,0deg)) scale(var(--wall-depth,1));
+  z-index:var(--wall-layer);pointer-events:auto;width:18%;min-width:46px;padding:4px;
   display:grid;gap:3px;border:1px solid #ad845dc9;border-radius:8px;
   background:linear-gradient(155deg,#3a2730,#170d18 52%);color:#ffe7c4;cursor:pointer;text-align:center;
-  box-shadow:0 8px 22px #0009,0 0 15px #d89f6c24;
+  box-shadow:0 3px #4e303d,0 8px 22px #000b,0 0 15px #d89f6c37;
   transition:left .28s ease,top .28s ease,transform .28s ease,box-shadow .2s ease;
 }
 .lookaround-orbit-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
@@ -433,8 +452,9 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 #lookaround[data-playing] .lookaround-orbit-layout{opacity:.25}
 #lookaround[data-playing] :is(.lookaround-orbit-card,#lookaround-center){pointer-events:none}
 @media(max-width:620px){
-  .lookaround-orbit-stage{aspect-ratio:1}
-  .lookaround-orbit-card{padding:2px}
+  .lookaround-orbit-stage{aspect-ratio:1.2}
+  #lookaround-center{width:53%}
+  .lookaround-orbit-card{width:22%;padding:2px}
 }
 @media(prefers-reduced-motion:reduce){.lookaround-orbit-card{transition:none}}
 #lookaround .lookaround-screen{border:0;padding:0;background:none;font:inherit;color:inherit}
@@ -2247,9 +2267,12 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       if(button.hidden)return;
       const angle=(position/count)*2*Math.PI-Math.PI/2;
       const side=Math.cos(angle);
-      button.style.setProperty('--wall-angle',(-side*28)+'deg');
-      button.style.setProperty('--orbit-x',50+50*side+'%');
-      button.style.setProperty('--orbit-y',50+50*Math.sin(angle)+'%');
+      const depth=Math.sin(angle);
+      button.style.setProperty('--wall-angle',(-side*33)+'deg');
+      button.style.setProperty('--wall-depth',.87+depth*.16);
+      button.style.setProperty('--wall-layer',depth>0?4:2);
+      button.style.setProperty('--orbit-x',50+48*side+'%');
+      button.style.setProperty('--orbit-y',49+39*depth+'%');
     });
   }
   function moveTo(index){
