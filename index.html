@@ -812,6 +812,7 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
     <h4 id="finder-title" aria-live="polite"></h4>
     <div class="finder-actions">
       <button class="btn" type="button" id="finder-play">Watch full ad</button>
+      <button class="btn" type="button" id="finder-brief">Create a campaign like this</button>
       <a class="btn" id="finder-campaign">Open campaign screening ↗</a>
     </div>
   </div>
@@ -870,11 +871,11 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   <button class="btn" type="button" id="screening-copy">Copy link</button>
   <span id="screening-status" role="status"></span>
 </details><p><a href="/ad-catalog.html">Browse all published ads and editions ↗</a></p></section>
-<section class="chapter" id="studio"><h2>Inside the studio</h2>
+<section class="chapter" id="studio"><h2 data-interface="2">Studio</h2>
 <div class="studio-walkthrough" id="studio-walkthrough">
   <figure class="studio-monitor"><img id="studio-walkthrough-image" src="/media/vorelyxa/director-0.jpg" width="640" height="360" alt="" loading="lazy"></figure>
   <div class="studio-explanation">
-    <div class="studio-steps" role="group" aria-label="Explore how VORELYXA was made">
+    <div class="studio-steps" role="group" aria-label="VORELYXA">
       <button type="button" class="btn" data-studio-step="0" aria-pressed="true">Concept</button>
       <button type="button" class="btn" data-studio-step="1" aria-pressed="false">Key shot</button>
       <button type="button" class="btn" data-studio-step="2" aria-pressed="false">Final film</button>
@@ -1513,6 +1514,13 @@ if(!screeningIds.size){
       prepareFrames(entry);
       if(room.open)showPortal();
       play.onclick=()=>openScreening(entry.trigger,true);
+      $('#finder-brief').onclick=()=>{
+        const detail={id:entry.id,title:entry.trigger.dataset.title||entry.originalTitle,language:entry.trigger.dataset.adLanguage||''};
+        if(room.open){
+          room.addEventListener('close',()=>document.dispatchEvent(new CustomEvent('muvesa:use-film',{detail})),{once:true});
+          room.close();
+        }else document.dispatchEvent(new CustomEvent('muvesa:use-film',{detail}));
+      };
       campaign.href=campaignAddress(entry.originalId,entry.id);
       const active=choices.indexOf(entry);
       $('#finder-portal-count').textContent=new Intl.NumberFormat(document.documentElement.lang).format(active+1)+' / '+new Intl.NumberFormat(document.documentElement.lang).format(choices.length);
@@ -1668,9 +1676,9 @@ $('#screening-copy').onclick=async()=>{
 };
 (() => {
   const steps=[
-    ['/media/vorelyxa/director-0.jpg','VORELYXA — The opening drop','A single drop in violet light creates intrigue before the bottle appears.'],
-    ['/media/vorelyxa/director-22.jpg','The bottle in detail','Reflections trace the cap and define the bottle before the full reveal.'],
-    ['/media/vorelyxa/hero-still.webp','VORELYXA — The Invisible Has Power','See how the opening, lighting and sound come together in the finished fragrance film.']
+    ['/media/vorelyxa/director-0.jpg','VORELYXA — The opening drop','Open on a single drop framed in violet light.'],
+    ['/media/vorelyxa/director-22.jpg','The bottle in detail','Let reflections trace the cap before the full product reveal.'],
+    ['/media/vorelyxa/hero-still.webp','VORELYXA — The Invisible Has Power','Tell the story through a single drop, falling water and a product reveal.']
   ];
   const buttons=$$('[data-studio-step]');
   const film=workCards.find(entry=>entry.originalId==='hrtqJLRfBJ0');
@@ -2047,25 +2055,29 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   get('view-moments').onclick=()=>{
     screening.close();shortlist.scrollIntoView({block:'start'});get('moment-attach').focus({preventScroll:true});
   };
-  get('screen-commission').onclick=()=>{
+  let generatedFilm='';
+  function useFilm({id:film,title,language}){
     const project=get('form');
     const objectives=project.elements.Objectives;
-    const film=new URL(get('film-link').href).searchParams.get('v');
     if(!film||!/^[-\w]{11}$/.test(film))return;
-    const language=screening.dataset.adLanguage;
-    const title=get('film-title').textContent;
     const prefix='Campaign reference';
     const references=saved.filter(item=>item.id===film).map(item=>
       label(item.seconds)+(item.note?' — '+item.note:'')+' '+url(item.id,item.seconds));
-    const text=[prefix+': '+title,language?'Reference language: '+language:'',get('film-link').href,...references].filter(Boolean).join('\n');
-    const paragraphs=objectives.value.split('\n\n').filter(part=>!part.startsWith(prefix+': '));
+    const text=[prefix+': '+title,language?'Reference language: '+language:'','https://www.youtube.com/watch?v='+film,...references].filter(Boolean).join('\n');
+    const paragraphs=objectives.value.split('\n\n').filter(part=>part!==generatedFilm);
+    generatedFilm=text;
     objectives.value=[...paragraphs.filter(Boolean),text].join('\n\n');
     if(language&&!project.elements.Languages.value.trim())project.elements.Languages.value=language;
     project.dispatchEvent(new Event('input',{bubbles:true}));
-    screening.close();
+    if(screening.open)screening.close();
     get('brief').scrollIntoView({block:'start'});
     objectives.focus({preventScroll:true});
-  };
+  }
+  document.addEventListener('muvesa:use-film',event=>useFilm(event.detail));
+  get('screen-commission').onclick=()=>useFilm({
+    id:new URL(get('film-link').href).searchParams.get('v'),
+    title:get('film-title').textContent,language:screening.dataset.adLanguage
+  });
   const referenceParams=new URLSearchParams(location.search);
   const referenceId=referenceParams.get('reference');
   const includeCollection=referenceParams.get('collection')==='1';
@@ -2322,7 +2334,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   }
   picker.add(new Option('More languages…','more'));
   const requested=new URLSearchParams(location.search);
-  const requestedLanguage=requested.get('lang');
+  const requestedLanguage=requested.has('lang')?window.muvesaLocales.resolve(requested.get('lang')):null;
   const country=document.getElementById('work-country');
   const marketLanguages={Argentina:'es',Brazil:'pt',Chile:'es',Colombia:'es',Egypt:'ar',France:'fr',India:'hi',Italy:'it',Mexico:'es',Peru:'es',Portugal:'pt','Saudi Arabia':'ar',Spain:'es','United Arab Emirates':'ar'};
   let manual='';

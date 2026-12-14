@@ -53,6 +53,7 @@
       <label><span data-locale-text>Industry</span> <select id="ad-industry"><option value="">All industries</option></select></label>
       <label><span data-locale-text>Language</span> <select id="ad-language"><option value="">All languages</option></select></label>
     </div>
+    <button type="button" id="catalog-subtitles" hidden aria-pressed="false">Subtitles</button>
     <button type="button" id="catalog-all-languages" hidden>Browse all languages</button>
     <p id="ad-count" role="status">61 ads and editions</p>
     <div class="catalog-view-switch" hidden>
@@ -307,10 +308,12 @@
         }
       }
       const filters=history.state?.catalogFilters;
+      let subtitles=false;
       if(filters){
         search.value=filters.search;
         if([...industry.options].some(option=>option.value===filters.industry))industry.value=filters.industry;
         if([...language.options].some(option=>option.value===filters.language))language.value=filters.language;
+        subtitles=Boolean(filters.subtitles&&language.value);
       }
       function campaignUrl(card,entry){
         const [slug,anchor]=card.campaign;
@@ -323,7 +326,7 @@
       function remember(){
         history.replaceState({
           ...history.state,catalogView:mode,catalogFilm:selected?.id,catalogEdition:edition,
-          catalogFilters:{search:search.value,industry:industry.value,language:language.value}
+          catalogFilters:{search:search.value,industry:industry.value,language:language.value,subtitles}
         },'');
       }
       function updateView(){
@@ -428,8 +431,15 @@
       edition=savedEdition;
       const allLanguages=get('catalog-all-languages');
       allLanguages.textContent=translate('Browse all languages');
-      allLanguages.onclick=()=>{language.value='';render();language.focus()};
+      const subtitleButton=get('catalog-subtitles');
+      subtitleButton.textContent=translate('Subtitles');
+      subtitleButton.onclick=()=>{subtitles=!subtitles;render()};
+      allLanguages.onclick=()=>{language.value='';subtitles=false;render();language.focus()};
       function render(){
+        const hasSubtitles=Boolean(language.value&&entries.some(entry=>entry.dataset.language===language.value&&entry.dataset.kind==='Subtitled'));
+        if(!hasSubtitles)subtitles=false;
+        subtitleButton.hidden=!hasSubtitles;
+        subtitleButton.setAttribute('aria-pressed',String(subtitles));
         const query=normalize(search.value).trim();
         const filtering=Boolean(query||industry.value||language.value);
         let total=0;
@@ -440,7 +450,7 @@
           const matching=[];
           for(const entry of editions){
             const text=normalize(entry.textContent+' '+entry.dataset.language);
-            const matches=matchesIndustry&&(!language.value||(entry.dataset.language===language.value&&entry.dataset.kind!=='Subtitled'))&&
+            const matches=matchesIndustry&&(!language.value||(entry.dataset.language===language.value&&(subtitles?entry.dataset.kind==='Subtitled':entry.dataset.kind!=='Subtitled')))&&
               (!query||title.includes(query)||text.includes(query));
             entry.hidden=!matches;
             if(matches)matching.push(entry);
@@ -467,11 +477,11 @@
         status.textContent=total ? (pattern==='Published editions: {count}'
           ? total+(total===1?' ad or edition':' ads and editions')
           : pattern.replace('{count}',new Intl.NumberFormat(code).format(total)))
-          : translate(noDubs?'No dubbed videos are available in this language yet.':'No matching ads. Try another search or filter.');
+          : translate(noDubs&&!subtitles?'No dubbed videos are available in this language yet.':'No matching ads. Try another search or filter.');
       }
       search.addEventListener('input',render);
       industry.addEventListener('change',render);
-      language.addEventListener('change',render);
+      language.addEventListener('change',()=>{subtitles=false;render()});
       search.closest('.catalog-filters').hidden=false;
       render();
     })();
