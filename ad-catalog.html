@@ -50,6 +50,7 @@
     </div>
     <section id="catalog-theater" aria-label="360° Cinema" hidden>
       <div class="catalog-projector">
+        <div class="catalog-auditorium" aria-hidden="true"><i></i><i></i></div>
         <figure class="catalog-center">
           <a id="catalog-watch" href="#"><img id="catalog-poster" width="480" height="270" alt=""><span aria-hidden="true">▶</span></a>
           <figcaption><strong id="catalog-spotlight-title" aria-live="polite"></strong></figcaption>
@@ -207,6 +208,11 @@
       function addOptions(control,values){
         for(const value of [...new Set(values.filter(Boolean))].sort())control.add(new Option(value,value));
       }
+      const approvedPosters={
+        '4GEeTekDApo':'/media/campaign-stills/aelorya-cover.webp',
+        'dOQeRgbV6GE':'/media/campaign-stills/lyum-2.webp',
+        'hrtqJLRfBJ0':'/media/vorelyxa/hero-still.webp'
+      };
       const campaignPages={
         '4GEeTekDApo':['aelorya','campaign-director'],
         'dOQeRgbV6GE':['lyum','campaign-director'],
@@ -221,7 +227,7 @@
         const image=new Image(480,270);
         image.alt='';
         image.loading='lazy';
-        image.src=originalId==='4GEeTekDApo'?'/media/campaign-stills/aelorya-cover.webp':'https://i.ytimg.com/vi/'+originalId+'/mqdefault.jpg';
+        image.src=approvedPosters[originalId]||'https://i.ytimg.com/vi/'+originalId+'/mqdefault.jpg';
         const title=summary.firstChild.textContent.trim();
         summary.append(image);
         const campaign=campaignPages[originalId];
@@ -291,7 +297,11 @@
           card.idOf(item)
         )));
         editionPicker.value=edition;
-        poster.src=card.poster;
+        poster.onerror=()=>{
+          poster.onerror=null;
+          poster.src=card.poster;
+        };
+        poster.src=approvedPosters[card.id]||'https://i.ytimg.com/vi/'+card.id+'/maxresdefault.jpg';
         spotlightTitle.textContent=card.title;
         position.textContent=numbers.format(active+1)+' / '+numbers.format(results.length);
         previous.disabled=next.disabled=results.length<2;
@@ -312,8 +322,9 @@
           const depth=Math.sin(angle), side=Math.cos(angle);
           button.style.setProperty('--poster-x',50+43*side+'%');
           button.style.setProperty('--poster-y',51+34*depth+'%');
-          button.style.setProperty('--poster-angle',-side*28+'deg');
-          button.style.setProperty('--poster-scale',.91+depth*.12);
+          button.style.setProperty('--poster-angle',-side*34+'deg');
+          button.style.setProperty('--poster-scale',.91+depth*.15);
+          button.style.setProperty('--poster-light',.91+depth*.09);
           button.style.setProperty('--poster-layer',depth>0?'3':'1');
           button.addEventListener('click',()=>{selectFilm(film);watch.focus({preventScroll:true})});
           return button;
