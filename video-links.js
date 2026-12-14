@@ -3,6 +3,10 @@
   const embedOrigin = 'https://www.youtube-nocookie.com';
   let dialog;
   let sourceLink;
+  let sourceScroll;
+  let player;
+  let animation;
+  let youtubeApi;
 
   function videoId(url) {
     if (url.protocol !== 'https:' || !youtubeHosts.has(url.hostname)) return null;
@@ -10,6 +14,58 @@
       ? url.pathname.slice(1)
       : url.pathname === '/watch' ? url.searchParams.get('v') : null;
     return id && /^[\w-]{11}$/.test(id) ? id : null;
+  }
+
+  function loadPlayerApi() {
+    if (window.YT?.Player) return Promise.resolve(window.YT);
+    youtubeApi ??= new Promise((resolve, reject) => {
+      const previous = window.onYouTubeIframeAPIReady;
+      const script = document.createElement('script');
+      const restore = () => { window.onYouTubeIframeAPIReady = previous; };
+      window.onYouTubeIframeAPIReady = () => {
+        restore();
+        resolve(window.YT);
+        previous?.();
+      };
+      script.src = 'https://www.youtube.com/iframe_api';
+      script.onerror = () => {
+        restore();
+        script.remove();
+        reject(new Error('YouTube controls unavailable'));
+      };
+      document.head.append(script);
+    }).catch(error => {
+      youtubeApi = null;
+      throw error;
+    });
+    return youtubeApi;
+  }
+
+  function animateScreen(frame, thumbnail, returning) {
+    if (!thumbnail || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const screen = frame.getBoundingClientRect();
+    const original = thumbnail.getBoundingClientRect();
+    if (!screen.width || !screen.height || !original.width || !original.height) return;
+    const transform = `translate(${original.left - screen.left}px,${original.top - screen.top}px) scale(${original.width / screen.width},${original.height / screen.height})`;
+    const keyframes = returning ? ['none', transform] : [transform, 'none'];
+    return frame.animate({transform: keyframes, transformOrigin: 'top left'}, {duration: 260, easing: 'ease-out'});
+  }
+
+  function returnToGallery(frame, thumbnail) {
+    if (!dialog.open || !frame.isConnected) return;
+    animation?.cancel();
+    if (thumbnail) {
+      dialog.dataset.returning = '';
+      const still = thumbnail.cloneNode();
+      still.removeAttribute('id');
+      frame.replaceWith(still);
+      animation = animateScreen(still, thumbnail, true);
+      if (animation) {
+        animation.finished.then(() => dialog.close(), () => {});
+        return;
+      }
+    }
+    dialog.close();
   }
 
   function buildPlayer() {
@@ -23,18 +79,26 @@
     `;
     panel.querySelector('button').addEventListener('click', () => panel.close());
     panel.addEventListener('close', () => {
+      animation?.cancel();
+      animation = null;
+      delete panel.dataset.returning;
+      player?.destroy();
+      player = null;
       panel.querySelector('.linked-video-frame').replaceChildren();
       sourceLink?.focus({preventScroll:true});
+      if (sourceScroll) window.scrollTo({...sourceScroll, behavior:'instant'});
       sourceLink = null;
+      sourceScroll = null;
     });
     const style = document.createElement('style');
     style.textContent = `
       #linked-video-dialog{box-sizing:border-box;width:min(960px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:clamp(12px,2vw,24px);overflow:auto;border:1px solid #d4b68d;background:#100c15;color:#ffecd2;border-radius:12px}
+      #linked-video-dialog[data-returning]{overflow:visible}
       #linked-video-dialog::backdrop{background:#08060be6}
       #linked-video-dialog header{position:static;display:flex;align-items:center;justify-content:space-between;gap:10px;width:auto;margin:0 0 10px;padding:0;border:0;background:none}
       #linked-video-dialog h2{font:600 clamp(1.05rem,2.7vw,1.6rem)/1.25 system-ui,sans-serif;margin:0;overflow-wrap:anywhere}
       #linked-video-dialog button{flex:none;min-height:44px;padding:8px 12px;border:1px solid #d4b68d;border-radius:6px;background:#211825;color:inherit;font:inherit;cursor:pointer}
-      #linked-video-dialog iframe{display:block;width:100%;height:auto;max-height:66dvh;aspect-ratio:16/9;border:0;background:#000}
+      #linked-video-dialog .linked-video-frame :is(iframe,img){display:block;width:100%;height:auto;max-height:66dvh;aspect-ratio:16/9;border:0;background:#000;object-fit:cover}
       #linked-video-dialog p{margin:8px 0 0}
       #linked-video-dialog a{color:#f4d6a9;display:inline-flex;align-items:center;min-height:44px}
     `;
@@ -53,6 +117,9 @@
     });
     dialog ??= buildPlayer();
     sourceLink = link;
+    const inCatalog = document.body.dataset.house === 'catalog';
+    const thumbnail = link.id === 'catalog-watch' ? link.querySelector('img') : null;
+    if (inCatalog) sourceScroll = {left:scrollX, top:scrollY};
     const code = document.documentElement.lang || 'en';
     const translate = window.muvesaTranslate || window.muvesaLocales?.translator(code) || (text => text);
     const context = link.dataset.screeningTitle || link.closest('.project')?.querySelector('h3')?.textContent ||
@@ -62,6 +129,10 @@
     const embed = new URL('/embed/'+id, embedOrigin);
     embed.searchParams.set('autoplay','1');
     embed.searchParams.set('playsinline','1');
+    if (inCatalog) {
+      embed.searchParams.set('enablejsapi','1');
+      embed.searchParams.set('origin',location.origin);
+    }
     embed.searchParams.set('hl',window.muvesaLocales?.playerLanguage(code) || code);
     const time = url.searchParams.get('t') || url.searchParams.get('start');
     if (/^\d+s?$/.test(time || '')) embed.searchParams.set('start',parseInt(time,10));
@@ -78,6 +149,17 @@
     fallback.href = url.href;
     dialog.querySelector('.linked-video-frame').replaceChildren(frame);
     dialog.showModal();
+    if (inCatalog) {
+      animation = animateScreen(frame, thumbnail, false);
+      loadPlayerApi().then(api => {
+        if (!dialog.open || !frame.isConnected) return;
+        player = new api.Player(frame, {events:{
+          onStateChange: event => {
+            if (event.data === api.PlayerState.ENDED) returnToGallery(frame, thumbnail);
+          }
+        }});
+      }).catch(() => {});
+    }
   }
 
   document.addEventListener('click', event => {
