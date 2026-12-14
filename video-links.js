@@ -7,6 +7,7 @@
   let player;
   let animation;
   let youtubeApi;
+  let playbackTimer;
 
   function videoId(url) {
     if (url.protocol !== 'https:' || !youtubeHosts.has(url.hostname)) return null;
@@ -80,6 +81,7 @@
     `;
     panel.querySelector('button').addEventListener('click', () => panel.close());
     panel.addEventListener('close', () => {
+      clearTimeout(playbackTimer);
       animation?.cancel();
       animation = null;
       delete panel.dataset.returning;
@@ -99,7 +101,7 @@
       #linked-video-dialog header{position:static;display:flex;align-items:center;justify-content:space-between;gap:10px;width:auto;margin:0 0 10px;padding:0;border:0;background:none}
       #linked-video-dialog h2{font:600 clamp(1.05rem,2.7vw,1.6rem)/1.25 system-ui,sans-serif;margin:0;overflow-wrap:anywhere}
       #linked-video-dialog button{flex:none;min-height:44px;padding:8px 12px;border:1px solid #d4b68d;border-radius:6px;background:#211825;color:inherit;font:inherit;cursor:pointer}
-      #linked-video-dialog .linked-video-frame :is(iframe,img){display:block;width:100%;height:auto;max-height:66dvh;aspect-ratio:16/9;border:0;background:#000;object-fit:cover}
+      #linked-video-dialog .linked-video-frame :is(iframe,video,img){display:block;width:100%;height:auto;max-height:66dvh;aspect-ratio:16/9;border:0;background:#000;object-fit:cover}
       #linked-video-dialog p{margin:8px 0 0}
       #linked-video-dialog a{color:#f4d6a9;display:inline-flex;align-items:center;min-height:44px}
     `;
@@ -137,8 +139,15 @@
     embed.searchParams.set('hl',window.muvesaLocales?.playerLanguage(code) || code);
     const time = url.searchParams.get('t') || url.searchParams.get('start');
     if (/^\d+s?$/.test(time || '')) embed.searchParams.set('start',parseInt(time,10));
-    const frame = document.createElement('iframe');
-    frame.src = embed.href;
+    const localLyum = inCatalog && id === 'dOQeRgbV6GE';
+    const frame = document.createElement(localLyum ? 'video' : 'iframe');
+    frame.src = localLyum ? '/media/lyum-screening.mp4' : embed.href;
+    if (localLyum) {
+      frame.controls = true;
+      frame.playsInline = true;
+      frame.setAttribute('aria-label', title);
+      frame.addEventListener('ended', () => returnToGallery(frame, thumbnail), {once:true});
+    }
     frame.title = title;
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen = true;
@@ -161,11 +170,24 @@
     dialog.showModal();
     if (inCatalog) {
       animation = animateScreen(frame, thumbnail, false);
+      if (localLyum) {
+        frame.play().catch(() => {});
+        return;
+      }
+      playbackTimer = setTimeout(() => {
+        if (!dialog.open || !frame.isConnected || !status.hidden) return;
+        status.textContent = translate('If the video stays blank, open it on YouTube.');
+        status.hidden = false;
+      }, 12000);
       loadPlayerApi().then(api => {
         if (!dialog.open || !frame.isConnected) return;
         player = new api.Player(frame, {events:{
           onError: showFallback,
           onStateChange: event => {
+            if ([api.PlayerState.PLAYING,api.PlayerState.PAUSED].includes(event.data)) {
+              clearTimeout(playbackTimer);
+              status.hidden = true;
+            }
             if (event.data === api.PlayerState.ENDED) returnToGallery(frame, thumbnail);
           }
         }});
