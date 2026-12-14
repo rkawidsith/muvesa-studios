@@ -75,6 +75,7 @@
     panel.innerHTML = `
       <header><h2 id="linked-video-title"></h2><button type="button" autofocus></button></header>
       <div class="linked-video-frame"></div>
+      <p id="linked-video-status" role="status" hidden></p>
       <p><a target="_blank" rel="noopener" data-external-video></a></p>
     `;
     panel.querySelector('button').addEventListener('click', () => panel.close());
@@ -147,6 +148,15 @@
     const fallback = dialog.querySelector('[data-external-video]');
     fallback.textContent = translate('Open the video on YouTube')+' ↗';
     fallback.href = url.href;
+    const status = dialog.querySelector('#linked-video-status');
+    status.hidden = true;
+    status.textContent = '';
+    const showFallback = () => {
+      if (!dialog.open || !frame.isConnected) return;
+      status.textContent = translate('This video is unavailable here. Open it on YouTube.');
+      status.hidden = false;
+    };
+    frame.addEventListener('error', showFallback, {once:true});
     dialog.querySelector('.linked-video-frame').replaceChildren(frame);
     dialog.showModal();
     if (inCatalog) {
@@ -154,6 +164,7 @@
       loadPlayerApi().then(api => {
         if (!dialog.open || !frame.isConnected) return;
         player = new api.Player(frame, {events:{
+          onError: showFallback,
           onStateChange: event => {
             if (event.data === api.PlayerState.ENDED) returnToGallery(frame, thumbnail);
           }
