@@ -60,16 +60,19 @@
     </div>
     <section id="catalog-theater" aria-label="360° Cinema" hidden>
       <div class="catalog-projector">
-        <div class="catalog-auditorium" aria-hidden="true"><i></i><i></i></div>
+        <div class="catalog-auditorium" aria-hidden="true"></div>
+        <div class="catalog-stage">
         <figure class="catalog-center">
           <a id="catalog-watch" href="#"><img id="catalog-poster" width="480" height="270" alt=""><span aria-hidden="true">▶</span></a>
           <figcaption><strong id="catalog-spotlight-title" aria-live="polite"></strong></figcaption>
         </figure>
         <div id="catalog-ring" role="group"></div>
+        </div>
       </div>
+      <div id="catalog-film-strip" role="group"></div>
       <div class="catalog-arrows">
         <button type="button" id="catalog-previous">← <span>Look left</span></button>
-        <span id="catalog-position"></span>
+        <span><strong id="catalog-nav-title"></strong><small id="catalog-position"></small></span>
         <button type="button" id="catalog-next"><span>Look right</span> →</button>
       </div>
       <div class="catalog-screen-controls">
@@ -215,6 +218,8 @@
       const spotlightTitle=get('catalog-spotlight-title'), editionPicker=get('catalog-edition');
       const directorLink=get('catalog-director'), previous=get('catalog-previous'), next=get('catalog-next');
       const position=get('catalog-position'), numbers=new Intl.NumberFormat(code);
+      const filmStrip=get('catalog-film-strip');
+      filmStrip.setAttribute('aria-label',translate('Cinema destinations'));
       const save=get('catalog-save'), shortlist=get('catalog-shortlist'), saveStatus=get('catalog-save-status');
       const referenceKey='muvesa-film-references';
       shortlist.href='/?lang='+encodeURIComponent(code)+'#film-references';
@@ -353,6 +358,7 @@
         };
         poster.src=approvedPosters[card.id]||'https://i.ytimg.com/vi/'+card.id+'/maxresdefault.jpg';
         spotlightTitle.textContent=card.title;
+        get('catalog-nav-title').textContent=card.title.split(' — ')[0];
         position.textContent=numbers.format(active+1)+' / '+numbers.format(results.length);
         previous.disabled=next.disabled=results.length<2;
         ring.replaceChildren(...results.map((film,index)=>{
@@ -369,10 +375,11 @@
           if(index===active)button.classList.add('catalog-current');
           const slot=(index-active+results.length)%results.length;
           // Fill the side walls first to keep the center screen clear in short lists.
-          const seats=[[84,50],[16,50],[76,83],[24,83],[72,18],[28,18],[91,21],[9,21]];
-          const [x,y]=seats[slot-1]||[50,50];
+          const count=results.length-1;
+          const angle=2*Math.PI*(slot-1)/Math.max(1,count)-Math.PI/2;
+          const sparseSlots=[[92,50],[8,50],[50,89],[50,10]];
+          const [x,y]=count<5?(sparseSlots[slot-1]||[50,50]):[50+46*Math.cos(angle),50+41*Math.sin(angle)];
           const side=(x-50)/50, depth=(y-50)/50;
-          button.toggleAttribute('data-side-wall',slot===1||slot===2);
           button.style.setProperty('--poster-x',x+'%');
           button.style.setProperty('--poster-y',y+'%');
           button.style.setProperty('--poster-angle',-side*42+'deg');
@@ -380,6 +387,14 @@
           button.style.setProperty('--poster-light',.94+depth*.08);
           button.style.setProperty('--poster-layer',depth>0?'3':'1');
           button.addEventListener('click',()=>{selectFilm(film);watch.focus({preventScroll:true})});
+          return button;
+        }));
+        filmStrip.replaceChildren(...results.map(film=>{
+          const button=document.createElement('button');
+          button.type='button';
+          button.textContent=film.title.split(' — ')[0];
+          button.setAttribute('aria-current',String(film===card));
+          button.addEventListener('click',()=>{selectFilm(film);filmStrip.children[results.indexOf(film)]?.focus({preventScroll:true})});
           return button;
         }));
         const current=ring.children[active];
