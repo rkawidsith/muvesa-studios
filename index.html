@@ -396,19 +396,19 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 }
 
 
-.lookaround-orbit-layout{position:absolute;inset:8% 0 24%;display:grid;place-items:center;container-type:size;z-index:1;pointer-events:none}
-.lookaround-orbit-stage{position:relative;width:min(59dvh,calc(100vw - 82px));aspect-ratio:1}
-@supports(width:1cqh){.lookaround-orbit-stage{width:min(calc(100cqh - 58px),calc(100cqw - 82px))}}
+.lookaround-orbit-layout{position:absolute;inset:var(--cinema-top,8%) 0 var(--cinema-bottom,24%);display:grid;place-items:center;container-type:size;z-index:1;pointer-events:none}
+.lookaround-orbit-stage{position:relative;width:min(72dvh,calc(100vw - 82px));aspect-ratio:1.2}
+@supports(width:1cqh){.lookaround-orbit-stage{width:max(0px,min(calc((100cqh - 72px) * 1.2),calc(100cqw - 90px),850px))}}
 .lookaround-film-ring{position:absolute;inset:0;pointer-events:none}
 .lookaround-film-ring::before,.lookaround-film-ring::after{
-  content:"";position:absolute;inset:0;border:1px solid #e4b785a6;border-radius:50%;pointer-events:none;
+  content:"";position:absolute;inset:-2% -4%;border:1px solid #bb8b635e;border-radius:50%;pointer-events:none;
 }
-.lookaround-film-ring::before{box-shadow:0 0 21px #db9d6c44,inset 0 0 17px #db9d6c39}
+.lookaround-film-ring::before{background:radial-gradient(ellipse,#e8ac6026,transparent 66%);box-shadow:0 0 0 7px #170e18,0 0 0 8px #b3825954,0 0 32px #db9d6c55,inset 0 0 34px #db9d6c28}
 .lookaround-film-ring::after{inset:4%;border-color:#b9896540}
 .lookaround-film-ring[hidden],.lookaround-orbit-card[hidden],#lookaround-center[hidden]{display:none}
 #lookaround-center{
   position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);
-  display:block;width:67%;padding:0;border:3px solid #22171c;outline:1px solid #d6ad78;
+  display:block;width:67%;padding:0;border:5px solid #22171c;outline:1px solid #d6ad78;
   border-radius:6px;overflow:hidden;background:#090509;color:#fff0cf;pointer-events:auto;cursor:pointer;
   box-shadow:0 0 0 5px #090608cc,0 0 42px #b77e6350,0 14px 38px #000b;
 }
@@ -420,12 +420,12 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   padding-inline-start:2px;font-size:clamp(.9rem,2vw,1.35rem);
 }
 .lookaround-orbit-card{
-  position:absolute;left:var(--orbit-x);top:var(--orbit-y);transform:translate(-50%,-50%);
-  pointer-events:auto;width:22%;min-width:42px;padding:3px;
+  position:absolute;left:var(--orbit-x);top:var(--orbit-y);transform:translate(-50%,-50%) perspective(420px) rotateY(var(--wall-angle,0deg));
+  pointer-events:auto;width:22%;min-width:46px;padding:4px;
   display:grid;gap:3px;border:1px solid #ad845dc9;border-radius:8px;
-  background:#1c1119;color:#ffe7c4;cursor:pointer;text-align:center;
+  background:linear-gradient(155deg,#3a2730,#170d18 52%);color:#ffe7c4;cursor:pointer;text-align:center;
   box-shadow:0 8px 22px #0009,0 0 15px #d89f6c24;
-  transition:left .28s ease,top .28s ease,box-shadow .2s ease;
+  transition:left .28s ease,top .28s ease,transform .28s ease,box-shadow .2s ease;
 }
 .lookaround-orbit-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
 .lookaround-orbit-card span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 clamp(.55rem,1vw,.83rem)/1.25 system-ui,sans-serif}
@@ -433,15 +433,32 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 #lookaround[data-playing] .lookaround-orbit-layout{opacity:.25}
 #lookaround[data-playing] :is(.lookaround-orbit-card,#lookaround-center){pointer-events:none}
 @media(max-width:620px){
-  .lookaround-orbit-layout{inset-block:13% 31%}
+  .lookaround-orbit-stage{aspect-ratio:1}
   .lookaround-orbit-card{padding:2px}
 }
 @media(prefers-reduced-motion:reduce){.lookaround-orbit-card{transition:none}}
 #lookaround .lookaround-screen{border:0;padding:0;background:none;font:inherit;color:inherit}
-#lookaround-film-list{pointer-events:auto;display:flex;gap:6px;max-width:100%;overflow-x:auto;padding:2px 2px 5px;overscroll-behavior-inline:contain;scrollbar-width:thin}
+#lookaround-film-list{pointer-events:auto;display:flex;gap:6px;max-width:min(100%,44rem);overflow-x:auto;padding:2px 2px 5px;overscroll-behavior-inline:contain;scrollbar-width:thin}
 #lookaround-film-list button{white-space:nowrap;flex:none}
 #lookaround-empty{position:absolute;z-index:2;inset:22% 12% auto;padding:clamp(16px,5vw,50px);text-align:center;background:#190f19;border:1px solid #dfbc836f;border-radius:8px}
 #lookaround-empty[hidden],#lookaround-film-list:empty{display:none}
+#lookaround-status{margin:0;text-align:center;color:#ffe7c4;font-size:.85rem}
+#lookaround-status:empty{display:none}
+#lookaround-position{display:block;color:#e4be8d;font-size:.73rem;font-weight:400}
+#lookaround-position[hidden]{display:none}
+@media(max-height:480px){
+  .lookaround-top{padding:6px 12px}
+  .lookaround-top p{font-size:.75rem}
+  #lookaround .lookaround-map{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;pointer-events:auto}
+  #lookaround .lookaround-map>a{flex:none}
+  #lookaround-film-list{flex:none}
+  @supports(width:1cqh){
+    .lookaround-orbit-stage{width:min(70cqw,470px);height:max(0px,calc(100cqh - 48px));aspect-ratio:auto}
+    #lookaround-center{width:min(58%,100cqh)}
+    .lookaround-orbit-card{width:12%}
+  }
+  #lookaround .lookaround-controls{padding-block-start:0}
+}
 .lookaround-navigation button:disabled{cursor:default;opacity:.38}
 
 .lookaround-seats{position:absolute;bottom:11%;width:28%;height:clamp(28px,7vh,76px);opacity:.8;
@@ -1981,6 +1998,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
 <div id="lookaround-playback" hidden></div>
 <div id="lookaround-empty" hidden><p>No dubbed videos are available in this language yet.</p><a class="btn" href="/ad-catalog.html">Browse all films ↗</a></div>
 <div class="lookaround-controls">
+<p id="lookaround-status" role="status"></p>
 <nav class="lookaround-map" aria-label="Cinema destinations">
   <div id="lookaround-film-list"></div>
   <a href="#studio" id="lookaround-studio">Studio</a>
@@ -1990,7 +2008,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
 <div class="lookaround-bar"><button class="btn" id="lookaround-watch" type="button">Watch full ad</button><a id="lookaround-film" href="/campaigns/vorelyxa.html">Open campaign</a><a id="lookaround-treatments" href="/campaigns/vorelyxa.html?from=cinema#three-films">One product, three films ↗</a></div>
 <nav class="lookaround-navigation" aria-label="Cinema navigation">
   <button class="btn" id="lookaround-left" type="button"><span aria-hidden="true">←</span><span dir="auto">Look left</span></button>
-  <strong id="lookaround-name" dir="auto" aria-live="polite">VORELYXA</strong>
+  <strong dir="auto" aria-live="polite"><span id="lookaround-name">VORELYXA</span><span id="lookaround-position" hidden></span></strong>
   <button class="btn" id="lookaround-right" type="button"><span dir="auto">Look right</span><span aria-hidden="true">→</span></button>
 </nav></div>
 </dialog><script>
@@ -2000,6 +2018,8 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const view=document.getElementById('lookaround-view'), film=document.getElementById('lookaround-film');
   const left=document.getElementById('lookaround-left'), right=document.getElementById('lookaround-right');
   const close=document.getElementById('lookaround-close'), title=document.getElementById('lookaround-name');
+  const position=document.getElementById('lookaround-position');
+  const status=document.getElementById('lookaround-status');
   let exhibits=[];
   const leadFilms=['hrtqJLRfBJ0','4GEeTekDApo','dOQeRgbV6GE'];
   const walls=[...view.querySelectorAll('.lookaround-wall')];
@@ -2016,12 +2036,13 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const controls=room.querySelector('.lookaround-controls');
   const help=room.querySelector('.lookaround-top');
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  let screening, zoom;
+  let screening, zoom, numbers;
   const modulo=(number,total)=>((number%total)+total)%total;
   const activeFace=()=>modulo(Math.round(yaw/90),4);
   const activeStop=()=>modulo(offset+Math.round(yaw/90),exhibits.length);
   const currentFilm=()=>exhibits[activeStop()];
-  const posterFor=id=>'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
+  const posterFor=id=>id==='4GEeTekDApo'?'/media/campaign-stills/aelorya-cover.webp':
+    'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
   const caption=text=>window.muvesaTranslate?.(text)??text;
   function sizePlayback(animate=false,returning=false){
     if(!screening)return;
@@ -2082,6 +2103,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     if(screening){stopScreening(true);return}
     const movie=currentFilm();
     if(!movie)return;
+    status.textContent='';
     const {name,id}=movie;
     const code=document.documentElement.lang||'en';
     const poster=center.querySelector('img');
@@ -2089,6 +2111,11 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     const media=document.createElement(native?'video':'iframe');
     const current={poster,media,player:null};
     screening=current;
+    const playbackFailed=()=>{
+      if(screening!==current)return;
+      stopScreening(true);
+      status.textContent=caption('Film unavailable. Continue to the gallery.');
+    };
     room.dataset.playing='';
     filmRing.inert=true;
     center.inert=true;
@@ -2099,6 +2126,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       media.controls=true;
       media.playsInline=true;
       media.setAttribute('aria-label',name);
+      media.addEventListener('error',playbackFailed,{once:true});
       media.addEventListener('ended',()=>{if(screening===current)stopScreening(true)},{once:true});
     }else{
       const url=new URL('/embed/'+id,'https://www.youtube-nocookie.com');
@@ -2115,14 +2143,23 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     else loadYouTubeApi().then(api=>{
       if(screening!==current)return;
       current.player=new api.Player(media,{events:{
-        onStateChange:event=>{if(screening===current&&event.data===0)stopScreening(true)}
+        onStateChange:event=>{if(screening===current&&event.data===0)stopScreening(true)},
+        onError:playbackFailed
       }});
     }).catch(()=>{});
     watch.focus({preventScroll:true});
   }
   watch.addEventListener('click',startScreening);
   center.addEventListener('click',startScreening);
-  window.addEventListener('resize',()=>sizePlayback());
+  const updateLayout=()=>{
+    room.style.setProperty('--cinema-top',help.offsetHeight+'px');
+    room.style.setProperty('--cinema-bottom',controls.offsetHeight+'px');
+  };
+  if('ResizeObserver' in window){
+    const layout=new ResizeObserver(updateLayout);
+    [room,help,controls].forEach(element=>layout.observe(element));
+  }
+  window.addEventListener('resize',()=>{updateLayout();sizePlayback()});
 
   function buildExhibits(code){
     const ordered=[...leadFilms.map(id=>workCards.find(card=>card.originalId===id)).filter(Boolean),
@@ -2169,6 +2206,17 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     }
     placeOrbit(active);
     [...stopList.children].forEach((stop,index)=>stop.setAttribute('aria-current',String(index===active)));
+    const selected=stopList.children[active];
+    if(selected){
+      const item=selected.getBoundingClientRect(), strip=stopList.getBoundingClientRect();
+      if(item.left<strip.left)stopList.scrollBy(item.left-strip.left,0);
+      else if(item.right>strip.right)stopList.scrollBy(item.right-strip.right,0);
+    }
+    position.hidden=!movie;
+    if(movie){
+      const count=numbers.format(active+1)+' / '+numbers.format(exhibits.length);
+      if(position.textContent!==count)position.textContent=count;
+    }
     if(title.textContent!==name)title.textContent=name;
     left.disabled=right.disabled=exhibits.length<2;
     film.hidden=!movie?.path;
@@ -2180,6 +2228,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   function turn(step){
     if(exhibits.length<2)return;
     stopScreening();
+    status.textContent='';
     yaw=(Math.round(yaw/90)+step)*90;
     pitch=0;
     draw();
@@ -2188,14 +2237,18 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   function placeOrbit(active){
     if(active===lastOrbit)return;
     lastOrbit=active;
-    const count=exhibits.length-1;
+    const count=Math.min(8,exhibits.length-1);
+    const first=active-Math.ceil(count/2);
     filmRing.hidden=count<1;
     [...filmRing.children].forEach((button,index)=>{
-      const position=modulo(index-active,exhibits.length)-1;
-      button.hidden=position<0;
-      if(position<0)return;
+      const distance=modulo(index-first,exhibits.length);
+      const position=distance>Math.ceil(count/2)?distance-1:distance;
+      button.hidden=index===active||position>=count;
+      if(button.hidden)return;
       const angle=(position/count)*2*Math.PI-Math.PI/2;
-      button.style.setProperty('--orbit-x',50+50*Math.cos(angle)+'%');
+      const side=Math.cos(angle);
+      button.style.setProperty('--wall-angle',(-side*28)+'deg');
+      button.style.setProperty('--orbit-x',50+50*side+'%');
       button.style.setProperty('--orbit-y',50+50*Math.sin(angle)+'%');
     });
   }
@@ -2214,9 +2267,11 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       const title=document.createElement('span');
       button.type='button';
       button.className='lookaround-orbit-card';
+      button.title=movie.name;
       image.alt='';
       image.width=320;
       image.height=180;
+      image.loading='lazy';
       image.src=posterFor(movie.id);
       title.textContent=movie.name;
       button.append(image,title);
@@ -2230,7 +2285,10 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   function openRoom(trigger,slug){
     opener=trigger;
     room.returnValue='';
-    exhibits=buildExhibits(document.documentElement.lang||'en');
+    status.textContent='';
+    const code=document.documentElement.lang||'en';
+    numbers=new Intl.NumberFormat(code);
+    exhibits=buildExhibits(code);
     const index=exhibits.findIndex(movie=>movie.path==='/campaigns/'+slug+'.html');
     yaw=0;offset=Math.max(0,index);pitch=0;
     stopList.replaceChildren(...exhibits.map((movie,index)=>{
@@ -2280,6 +2338,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   left.onclick=()=>turn(-1);
   right.onclick=()=>turn(1);
   room.addEventListener('keydown',event=>{
+    if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.target.matches('video'))return;
     if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();turn(event.key==='ArrowLeft'?-1:1)}
   });
   view.addEventListener('pointerdown',event=>{
