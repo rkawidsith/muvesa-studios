@@ -53,6 +53,7 @@
       <label><span data-locale-text>Industry</span> <select id="ad-industry"><option value="">All industries</option></select></label>
       <label><span data-locale-text>Language</span> <select id="ad-language"><option value="">All languages</option></select></label>
     </div>
+    <button type="button" id="catalog-all-languages" hidden>Browse all languages</button>
     <p id="ad-count" role="status">61 ads and editions</p>
     <div class="catalog-view-switch" hidden>
       <button type="button" id="catalog-theater-view" aria-controls="catalog-theater" aria-pressed="true">360° Cinema</button>
@@ -297,9 +298,13 @@
       addOptions(language,entries.map(entry=>entry.dataset.language));
       if(code!=='en'){
         const displayNames=new Intl.DisplayNames(['en'],{type:'language'});
-        const name=displayNames.of(code);
+        const name=code==='zh-Hans'?'Simplified Chinese':displayNames.of(code);
         const match=[...language.options].find(option=>normalize(option.value)===normalize(name));
         if(match)language.value=match.value;
+        else{
+          language.add(new Option(new Intl.DisplayNames([code],{type:'language'}).of(code),name));
+          language.value=name;
+        }
       }
       const filters=history.state?.catalogFilters;
       if(filters){
@@ -421,6 +426,9 @@
       listView.onclick=()=>{mode='list';updateView();remember()};
       theaterView.closest('.catalog-view-switch').hidden=false;
       edition=savedEdition;
+      const allLanguages=get('catalog-all-languages');
+      allLanguages.textContent=translate('Browse all languages');
+      allLanguages.onclick=()=>{language.value='';render();language.focus()};
       function render(){
         const query=normalize(search.value).trim();
         const filtering=Boolean(query||industry.value||language.value);
@@ -453,11 +461,13 @@
         const current=results.includes(selected)?selected:results.find(card=>card.id===savedFilm)||results[0];
         selectFilm(current,true);
         if(!current)remember();
+        const noDubs=Boolean(language.value&&!cards.some(card=>card.editions.some(entry=>entry.dataset.language===language.value&&entry.dataset.kind!=='Subtitled')));
+        allLanguages.hidden=!noDubs;
         const pattern=translate('Published editions: {count}');
         status.textContent=total ? (pattern==='Published editions: {count}'
           ? total+(total===1?' ad or edition':' ads and editions')
           : pattern.replace('{count}',new Intl.NumberFormat(code).format(total)))
-          : translate('No matching ads. Try another search or filter.');
+          : translate(noDubs?'No dubbed videos are available in this language yet.':'No matching ads. Try another search or filter.');
       }
       search.addEventListener('input',render);
       industry.addEventListener('change',render);
