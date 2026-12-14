@@ -20,12 +20,12 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    .muvesa-music-toggle{position:fixed;z-index:95;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));min-height:44px;padding:8px 12px;border:1px solid #e9c891;background:#17101e;color:#ffecd2;border-radius:24px;font:600 .88rem/1.3 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 24px #0006}
+    .muvesa-music-toggle{position:fixed;z-index:95;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));box-sizing:border-box;inline-size:min(12rem,calc(100% - 40px));block-size:3.5rem;padding:4px 8px;text-align:center;overflow-wrap:anywhere;border:1px solid #e9c891;background:#17101e;color:#ffecd2;border-radius:24px;font:600 .88rem/1.3 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 24px #0006}
     .muvesa-music-toggle[hidden]{display:none}
     .muvesa-music-toggle[aria-pressed="true"]{background:#ead1a5;color:#201426}
     .muvesa-music-toggle:focus-visible{outline:2px solid white;outline-offset:3px}
-    #lookaround .muvesa-music-toggle{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:5}
-    @media(max-width:460px){#lookaround .muvesa-music-toggle{top:68px;bottom:auto}}
+    #lookaround[open] .muvesa-music-toggle{top:auto;bottom:max(14px,env(safe-area-inset-bottom));z-index:5}
+    #lookaround[open]:not([data-playing]) .lookaround-controls{padding-bottom:calc(3.5rem + 24px + env(safe-area-inset-bottom))}
   `;
   document.head.append(style);
 
