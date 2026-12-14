@@ -1526,7 +1526,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const label=seconds=>Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
   const url=(id,seconds)=>'https://www.youtube.com/watch?v='+id+'&t='+seconds+'s';
   const referenceLink=item=>item.fullFilm===true?'https://www.youtube.com/watch?v='+item.id:url(item.id,item.seconds);
-  const referenceLabel=item=>item.fullFilm===true?'Campaign scenes':label(item.seconds);
+  const referenceLabel=item=>item.referenceType==='film'?'Full film':item.fullFilm===true?'Campaign scenes':label(item.seconds);
   let saved=[];
   try {
     const records=JSON.parse(localStorage.getItem(key)||'[]');
@@ -1574,7 +1574,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     if(!id||!/^[-\w]{11}$/.test(id))return;
     const [minutes,seconds]=form.elements.Time.value.split(':').map(Number);
     const timestamp=minutes*60+seconds;
-    const index=saved.findIndex(item=>item.id===id&&item.seconds===timestamp);
+    const index=saved.findIndex(item=>item.id===id&&item.seconds===timestamp&&item.fullFilm!==true);
     if(index<0&&saved.length>=20){status.textContent='Remove a saved reference to add another.';return}
     const record={id,seconds:timestamp,title:get('film-title').textContent,note:form.elements.Note.value.trim()};
     if(index>=0)saved[index]=record;else saved.push(record);

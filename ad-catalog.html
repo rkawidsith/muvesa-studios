@@ -12,6 +12,9 @@
     header,main{width:min(960px,calc(100% - 32px));margin:auto}
     header{padding:18px 0;border-bottom:1px solid #e2c19b72;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
     .catalog-header{position:sticky;top:0;z-index:10;align-items:center;gap:6px 12px;padding-block:8px}
+    .catalog-reference{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-block:12px}
+    .catalog-reference button{min-height:44px;padding:6px 12px;border:1px solid #d8ae7a80;border-radius:6px;background:#211627;color:#ffebce;font:inherit;cursor:pointer}
+    .catalog-reference output:empty{display:none}
     .catalog-header a{display:inline-flex;align-items:center;min-height:44px}
     .catalog-header .catalog-close{border:1px solid #d8ae7a;border-radius:999px;padding:0 14px;background:#edc994;color:#25152a;text-decoration:none;font-weight:650}
     main{padding:clamp(24px,5vw,56px) 0 56px}
@@ -67,6 +70,11 @@
       <div class="catalog-screen-controls">
         <label><span>Video language</span> <select id="catalog-edition"></select></label>
         <a id="catalog-director" hidden>Campaign case study ↗</a>
+      </div>
+      <div class="catalog-reference">
+        <button type="button" id="catalog-save">Save as reference</button>
+        <a id="catalog-shortlist" href="/#film-references" hidden>View saved references</a>
+        <output id="catalog-save-status" aria-live="polite"></output>
       </div>
       <div class="catalog-arrows">
         <button type="button" id="catalog-previous">← <span>Look left</span></button>
@@ -206,6 +214,35 @@
       const spotlightTitle=get('catalog-spotlight-title'), editionPicker=get('catalog-edition');
       const directorLink=get('catalog-director'), previous=get('catalog-previous'), next=get('catalog-next');
       const position=get('catalog-position'), numbers=new Intl.NumberFormat(code);
+      const save=get('catalog-save'), shortlist=get('catalog-shortlist'), saveStatus=get('catalog-save-status');
+      const referenceKey='muvesa-film-references';
+      shortlist.href='/?lang='+encodeURIComponent(code)+'#film-references';
+      function readReferences(){
+        const items=JSON.parse(localStorage.getItem(referenceKey)||'[]');
+        return Array.isArray(items)?items:[];
+      }
+      try{shortlist.hidden=!readReferences().length}catch{}
+      save.addEventListener('click',()=>{
+        if(!selected||!/^[-\w]{11}$/.test(edition))return;
+        try{
+          const records=readReferences();
+          if(records.some(item=>item?.id===edition&&item.referenceType==='film')){
+            saveStatus.textContent=translate('Already saved as a reference.');
+            return;
+          }
+          if(records.length>=20){
+            saveStatus.textContent=translate('Remove a saved reference to add another.');
+            return;
+          }
+          records.push({id:edition,title:selected.title,seconds:0,fullFilm:true,referenceType:'film',
+            note:editionPicker.selectedOptions[0].textContent});
+          localStorage.setItem(referenceKey,JSON.stringify(records));
+          shortlist.hidden=false;
+          saveStatus.textContent=translate('Saved to your project references.');
+        }catch{
+          saveStatus.textContent=translate('Browser storage is unavailable.');
+        }
+      });
       let results=[], selected, edition;
       let mode=history.state?.catalogView==='list'?'list':'theater';
       const savedFilm=history.state?.catalogFilm;
@@ -289,6 +326,7 @@
         if(!selected)return;
         const entry=selected.matching.find(item=>selected.idOf(item)===edition);
         if(!entry)return;
+        saveStatus.textContent='';
         watch.href=entry.querySelector('a').href;
         watch.dataset.screeningTitle=selected.title;
         watch.setAttribute('aria-label',translate('Watch full ad')+' · '+selected.title+' · '+editionPicker.selectedOptions[0].textContent);
