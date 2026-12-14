@@ -658,10 +658,37 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 }
 
 #estimate .estimate{min-width:0}
-#estimate .estimate-pilot{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:48px;margin-top:12px;border-color:#e7bd7b;background:#e7bd7b;color:#170f1a;text-align:start}
-#estimate .estimate-pilot strong{white-space:nowrap}
+#estimate .estimate-layout{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:clamp(12px,2vw,24px);align-items:start}
+#estimate .estimate-intro{grid-column:1/-1}
+#estimate-heading{margin-bottom:10px;font-size:clamp(2.1rem,5vw,4.6rem);text-wrap:balance}
+#estimate .estimate-intro .lead{max-width:61ch;margin-block:0 8px}
+#estimate .estimate-intro .quiet{margin-block:0}
+#estimate #est-goals{grid-column:1/-1;margin:0}
+.estimate-goal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#estimate .estimate-goal-grid label{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 9px;align-content:center;align-items:center;min-height:85px;padding:12px;border:1px solid #b78b635b;border-radius:8px;background:#140f19}
+#estimate .estimate-goal-grid label:has(:checked){border-color:#f4cb91;background:#2e1d2d;box-shadow:inset 0 -3px #e7b881}
+#estimate .estimate-goal-grid small{grid-column:2;color:#f2ce9d;font-weight:650}
+#estimate .estimate-goal-grid .estimate-explore{grid-column:1/-1;min-height:44px}
+.estimate-sample{position:relative;isolation:isolate;min-width:0;min-height:clamp(225px,35vw,420px);display:grid;align-content:end;padding:clamp(14px,2vw,28px);overflow:hidden;border:1px solid #e2b7887d;border-radius:12px;background:#141019;color:#fff1dc;box-shadow:0 15px 40px #0007}
+.estimate-sample[hidden],#estimate-sample-play[hidden]{display:none!important}
+.estimate-sample[hidden]+.estimate{grid-column:1/-1}
+.estimate-sample img,.estimate-sample::after{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.estimate-sample img{object-fit:cover}
+.estimate-sample::after{content:"";background:linear-gradient(0deg,#090711f5,#100a1680 35%,transparent 75%)}
+.estimate-sample h3{font:500 clamp(1.5rem,3vw,3rem)/1 Georgia,serif;margin:0 0 10px}
+#estimate-sample-play{justify-self:start;background:#efca91;color:#201225;border-color:#efca91}
+#estimate .estimate{padding:clamp(13px,2vw,24px);border-radius:10px}
+#estimate-apply{background:#efca91;color:#201225;border-color:#efca91}
+@media(max-width:680px){
+  #estimate .estimate-layout{grid-template-columns:minmax(0,1fr)}
+  .estimate-goal-grid{grid-template-columns:minmax(0,1fr)}
+  #estimate .estimate-goal-grid label{min-height:52px}
+  #estimate .estimate-goal-grid label:not(.estimate-explore){grid-template-columns:auto minmax(0,1fr) auto}
+  #estimate .estimate-goal-grid small{grid-column:3;font-size:.74rem}
+  .estimate-sample{min-height:210px}
+}
 #estimate .estimate-reference{border-inline-start:2px solid #e7bd7b;padding-inline-start:12px}
-#estimate .estimate output{font-size:clamp(2rem,5.2vw,5.1rem);overflow-wrap:anywhere}
+#estimate .estimate output{font-size:clamp(1.85rem,3.8vw,3.5rem);overflow-wrap:anywhere}
 #estimate fieldset{border:0;padding:0;margin:0 0 20px;min-width:0}
 #estimate legend{padding:0;margin:0 0 8px;color:#fff4e6}
 #estimate fieldset label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
@@ -842,28 +869,32 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
     <details><summary>Budget and deliverables</summary><p>The quote depends on concept complexity, running time, production and sound requirements, language editions, formats and revisions. The proposal lists the fee, the files you’ll receive and any separately licensed assets. The estimator gives a planning range.</p><a href="#estimate">Explore the budget estimator ↗</a></details>
     <details><summary>AI, usage rights and confidentiality</summary><p>MUVESA uses AI-assisted production with human creative direction and review. The project agreement defines usage rights, third-party licensing, AI disclosure and confidentiality. Share public material in the initial enquiry and ask about a confidential handoff for private files.</p></details>
   </div>
+  <a class="btn" href="#estimate">Compare options and budgets ↗</a>
   <a class="btn" href="#brief" data-interface="3">Start a project</a>
 </section>
 <section class="chapter" id="process"><div class="eyebrow">04 / Behind the frame</div><h2>From thought to motion.</h2><div class="process"><div><span class="eyebrow">01</span><h3>Discover</h3><p>Audience, product, market and commercial objectives.</p></div><div><span class="eyebrow">02</span><h3>Define</h3><p>Concept, script, visual treatment and scope approval.</p></div><div><span class="eyebrow">03</span><h3>Create</h3><p>Visual production, editing, voice and sound.</p></div><div><span class="eyebrow">04</span><h3>Refine</h3><p>Review, quality checks and agreed revisions.</p></div><div><span class="eyebrow">05</span><h3>Deliver</h3><p>Approved masters and contracted adaptations.</p></div></div></section><section class="chapter" id="estimate" aria-labelledby="estimate-heading">
-  <div class="split">
-    <div>
+  <div class="estimate-layout">
+    <div class="estimate-intro">
       <h2 id="estimate-heading">What will my ad cost?</h2>
       <p class="lead">Choose what you want to make. You can ask for a quote even if you’re still exploring.</p>
       <p class="quiet">Planning estimates in USD. No payment or commitment required.</p>
       <p class="estimate-reference" id="estimate-reference" hidden><strong>Campaign reference</strong><br><span></span></p>
-      <button class="btn estimate-pilot" id="estimate-pilot" type="button">
-        <span>A short ad to test an idea</span>
-        <strong id="estimate-pilot-price">$1,500+ USD</strong>
-      </button>
+    </div>
+    <fieldset id="est-goals">
+      <legend>What are you looking for?</legend>
+      <div class="estimate-goal-grid">
+        <label><input type="radio" name="estimate-goal" value="pilot"><span>A short ad to test an idea</span><small data-plan-price="pilot">$1,500–$2,000</small></label>
+        <label><input type="radio" name="estimate-goal" value="brand" checked><span>An ad to launch or promote my brand</span><small data-plan-price="brand">$2,500–$3,500</small></label>
+        <label><input type="radio" name="estimate-goal" value="premium"><span>A campaign across several channels</span><small data-plan-price="premium">$4,000–$6,000</small></label>
+        <label class="estimate-explore"><input type="radio" name="estimate-goal" value="explore"><span>I’m still exploring</span></label>
+      </div>
+    </fieldset>
+    <div class="estimate-sample" id="estimate-sample">
+      <img id="estimate-sample-image" src="/media/vorelyxa/hero-still.webp" width="960" height="540" loading="lazy" alt="">
+      <h3 id="estimate-sample-title">VORELYXA</h3>
+      <button type="button" class="btn" id="estimate-sample-play">Watch reference film</button>
     </div>
     <div class="estimate">
-      <fieldset id="est-goals">
-        <legend>What are you looking for?</legend>
-        <label><input type="radio" name="estimate-goal" value="pilot"><span>A short ad to test an idea</span></label>
-        <label><input type="radio" name="estimate-goal" value="brand" checked><span>An ad to launch or promote my brand</span></label>
-        <label><input type="radio" name="estimate-goal" value="premium"><span>A campaign across several channels</span></label>
-        <label><input type="radio" name="estimate-goal" value="explore"><span>I’m still exploring</span></label>
-      </fieldset>
       <div class="eyebrow">Estimated production budget · USD</div>
       <div aria-live="polite">
         <output id="estimate-value" tabindex="-1">$2,500–$3,500</output>
@@ -1612,6 +1643,11 @@ const estimatePlans={
   premium:{price:[4000,6000],includes:'A 30–60-second hero film. We’ll scope the versions and channels with you.',example:'A 45-second resort film for your website, with shorter edits scoped for Instagram and YouTube.'},
   explore:{includes:'Tell us what you have in mind. You can request a quote without choosing a package.',example:'You have a new product and want help deciding the ad length, format and launch channels.'}
 };
+const estimateSamples={
+  pilot:['dOQeRgbV6GE','LYUM','/media/campaign-stills/lyum-2.webp'],
+  brand:['hrtqJLRfBJ0','VORELYXA','/media/vorelyxa/hero-still.webp'],
+  premium:['4GEeTekDApo','AELORYA','/media/campaign-stills/aelorya-3.webp']
+};
 const estimateExtras={vertical:[250,400],cutdown:[300,500],captions:[100,200],dub:[350,650]};
 const estimateSection=$('#estimate');
 const estimateChoices=$('#est-goals');
@@ -1628,7 +1664,23 @@ function estimateRender(){
   estimateOptions.querySelectorAll('[data-est-price]').forEach(label=>{
     label.textContent='+'+estimateExtras[label.dataset.estPrice].map(value=>format.format(value)).join('–');
   });
-  $('#estimate-pilot-price').textContent=format.format(estimatePlans.pilot.price[0])+'+ USD';
+  estimateChoices.querySelectorAll('[data-plan-price]').forEach(label=>{
+    label.textContent=estimatePlans[label.dataset.planPrice].price.map(value=>format.format(value)).join('–');
+  });
+  const sample=estimateSamples[estimateChoice().value];
+  $('#estimate-sample').hidden=!sample;
+  if(sample){
+    const [id,title,image]=sample;
+    $('#estimate-sample-image').src=image;
+    $('#estimate-sample-title').textContent=title;
+    const film=workCards.find(entry=>entry.originalId===id);
+    const code=document.documentElement.lang||'en';
+    const match=code==='en'?null:film?.links.find(link=>editionMatches(link,code));
+    const trigger=code==='en'?film?.poster:match?.querySelector('[data-video]');
+    const play=$('#estimate-sample-play');
+    play.onclick=()=>{if(trigger)openScreening(trigger,true)};
+    play.hidden=!trigger;
+  }
   const total=plan.price?.map((price,index)=>estimateSelected().reduce((sum,field)=>sum+estimateExtras[field.value][index],price));
   $('#estimate-value').textContent=total?total.map(value=>format.format(value)).join('–'):estimateTranslate('Quote to be discussed');
   $('#estimate-includes').textContent=plan.includes;
@@ -1641,13 +1693,6 @@ function estimateRender(){
   return total;
 }
 estimateSection.addEventListener('change',estimateRender);
-$('#estimate-pilot').addEventListener('click',()=>{
-  estimateChoices.querySelector('[value="pilot"]').checked=true;
-  estimateRender();
-  const output=$('#estimate-value');
-  output.focus({preventScroll:true});
-  output.scrollIntoView({block:'nearest'});
-});
 document.addEventListener('muvesa:language',estimateRender);
 estimateRender();
 $('#estimate-apply').onclick=()=>{
