@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Explore MUVESA Studios campaign scenes and carry your favorite creative references into a project brief.">
   <meta name="theme-color" content="#100b16">
-  <title>Campaign Preview Room · MUVESA STUDIOS</title>
+  <title>Campaign Builder · MUVESA STUDIOS</title>
   <style>
     :root{color-scheme:dark;--ink:#fff5e5;--gold:#f2d39b;--muted:#ded2de;--line:#f2d39b66}
     *{box-sizing:border-box}
@@ -23,10 +23,24 @@
     button,.actions a{min-height:44px;padding:9px 14px;border:1px solid var(--line);background:#1e1426;color:var(--ink);font:inherit;border-radius:6px;cursor:pointer}
     button[aria-pressed=true],.primary{background:var(--gold);color:#1c1122;border-color:var(--gold)}
     :is(a,button):focus-visible{outline:2px solid white;outline-offset:4px}
-    .room{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:clamp(18px,4vw,46px);align-items:center;margin-top:32px}
-    .screen{margin:0;aspect-ratio:16/9;background:#211428;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 20px 60px #0008}
-    .screen img{width:100%;height:100%;display:block;object-fit:contain}
-    .screen img[data-max-width]{width:min(100%,var(--still-width));margin-inline:auto}
+    main{width:min(1440px,calc(100% - 32px))}
+    header a{display:inline-flex;align-items:center;min-height:44px}
+    .builder{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,3.3fr) minmax(170px,1fr);gap:clamp(16px,2.6vw,44px);align-items:center;padding:clamp(16px,3vw,48px);border:1px solid var(--line);border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 9%,#41244e,#100a17 70%)}
+    .builder::before,.builder::after{content:"";position:absolute;pointer-events:none;z-index:-1;left:-8%;right:-8%;border-radius:50%;border:1px solid #edb17c9c}
+    .builder::before{top:-30%;height:42%;box-shadow:0 4px 25px #db92594d,0 14px #170d1d}
+    .builder::after{bottom:-13%;height:35%;background:radial-gradient(ellipse at 48% 15%,#59304d,#180e1e 68%);box-shadow:0 -4px 28px #efad7754,inset 0 3px #edb17c85}
+    .builder h1{font-size:clamp(2rem,3.1vw,3.65rem)}
+    .builder h2{font-size:clamp(1.35rem,2.6vw,2.5rem)}
+    .builder label{display:grid;gap:6px;margin-top:14px}
+    .builder select{min-width:0;width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:6px 9px;background:#21152a;color:var(--ink);font:inherit}
+    .builder-screen{text-align:center;min-width:0}
+    .screen{position:relative;margin:0;aspect-ratio:16/9;background:#0d0810;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 0 0 5px #0b070f,0 20px 60px #000a}
+    .screen :is(img,video){width:100%;height:100%;display:block;object-fit:contain}
+    .screen .screen-play{display:grid;place-items:center;text-decoration:none;position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:#110919cf;border-color:#ffe6ba;color:#fff5e5}
+    .builder-summary{padding:16px;border:1px solid var(--line);border-radius:9px;background:#130d1ae8}
+    .builder-summary p{border-top:1px solid var(--line);padding-top:12px}
+    #treatments{justify-content:center}
+    #scene-description{min-height:3em}
     .actions a{display:inline-flex;align-items:center}
     .scene-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;padding:0;margin:24px 0}
     .scene-list button{width:100%;height:100%;text-align:start}
@@ -35,35 +49,59 @@
     body[data-preview-world="perfume"]{--gold:#efd0ff;--line:#c5a0e07d;background:radial-gradient(ellipse at top,#422e56,#140f1b 65%)}
     body[data-preview-world="auto"]{--gold:#ccedff;--line:#89bed97a;background:radial-gradient(ellipse at top,#304663,#10151f 65%)}
     [hidden]{display:none!important}
-    @media(max-width:700px){.room{grid-template-columns:1fr}}
+    @media(max-width:900px){.builder{grid-template-columns:minmax(0,1fr)}.builder-summary{max-width:none}.builder::before{display:none}}
   </style>
 <script src="/site-locales.js"></script><link rel="stylesheet" href="/screening-house.css"></head>
 <body class="screening-house" data-house="preview">
-  <header><a href="/">MUVESA STUDIOS</a><a href="/#work">Portfolio</a><a id="preview-cinema" href="/?cinema=vorelyxa#campaign-worlds">← 360° cinema</a><a href="/languages.html?page=preview">Languages</a></header>
+  <header><a href="/">MUVESA STUDIOS</a><a href="/#work">Portfolio</a><a id="preview-cinema" href="/?cinema=vorelyxa#campaign-worlds">← 360° cinema</a><a href="/languages.html?page=preview">Languages</a><a id="builder-close" href="/#client-guide">Close ×</a></header>
   <main>
-    <h1 data-locale-text="Campaign Preview">Campaign Preview Room</h1>
-    <p>Choose what you want your audience to feel. Explore a scene and save the direction for your campaign.</p>
-    <div class="choices" role="group" aria-label="Campaign feeling">
-      <button type="button" data-world="resort" aria-pressed="true">Create a sense of escape</button>
-      <button type="button" data-world="perfume" aria-pressed="false">Build desire</button>
-      <button type="button" data-world="auto" aria-pressed="false">Make a launch feel bold</button>
-    </div>
-    <section aria-labelledby="scene-title">
-      <div class="room">
-        <figure class="screen"><img id="scene-image" src="/media/campaign-stills/aelorya-cover.webp" alt="AELORYA campaign frame" width="1280" height="720"></figure>
-        <div>
-          <h2 id="scene-title" aria-live="polite"></h2>
-          <p id="scene-description"></p>
-          <div class="actions">
-            <a id="film-link" href="/campaigns/aelorya.html">Open campaign ↗</a>
-            <a id="craft-link" href="/campaigns/vorelyxa.html?from=preview#shot-explorer" hidden>Explore the Director’s Cut ↗</a>
-          </div>
+    <section class="builder" aria-labelledby="builder-title">
+      <div>
+        <h1 id="builder-title">Build your campaign</h1>
+        <label>Product or service
+          <select id="builder-product">
+            <option value="perfume">Luxury fragrance</option>
+            <option value="resort">Luxury hospitality</option>
+            <option value="auto">Automotive</option>
+          </select>
+        </label>
+        <label>Campaign goal
+          <select id="builder-goal">
+            <option value="desire">Build desire</option>
+            <option value="escape">Create a sense of escape</option>
+            <option value="launch">Launch a product</option>
+          </select>
+        </label>
+      </div>
+      <div class="builder-screen">
+        <figure class="screen">
+          <img id="scene-image" src="/media/vorelyxa/hero-still.webp" alt="" width="1280" height="720">
+          <a class="screen-play" id="builder-play" href="https://www.youtube.com/watch?v=hrtqJLRfBJ0" aria-label="Watch full ad">▶</a>
+          <video id="builder-video" controls playsinline preload="none" hidden></video>
+        </figure>
+        <h2 id="scene-title" aria-live="polite"></h2>
+        <div id="treatments" class="choices" role="group" aria-label="Creative treatment">
+          <button type="button" data-treatment="luxurious" aria-pressed="true">Luxury</button>
+          <button type="button" data-treatment="bold" aria-pressed="false">High energy</button>
         </div>
+        <p id="scene-description"></p>
+      </div>
+      <aside class="builder-summary">
+        <h2>Your campaign</h2>
+        <p>Suggested scope</p>
+        <p>30-second brand film</p>
+        <p>Creative direction + sound</p>
+        <button class="primary" id="brief-button" type="button">Start project brief</button>
+      </aside>
+    </section>
+    <section aria-label="Campaign scenes">
+      <div class="actions">
+        <a id="film-link" href="/campaigns/vorelyxa.html">Open campaign ↗</a>
+        <a id="craft-link" href="/campaigns/vorelyxa.html?from=preview#shot-explorer">Explore the Director’s Cut ↗</a>
       </div>
       <ul id="scene-list" class="scene-list" aria-label="Campaign scenes"></ul>
       <div class="actions">
         <button id="save-look" type="button">Save this look</button>
-        <button class="primary" id="brief-button" type="button">Create a campaign like this</button>
       </div>
       <p id="save-status" role="status"></p>
     </section>
@@ -96,23 +134,53 @@
         {title:'Warm open-road frame',image:'/media/campaign-stills/auron-3.webp',note:'Finish the launch with open space, motion and warm light.'}
       ]}
     };
-    let active='resort',selected=0;
+    const query=new URLSearchParams(location.search);
+    const product=get('builder-product'),goal=get('builder-goal');
+    const play=get('builder-play'),video=get('builder-video');
+    const treatments=[...document.querySelectorAll('[data-treatment]')];
+    const defaultGoals={perfume:'desire',resort:'escape',auto:'launch'};
+    let active='perfume',selected=0,treatment='luxurious',campaignGoal;
+    get('builder-close').href='/?lang='+encodeURIComponent(code)+'#client-guide';
     try{
       const last=JSON.parse(sessionStorage.getItem('muvesa-preview-scene')||'null');
       if(last&&Object.hasOwn(worlds,last.world)&&Number.isInteger(last.scene)&&worlds[last.world].scenes[last.scene]){
         active=last.world;selected=last.scene;
+        if(Object.values(defaultGoals).includes(last.goal))campaignGoal=last.goal;
+        if(['luxurious','bold'].includes(last.treatment))treatment=last.treatment;
       }
     }catch{}
-    if(new URLSearchParams(location.search).get('from')==='aelorya'){active='resort';selected=0}
-    const worldButtons=[...document.querySelectorAll('[data-world]')];
+    const entryWorld={aelorya:'resort',vorelyxa:'perfume'}[query.get('cinema')||query.get('from')];
+    if(entryWorld&&entryWorld!==active){active=entryWorld;selected=0;campaignGoal=undefined}
+    campaignGoal??=defaultGoals[active];
+    function resetScreen(){
+      video.pause();
+      video.hidden=true;
+      play.hidden=false;
+      get('scene-image').hidden=false;
+    }
+    const focusPlay=()=>{resetScreen();play.focus({preventScroll:true})};
+    video.addEventListener('ended',focusPlay);
+    video.addEventListener('error',focusPlay);
+    play.addEventListener('click',event=>{
+      if(active!=='perfume'||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      video.src='/media/vorelyxa/treatment-'+treatment+'.mp4';
+      play.hidden=true;
+      get('scene-image').hidden=true;
+      video.hidden=false;
+      video.focus({preventScroll:true});
+      video.play().catch(()=>{});
+    });
     function drawScene(){
       const world=worlds[active],scene=world.scenes[selected];
-      try{sessionStorage.setItem('muvesa-preview-scene',JSON.stringify({world:active,scene:selected}));}catch{}
+      try{sessionStorage.setItem('muvesa-preview-scene',JSON.stringify({world:active,scene:selected,goal:campaignGoal,treatment}));}catch{}
       const image=get('scene-image');
-      image.src=scene.image;
-      const limit=active==='perfume'?(scene.time===14?640:400):0;
-      image.toggleAttribute('data-max-width',Boolean(limit));
-      image.style.setProperty('--still-width',limit+'px');
+      resetScreen();
+      image.src=active==='perfume'&&selected===0?'/media/vorelyxa/hero-still.webp':scene.image;
+      play.href='https://www.youtube.com/watch?v='+world.id;
+      play.dataset.screeningTitle=world.name;
+      get('treatments').hidden=active!=='perfume';
+      treatments.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.treatment===treatment)));
       get('scene-image').alt=world.name+' campaign frame';
       get('scene-title').textContent=world.name+' · '+scene.title;
       get('scene-description').textContent=scene.note;
@@ -127,7 +195,8 @@
     function drawWorld(){
       document.body.dataset.previewWorld=active;
       const world=worlds[active];
-      worldButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.world===active)));
+      product.value=active;
+      goal.value=campaignGoal;
       get('scene-list').replaceChildren(...world.scenes.map((scene,index)=>{
         const item=document.createElement('li'),button=document.createElement('button');
         button.type='button';button.textContent=scene.title;
@@ -140,9 +209,11 @@
       }));
       drawScene();
     }
-    worldButtons.forEach(button=>button.addEventListener('click',()=>{
-      active=button.dataset.world;selected=0;drawWorld();
-    }));
+    product.addEventListener('change',()=>{
+      active=product.value;selected=0;campaignGoal=defaultGoals[active];drawWorld();
+    });
+    goal.addEventListener('change',()=>{campaignGoal=goal.value;drawScene()});
+    treatments.forEach(button=>button.addEventListener('click',()=>{treatment=button.dataset.treatment;drawScene()}));
     get('scene-image').addEventListener('error',()=>{
       const fallback=artwork(worlds[active].id);
       if(get('scene-image').getAttribute('src')!==fallback)get('scene-image').src=fallback;
@@ -160,19 +231,19 @@
         const combined=previous.includes(note)?previous:[note,previous].filter(Boolean).join(' · ');
         const record={id:world.id,title:world.name,seconds,fullFilm:scene.time===undefined,scene:scene.title,note:combined.slice(0,180)};
         localStorage.setItem(key,JSON.stringify([record,...references.filter(item=>!matches(item))].slice(0,20)));
-        if(openBrief)location.assign('/?reference='+encodeURIComponent(world.id)+'&collection=1#brief');
-        else get('save-status').textContent=translate(scene.title)+' · '+translate('Saved to your project references.');
+        if(!openBrief)get('save-status').textContent=translate(scene.title)+' · '+translate('Saved to your project references.');
       }catch{
-        get('save-status').textContent='Browser storage is unavailable. You can still open the campaign from this page.';
+        get('save-status').textContent='Browser storage is unavailable.';
+      }
+      if(openBrief){
+        const params=new URLSearchParams({reference:world.id,collection:'1',lang:code,goal:campaignGoal});
+        if(active==='perfume')params.set('treatment',treatment);
+        location.assign('/?'+params+'#brief');
       }
     }
     get('save-look').addEventListener('click',()=>saveLook(false));
     get('brief-button').addEventListener('click',()=>saveLook(true));
     drawWorld();
-    if(shared.supplemental[code] || shared.dictionaries[code]) {
-      const title=document.querySelector('h1');
-      title.textContent=shared.dictionaries[code]?.['Campaign Preview']??translate('Campaign Preview');
-    }
     shared.localizeDocument(code);
   </script>
 <script src="/studio-music.js?v=2" defer></script><script src="/video-links.js" defer></script></body>
