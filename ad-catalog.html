@@ -32,8 +32,8 @@
       .catalog-filters label:first-child{grid-column:1/-1}
     }
   </style>
-<script src="/site-locales.js"></script></head>
-<body>
+<script src="/site-locales.js"></script><link rel="stylesheet" href="/screening-house.css"></head>
+<body class="screening-house" data-house="catalog">
   <header><a href="/">MUVESA STUDIOS</a><a href="/?resume=portfolio#work">← Website portfolio</a><a href="/languages.html?page=catalog">Languages</a></header>
   <main>
     <h1 data-locale-text>Published ads</h1>
@@ -169,6 +169,12 @@
       }
       addOptions(industry,groups.map(group=>group.dataset.industry));
       addOptions(language,entries.map(entry=>entry.dataset.language));
+      if(code!=='en'){
+        const displayNames=new Intl.DisplayNames(['en'],{type:'language'});
+        const name=displayNames.of(code);
+        const match=[...language.options].find(option=>normalize(option.value)===normalize(name));
+        if(match)language.value=match.value;
+      }
       function render(){
         const query=normalize(search.value).trim();
         const filtering=Boolean(query||industry.value||language.value);
@@ -179,7 +185,7 @@
           let visible=0;
           for(const entry of group.querySelectorAll('li')){
             const text=normalize(entry.textContent+' '+entry.dataset.language);
-            const matches=matchesIndustry&&(!language.value||entry.dataset.language===language.value)&&
+            const matches=matchesIndustry&&(!language.value||(entry.dataset.language===language.value&&entry.dataset.kind!=='Subtitled'))&&
               (!query||title.includes(query)||text.includes(query));
             entry.hidden=!matches;
             if(matches)visible++;
