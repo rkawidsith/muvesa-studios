@@ -187,42 +187,48 @@ try{
 </style><style>.reference-still{width:min(160px,100%);height:auto;display:block;border:1px solid #ffffff40;margin-block:8px}</style><style>
 .screening-finder{background:#151019;border:1px solid #ffdca54e;padding:clamp(16px,3vw,38px);margin:20px 0 34px;display:grid;gap:14px}.screening-finder[hidden]{display:none}.screening-finder h3{margin:0 0 10px}
 #finder-industry{font:inherit;color:#fff;background:#211a24;border:1px solid #efd39b66;border-radius:4px;padding:8px;margin-inline:8px;max-width:100%}
-#screening-finder{background:radial-gradient(ellipse at 12% 15%,#35223f,#151019 68%);border-radius:16px}
-#finder-desk{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(165px,1fr);gap:clamp(14px,3vw,32px);align-items:stretch}
-.finder-screen{position:relative;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;min-height:clamp(260px,34vw,510px);padding:clamp(16px,3vw,42px);border:1px solid #e2b98782;border-radius:10px;overflow:hidden;background:#130e18;box-shadow:0 12px 38px #0008}
+#screening-finder{padding:clamp(12px,2vw,26px);border-radius:16px;background:#0d0b13;border-color:#dbb6834a}
+#screening-finder>div:first-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#screening-finder h3{margin:0;margin-inline-end:auto;font-size:clamp(1.15rem,2vw,1.65rem)}
+#finder-industry{margin:0;min-height:44px}
+#finder-desk{--finder-accent:#eac795;--finder-glow:#57426d;display:grid;grid-template-columns:minmax(0,2.5fr) minmax(200px,1fr);gap:clamp(10px,1.5vw,22px);align-items:start}
+#finder-desk[data-film="vorelyxa"]{--finder-accent:#e3bafa;--finder-glow:#4a2b66}
+#finder-desk[data-film="aelorya"]{--finder-accent:#a6e5d8;--finder-glow:#174e56}
+#finder-desk[data-film="lyum"]{--finder-accent:#f7cb96;--finder-glow:#6c422e}
+.finder-screen{grid-column:1/-1;position:relative;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;min-height:clamp(310px,39vw,555px);padding:clamp(16px,3vw,45px);border:1px solid var(--finder-accent);border-radius:13px;overflow:hidden;background:#130e18;box-shadow:0 12px 38px #0008,0 5px 38px var(--finder-glow)}
 #finder-image,.finder-screen::after{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-#finder-image{object-fit:cover}
-.finder-screen::after{content:"";background:linear-gradient(0deg,#0d0814 3%,#0d0814c9 25%,transparent 67%)}
-#finder-title{font:500 clamp(1.5rem,4vw,3.6rem)/1.08 Georgia,serif;color:#fff1dc;margin:0 0 14px;overflow-wrap:anywhere}
+#finder-image{object-fit:cover;object-position:center 45%}
+.finder-screen::after{content:"";background:linear-gradient(0deg,#08070ff2 3%,#0d08149a 28%,transparent 70%),linear-gradient(90deg,#09071066,transparent 65%)}
+#finder-monitor-label{position:absolute;inset:14px 14px auto auto;margin:0;padding:5px 10px;border-radius:4px;border:1px solid #ffffff55;background:#100c16de;color:var(--finder-accent);font:600 .76rem/1.4 system-ui,sans-serif}
+[dir=rtl] #finder-monitor-label{inset:14px auto auto 14px}
+#finder-title{font:500 clamp(1.7rem,5vw,4.7rem)/1 Georgia,serif;color:#fff5e6;margin:0 0 14px;overflow-wrap:anywhere;text-wrap:balance;max-width:20ch}
 .finder-actions{display:flex;gap:8px;flex-wrap:wrap}
-#finder-play{background:#efca91;color:#201225;border-color:#efca91}
-#finder-films{display:flex;flex-direction:column;gap:9px;overflow:auto;max-height:clamp(260px,34vw,510px);margin:0;padding:3px;list-style:none;scrollbar-width:thin}
-#finder-films button{width:100%;display:grid;grid-template-columns:minmax(52px,35%) 1fr;align-items:center;gap:9px;min-height:58px;padding:5px;text-align:start;background:#191020;border:1px solid #d7ae795c;border-radius:6px;color:#fff1dc;font:inherit;cursor:pointer}
-#finder-films button[aria-pressed="true"]{background:#362337;border-color:#ffd69c}
+#finder-play{background:var(--finder-accent);color:#201225;border-color:var(--finder-accent)}
+#finder-films{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(122px,1fr);gap:8px;overflow-x:auto;margin:0;padding:4px 3px 8px;list-style:none;scrollbar-width:thin}
+#finder-films button{width:100%;height:100%;display:grid;grid-template-columns:minmax(35px,32%) 1fr;align-items:center;gap:8px;min-height:48px;padding:5px;text-align:start;background:#181421;border:1px solid #d7ae7948;border-radius:7px;color:#fff1dc;font:inherit;font-size:.83rem;cursor:pointer}
+#finder-films button[aria-pressed="true"]{background:var(--finder-glow);border-color:var(--finder-accent)}
 #finder-films img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:3px;display:block}
-#finder-films span{overflow-wrap:anywhere;line-height:1.25}
+#finder-films span{overflow-wrap:anywhere;line-height:1.2}
 #screening-finder [hidden]{display:none!important}
 #finder-share{justify-self:start}
-#finder-edit-room{grid-column:1/-1;min-width:0;padding:12px 14px;border:1px solid #b88d625e;border-radius:8px;background:#100c17}
+#finder-edit-room{grid-column:1/-1;min-width:0;display:grid;grid-template-columns:minmax(0,2.5fr) minmax(200px,1fr);gap:14px;padding:clamp(10px,1.8vw,24px);border:1px solid #b88d625e;border-radius:10px;background:linear-gradient(135deg,#17131f,#100d17)}
+.finder-timeline{min-width:0}
 #finder-edit-room label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-#finder-scrub{flex:1;min-width:100px;min-height:44px;accent-color:#efca91}
-#finder-frames{display:flex;gap:10px;overflow-x:auto;padding:4px;margin:0;list-style:none}
-#finder-frames li{flex:0 0 clamp(112px,20vw,190px)}
-#finder-frames button{width:100%;padding:5px;min-height:44px;display:grid;gap:4px;border:1px solid #e0b58168;border-radius:6px;background:#21172c;color:#fff4e4;font:inherit;text-align:start;cursor:pointer}
-#finder-frames button[aria-pressed=true]{border-color:#efca91;background:#3a283f}
+#finder-scrub{flex:1;min-width:100px;min-height:44px;accent-color:var(--finder-accent)}
+#finder-frames{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(116px,1fr);gap:10px;overflow-x:auto;list-style:none;margin:0;padding:14px 5px;background:radial-gradient(circle,#696070 1px,transparent 2px) 0 3px/12px 7px repeat-x,radial-gradient(circle,#696070 1px,transparent 2px) 0 calc(100% - 3px)/12px 7px repeat-x,#0c0a12;border-radius:5px}
+#finder-frames button{width:100%;height:100%;padding:4px;min-height:44px;display:grid;align-content:start;gap:4px;border:1px solid #e0b58168;border-radius:6px;background:#21172c;color:#fff4e4;font:inherit;text-align:start;cursor:pointer}
+#finder-frames button[aria-pressed=true]{border-color:var(--finder-accent);background:var(--finder-glow)}
 #finder-frames img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:3px}
-#finder-frame-note{margin:10px 0;color:#f6e0c6}
+.finder-inspector{border-inline-start:1px solid #e5ba8260;padding-inline-start:14px;min-width:0}
+#finder-frame-note{margin:0 0 10px;color:#f6e0c6}
 #finder-frame-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 #finder-frame-status:empty{display:none}
-#finder-desk[data-film="aelorya"] .finder-screen{box-shadow:0 15px 44px #49848935}
-#finder-desk[data-film="lyum"] .finder-screen{box-shadow:0 15px 44px #b875373a}
-#finder-desk[data-film="vorelyxa"] .finder-screen{box-shadow:0 15px 44px #8b55a048}
 @media(max-width:680px){
-  #finder-desk{grid-template-columns:minmax(0,1fr)}
-  .finder-screen{min-height:230px}
-  #finder-films{flex-direction:row;max-height:none}
-  #finder-films li{flex:0 0 116px}
-  #finder-films button{height:100%;grid-template-columns:1fr;font-size:.82rem;align-content:start}
+  #finder-desk,#finder-edit-room{grid-template-columns:minmax(0,1fr)}
+  .finder-screen{min-height:275px}
+  #finder-films{grid-auto-columns:112px}
+  #finder-films button{grid-template-columns:1fr;align-content:start}
+  .finder-inspector{border-inline-start:0;border-top:1px solid #e5ba8260;padding:12px 0 0}
 }
 </style><style>
 body.signature{background:#08060b}
@@ -676,6 +682,7 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 </section><section class="chapter" id="work"><h2 data-interface="5">Selected work</h2><p class="lead" data-interface="19">Independent concept films by MUVESA STUDIOS.</p><section id="screening-finder" class="screening-finder" hidden aria-labelledby="finder-heading"><div><h3 id="finder-heading">Find films for your brand</h3><label for="finder-industry">Industry</label><select id="finder-industry"><option value="">All industries</option><option value="fragrance">Fragrance</option><option value="hospitality">Hospitality</option><option value="skincare">Skincare</option><option value="property">Real estate</option><option value="auto">Automotive</option><option value="watch">Watches</option><option value="jewellery">Jewellery</option></select></div><div id="finder-desk">
   <div class="finder-screen">
     <img id="finder-image" alt="" width="960" height="540">
+    <p id="finder-monitor-label" hidden></p>
     <h4 id="finder-title" aria-live="polite"></h4>
     <div class="finder-actions">
       <button class="btn" type="button" id="finder-play">Watch full ad</button>
@@ -684,14 +691,14 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   </div>
   <ul id="finder-films" aria-label="Selected work"></ul>
   <div id="finder-edit-room" hidden>
-    <label for="finder-scrub"><span>Explore campaign frames</span><input id="finder-scrub" type="range" min="0" max="2" value="0"></label>
-    <ul id="finder-frames" aria-label="Campaign scenes"></ul>
-    <p id="finder-frame-note" aria-live="polite"></p>
+    <div class="finder-timeline"><label for="finder-scrub"><span>Explore campaign frames</span><input id="finder-scrub" type="range" min="0" max="2" value="0"></label>
+    <ul id="finder-frames" aria-label="Campaign scenes"></ul></div>
+    <div class="finder-inspector"><p id="finder-frame-note" aria-live="polite"></p>
     <div id="finder-frame-actions">
       <button class="btn" type="button" id="finder-save-frame">Save frame to brief</button>
       <a href="#film-references" id="finder-saved-frames" hidden>View saved references</a>
       <output id="finder-frame-status" role="status"></output>
-    </div>
+    </div></div>
   </div>
 </div><p id="finder-empty" role="status" hidden>No matching films. Try another filter.</p><a id="finder-share" class="btn" href="#work">Open client screening</a></section><div class="portfolio-country"><label for="work-language" data-interface="7">Video language</label><select id="work-language"><option value="" data-interface="9">All languages</option><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option><option value="te" lang="te">తెలుగు</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="ar" lang="ar">العربية</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ta" lang="ta">தமிழ்</option><option value="kn" lang="kn">ಕನ್ನಡ</option><option value="ml" lang="ml">മലയാളം</option><option value="mr" lang="mr">मराठी</option><option value="he" lang="he">עברית</option><option value="fa" lang="fa">فارسی</option><option value="tr" lang="tr">Türkçe</option><option value="el" lang="el">Ελληνικά</option><option value="vi" lang="vi">Tiếng Việt</option><option value="pl" lang="pl">Polski</option><option value="bn" lang="bn">বাংলা</option><option value="nl" lang="nl">Nederlands</option></select></div><details class="portfolio-more"><summary data-interface="46">More filters</summary><label class="quiet" for="work-search" data-interface="10">Find a film</label><input class="search" id="work-search" placeholder="Search campaign or industry" type="search"/><div class="portfolio-country"><label for="work-country" data-interface="6">Country</label><select id="work-country"><option value="" data-interface="8">All countries</option><option value="international">International release</option><option>Argentina</option><option>Belgium</option><option>Brazil</option><option>Canada</option><option>Chile</option><option>Colombia</option><option>Cyprus</option><option>Egypt</option><option>France</option><option>Greece</option><option>India</option><option>Iran</option><option>Israel</option><option>Italy</option><option>Mexico</option><option>Peru</option><option>Portugal</option><option>Saudi Arabia</option><option>Singapore</option><option>Spain</option><option>Sri Lanka</option><option>Switzerland</option><option>Türkiye</option><option>United Arab Emirates</option><option>Bangladesh</option><option>Netherlands</option><option>Poland</option><option>Vietnam</option></select><p class="quiet" id="work-country-note" data-interface="42">Countries are matched by the available edition languages.</p><div class="market-shortcuts" aria-label="Featured markets"><button class="btn" type="button" data-choose-market="India">India</button><button class="btn" type="button" data-choose-market="United Arab Emirates">United Arab Emirates</button><button class="btn" type="button" data-choose-market="France">France</button><button class="btn" type="button" data-choose-market="Spain">Spain</button><button class="btn" type="button" data-choose-market="Brazil">Brazil</button></div></div><div class="portfolio-country"><label for="work-feeling" data-interface="18">I’m looking for</label><select id="work-feeling"><option value="">Any creative direction</option><option value="quiet">Quiet luxury</option><option value="energy">High energy</option><option value="human">Human warmth</option></select></div><div class="portfolio-country"><label for="work-craft" data-interface="52">Film craft</label><select id="work-craft"><option value="">All approaches</option><option value="product">Product detail</option><option value="character">Character-led storytelling</option><option value="location">Location-led storytelling</option><option value="motion">Motion and performance</option></select></div><div aria-label="Filter portfolio" class="filters"><button aria-pressed="true" class="btn" data-filter="all">All films</button><button aria-pressed="false" class="btn" data-filter="auto">Automotive</button><button aria-pressed="false" class="btn" data-filter="fragrance">Fragrance</button><button aria-pressed="false" class="btn" data-filter="jewellery">Jewellery</button><button aria-pressed="false" class="btn" data-filter="property">Real estate</button><button aria-pressed="false" class="btn" data-filter="hospitality">Hospitality</button><button aria-pressed="false" class="btn" data-filter="watch">Watches</button><button aria-pressed="false" class="btn" data-filter="skincare">Skincare</button></div></details><div id="screening-view" hidden><h2>Client screening</h2><p>Watch the selected complete films and choose a reference for your project.</p><a class="btn" href="#brief" data-interface="3">Start a project</a> <a id="screening-clear" href="#work">Browse all films ↗</a></div><div hidden id="work-empty"><p role="status" data-interface="11">No matching films. Try another filter.</p><a class="btn" href="/ad-catalog.html">Browse all films ↗</a></div><div class="work"><article class="project" data-type="skincare" data-craft="product" data-feeling="quiet">
 <button type="button" class="poster" aria-label="Watch the complete LYUM skincare commercial" data-title="LYUM — Signature Skincare Commercial" data-video="dOQeRgbV6GE" data-ad-language="English"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/dOQeRgbV6GE/hqdefault.jpg"><span class="play" aria-hidden="true"></span><span class="poster-action"><span data-interface="16">Watch full ad</span><span class="poster-language"> · English</span></span></button>
@@ -1296,10 +1303,13 @@ if(!screeningIds.size){
     const material=contactSheet[entry.originalId];
     editRoom.hidden=!material;
     $('#finder-desk').dataset.film=material?.[0]||'';
+    const monitor=$('#finder-monitor-label');
+    monitor.hidden=!material;
     if(!material){previewImage.src=entry.image;return}
     const frames=material[1];
     const showFrame=index=>{
-      const [src,title,description]=frames[index];
+      const [src,title,description,seconds]=frames[index];
+      monitor.textContent=seconds===undefined?title:'0:'+String(seconds).padStart(2,'0')+' · '+title;
       selectedFrames.set(entry.originalId,index);
       previewImage.src=src;
       scrub.value=String(index);
