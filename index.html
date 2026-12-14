@@ -203,6 +203,20 @@ try{
 #finder-films span{overflow-wrap:anywhere;line-height:1.25}
 #screening-finder [hidden]{display:none!important}
 #finder-share{justify-self:start}
+#finder-edit-room{grid-column:1/-1;min-width:0;padding:12px 14px;border:1px solid #b88d625e;border-radius:8px;background:#100c17}
+#finder-edit-room label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#finder-scrub{flex:1;min-width:100px;min-height:44px;accent-color:#efca91}
+#finder-frames{display:flex;gap:10px;overflow-x:auto;padding:4px;margin:0;list-style:none}
+#finder-frames li{flex:0 0 clamp(112px,20vw,190px)}
+#finder-frames button{width:100%;padding:5px;min-height:44px;display:grid;gap:4px;border:1px solid #e0b58168;border-radius:6px;background:#21172c;color:#fff4e4;font:inherit;text-align:start;cursor:pointer}
+#finder-frames button[aria-pressed=true]{border-color:#efca91;background:#3a283f}
+#finder-frames img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:3px}
+#finder-frame-note{margin:10px 0;color:#f6e0c6}
+#finder-frame-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#finder-frame-status:empty{display:none}
+#finder-desk[data-film="aelorya"] .finder-screen{box-shadow:0 15px 44px #49848935}
+#finder-desk[data-film="lyum"] .finder-screen{box-shadow:0 15px 44px #b875373a}
+#finder-desk[data-film="vorelyxa"] .finder-screen{box-shadow:0 15px 44px #8b55a048}
 @media(max-width:680px){
   #finder-desk{grid-template-columns:minmax(0,1fr)}
   .finder-screen{min-height:230px}
@@ -669,6 +683,16 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
     </div>
   </div>
   <ul id="finder-films" aria-label="Selected work"></ul>
+  <div id="finder-edit-room" hidden>
+    <label for="finder-scrub"><span>Explore campaign frames</span><input id="finder-scrub" type="range" min="0" max="2" value="0"></label>
+    <ul id="finder-frames" aria-label="Campaign scenes"></ul>
+    <p id="finder-frame-note" aria-live="polite"></p>
+    <div id="finder-frame-actions">
+      <button class="btn" type="button" id="finder-save-frame">Save frame to brief</button>
+      <a href="#film-references" id="finder-saved-frames" hidden>View saved references</a>
+      <output id="finder-frame-status" role="status"></output>
+    </div>
+  </div>
 </div><p id="finder-empty" role="status" hidden>No matching films. Try another filter.</p><a id="finder-share" class="btn" href="#work">Open client screening</a></section><div class="portfolio-country"><label for="work-language" data-interface="7">Video language</label><select id="work-language"><option value="" data-interface="9">All languages</option><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option><option value="te" lang="te">తెలుగు</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="ar" lang="ar">العربية</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ta" lang="ta">தமிழ்</option><option value="kn" lang="kn">ಕನ್ನಡ</option><option value="ml" lang="ml">മലയാളം</option><option value="mr" lang="mr">मराठी</option><option value="he" lang="he">עברית</option><option value="fa" lang="fa">فارسی</option><option value="tr" lang="tr">Türkçe</option><option value="el" lang="el">Ελληνικά</option><option value="vi" lang="vi">Tiếng Việt</option><option value="pl" lang="pl">Polski</option><option value="bn" lang="bn">বাংলা</option><option value="nl" lang="nl">Nederlands</option></select></div><details class="portfolio-more"><summary data-interface="46">More filters</summary><label class="quiet" for="work-search" data-interface="10">Find a film</label><input class="search" id="work-search" placeholder="Search campaign or industry" type="search"/><div class="portfolio-country"><label for="work-country" data-interface="6">Country</label><select id="work-country"><option value="" data-interface="8">All countries</option><option value="international">International release</option><option>Argentina</option><option>Belgium</option><option>Brazil</option><option>Canada</option><option>Chile</option><option>Colombia</option><option>Cyprus</option><option>Egypt</option><option>France</option><option>Greece</option><option>India</option><option>Iran</option><option>Israel</option><option>Italy</option><option>Mexico</option><option>Peru</option><option>Portugal</option><option>Saudi Arabia</option><option>Singapore</option><option>Spain</option><option>Sri Lanka</option><option>Switzerland</option><option>Türkiye</option><option>United Arab Emirates</option><option>Bangladesh</option><option>Netherlands</option><option>Poland</option><option>Vietnam</option></select><p class="quiet" id="work-country-note" data-interface="42">Countries are matched by the available edition languages.</p><div class="market-shortcuts" aria-label="Featured markets"><button class="btn" type="button" data-choose-market="India">India</button><button class="btn" type="button" data-choose-market="United Arab Emirates">United Arab Emirates</button><button class="btn" type="button" data-choose-market="France">France</button><button class="btn" type="button" data-choose-market="Spain">Spain</button><button class="btn" type="button" data-choose-market="Brazil">Brazil</button></div></div><div class="portfolio-country"><label for="work-feeling" data-interface="18">I’m looking for</label><select id="work-feeling"><option value="">Any creative direction</option><option value="quiet">Quiet luxury</option><option value="energy">High energy</option><option value="human">Human warmth</option></select></div><div class="portfolio-country"><label for="work-craft" data-interface="52">Film craft</label><select id="work-craft"><option value="">All approaches</option><option value="product">Product detail</option><option value="character">Character-led storytelling</option><option value="location">Location-led storytelling</option><option value="motion">Motion and performance</option></select></div><div aria-label="Filter portfolio" class="filters"><button aria-pressed="true" class="btn" data-filter="all">All films</button><button aria-pressed="false" class="btn" data-filter="auto">Automotive</button><button aria-pressed="false" class="btn" data-filter="fragrance">Fragrance</button><button aria-pressed="false" class="btn" data-filter="jewellery">Jewellery</button><button aria-pressed="false" class="btn" data-filter="property">Real estate</button><button aria-pressed="false" class="btn" data-filter="hospitality">Hospitality</button><button aria-pressed="false" class="btn" data-filter="watch">Watches</button><button aria-pressed="false" class="btn" data-filter="skincare">Skincare</button></div></details><div id="screening-view" hidden><h2>Client screening</h2><p>Watch the selected complete films and choose a reference for your project.</p><a class="btn" href="#brief" data-interface="3">Start a project</a> <a id="screening-clear" href="#work">Browse all films ↗</a></div><div hidden id="work-empty"><p role="status" data-interface="11">No matching films. Try another filter.</p><a class="btn" href="/ad-catalog.html">Browse all films ↗</a></div><div class="work"><article class="project" data-type="skincare" data-craft="product" data-feeling="quiet">
 <button type="button" class="poster" aria-label="Watch the complete LYUM skincare commercial" data-title="LYUM — Signature Skincare Commercial" data-video="dOQeRgbV6GE" data-ad-language="English"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/dOQeRgbV6GE/hqdefault.jpg"><span class="play" aria-hidden="true"></span><span class="poster-action"><span data-interface="16">Watch full ad</span><span class="poster-language"> · English</span></span></button>
 <div class="meta small"><span>Skincare</span><span>Independent concept</span></div><h3>LYUM — Signature Skincare Commercial</h3><p>A product-led skincare campaign from MUVESA STUDIOS.</p><a href="https://www.youtube.com/watch?v=dOQeRgbV6GE">Watch full ad</a>
@@ -894,7 +918,7 @@ $('#motion').addEventListener('click',()=>{const active=document.body.classList.
 
 const d=$('#screen');
 let screeningPlayer, playerReady=false, youtubeApi, screeningOrigin;
-function openScreening(button){
+function openScreening(button,returnOnEnd=false){
   const id=button.dataset.video;
   const editionLanguage=button.closest('[data-film-language]')?.dataset.filmLanguage;
   const selectedLanguage=button.dataset.adLanguage||(editionLanguage?new Intl.DisplayNames(['en'],{type:'language'}).of(editionLanguage):'');
@@ -923,7 +947,7 @@ function openScreening(button){
     d.showModal();
   }
   updateRelatedFilms(id,selectedLanguage);
-  connectScreeningTime(frame);
+  connectScreeningTime(frame,returnOnEnd);
 }
 $$('[data-video]').forEach(button=>button.addEventListener('click',()=>openScreening(button)));
 $('#close').onclick=()=>d.close();d.addEventListener('close',()=>{
@@ -960,12 +984,15 @@ function loadYouTubeApi(){
   }
   return youtubeApi;
 }
-async function connectScreeningTime(iframe){
+async function connectScreeningTime(iframe,returnOnEnd=false){
   try{
     const api=await loadYouTubeApi();
     if(!iframe.isConnected||!d.open)return;
     screeningPlayer=new api.Player(iframe,{
-      events:{onReady:()=>{if(d.open&&iframe.isConnected)playerReady=true}}
+      events:{
+        onReady:()=>{if(d.open&&iframe.isConnected)playerReady=true},
+        onStateChange:event=>{if(returnOnEnd&&d.open&&iframe.isConnected&&event.data===api.PlayerState.ENDED)d.close()}
+      }
     });
   }catch{}
 }
@@ -1244,7 +1271,59 @@ if(!screeningIds.size){
   const highlight=$('#finder-title'), previewImage=$('#finder-image');
   const play=$('#finder-play'), campaign=$('#finder-campaign');
   const localStills={hrtqJLRfBJ0:'/media/vorelyxa/hero-still.webp','4GEeTekDApo':'/media/campaign-stills/aelorya-cover.webp',dOQeRgbV6GE:'/media/campaign-stills/lyum-2.webp'};
+  const contactSheet={
+    hrtqJLRfBJ0:['vorelyxa',[
+      ['/media/vorelyxa/director-0.jpg','The opening drop','A single drop in violet light sets the mood.',0],
+      ['/media/vorelyxa/director-14.jpg','Light through water','Water and silhouette suggest movement before the reveal.',14],
+      ['/media/vorelyxa/director-22.jpg','The bottle in detail','Reflections trace the cap and define the bottle.',22]
+    ]],
+    '4GEeTekDApo':['aelorya',[
+      ['/media/campaign-stills/aelorya-1.webp','Poolside close-up','Fruit in the foreground frames the poolside table.'],
+      ['/media/campaign-stills/aelorya-2.webp','Dinner composition','Cool blue light sets the mood for the dinner scene.'],
+      ['/media/campaign-stills/aelorya-3.webp','Sunset two-shot','Warm horizon light frames the couple.']
+    ]],
+    dOQeRgbV6GE:['lyum',[
+      ['/media/campaign-stills/lyum-1.webp','Frame 1','A frame from the original LYUM commercial at 0:08.',8],
+      ['/media/campaign-stills/lyum-2.webp','Frame 2','A frame from the original LYUM commercial at 0:29.',29],
+      ['/media/campaign-stills/lyum-3.webp','Frame 3','A frame from the original LYUM commercial at 0:52.',52]
+    ]]
+  };
+  const editRoom=$('#finder-edit-room'), track=$('#finder-frames'), scrub=$('#finder-scrub');
+  const note=$('#finder-frame-note'), frameStatus=$('#finder-frame-status');
   let currentId;
+  const selectedFrames=new Map();
+  function prepareFrames(entry){
+    const material=contactSheet[entry.originalId];
+    editRoom.hidden=!material;
+    $('#finder-desk').dataset.film=material?.[0]||'';
+    if(!material){previewImage.src=entry.image;return}
+    const frames=material[1];
+    const showFrame=index=>{
+      const [src,title,description]=frames[index];
+      selectedFrames.set(entry.originalId,index);
+      previewImage.src=src;
+      scrub.value=String(index);
+      scrub.setAttribute('aria-valuetext',window.muvesaTranslate?.(title)??title);
+      note.textContent=description;
+      frameStatus.textContent='';
+      [...track.children].forEach((item,i)=>item.firstElementChild.setAttribute('aria-pressed',String(i===index)));
+    };
+    track.replaceChildren(...frames.map(([src,title],index)=>{
+      const li=document.createElement('li'), button=document.createElement('button'), img=new Image(320,180), name=document.createElement('span');
+      button.type='button';img.alt='';img.src=src;img.loading='lazy';name.textContent=title;
+      button.append(img,name);button.addEventListener('click',()=>showFrame(index));li.append(button);return li;
+    }));
+    scrub.oninput=()=>showFrame(Number(scrub.value));
+    $('#finder-save-frame').onclick=()=>{
+      const [,scene,description,seconds]=frames[Number(scrub.value)];
+      const timed=entry.id===entry.originalId&&seconds!==undefined;
+      document.dispatchEvent(new CustomEvent('muvesa:save-finder-frame',{detail:{
+        id:entry.id,title:entry.originalTitle,seconds:timed?seconds:0,fullFilm:!timed,
+        scene,note:scene+' — '+description
+      }}));
+    };
+    showFrame(selectedFrames.get(entry.originalId)??0);
+  }
   const refresh=()=>{
     const language=languageFilter.value;
     const matching=ranked.filter(entry=>(!control.value||entry.card.dataset.type===control.value)&&
@@ -1259,8 +1338,8 @@ if(!screeningIds.size){
     function select(entry){
       currentId=entry.originalId;
       highlight.textContent=entry.originalTitle;
-      previewImage.src=entry.image;
-      play.onclick=()=>openScreening(entry.trigger);
+      prepareFrames(entry);
+      play.onclick=()=>openScreening(entry.trigger,true);
       campaign.href=campaignAddress(entry.originalId,entry.id);
       [...results.children].forEach((item,index)=>item.firstElementChild.setAttribute('aria-pressed',String(choices[index]===entry)));
     }
@@ -1625,6 +1704,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     try{localStorage.setItem(key,JSON.stringify(saved))}catch{}
     syncAttached();
     shortlist.hidden=saved.length===0;
+    get('finder-saved-frames').hidden=saved.length===0;
     get('view-moments').hidden=saved.length===0;
     list.replaceChildren(...saved.map((item,index)=>{
       const li=document.createElement('li'), link=document.createElement('a'), remove=document.createElement('button');
@@ -1657,6 +1737,18 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       return li;
     }));
   }
+  document.addEventListener('muvesa:save-finder-frame',event=>{
+    const record=event.detail;
+    const feedback=get('finder-frame-status');
+    const say=text=>{feedback.textContent=window.muvesaTranslate?.(text)??text};
+    const exists=saved.some(item=>item.id===record.id&&item.scene===record.scene&&item.fullFilm===record.fullFilm);
+    if(exists){say('Already saved as a reference.');return}
+    if(saved.length>=20){say('Remove a saved reference to add another.');return}
+    saved.push(record);
+    update();
+    get('finder-saved-frames').hidden=false;
+    say('Saved to your project references.');
+  });
   screening.addEventListener('close',()=>{form.reset();status.textContent='';form.closest('details').open=false});
   form.onsubmit=event=>{
     event.preventDefault();
