@@ -286,6 +286,31 @@ try{
 @media(max-height:520px) and (max-width:549px){
   #finder-window #screening-finder{height:auto;min-height:100%;grid-template-rows:auto auto auto}
 }
+#finder-enter,#finder-back,.finder-turn{display:none}
+#finder-window #screening-finder{background:#100b10;gap:14px}
+#finder-window #screening-finder::before{background:radial-gradient(ellipse at 50% 42%,#513747,transparent 68%),repeating-linear-gradient(90deg,#171016 0 7.8%,#2b1c21 8%,#100b10 8.2%);mask-image:none}
+#finder-window #finder-desk{position:relative;isolation:isolate}
+#finder-window #finder-desk::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#0b070d66,#0b070de6),var(--portal-image,none) center/cover;filter:blur(22px);opacity:.75}
+#finder-window:not([data-entered]) #finder-desk{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(130px,1fr) auto}
+#finder-window:not([data-entered]) .finder-screen{grid-column:1/-1;grid-row:1;width:min(88%,1120px);margin-block-start:8px;border:3px solid var(--finder-accent);border-radius:3px;box-shadow:0 0 0 7px #312126,0 0 0 8px #9d7564,0 0 45px var(--finder-glow),0 22px 48px #000c}
+#finder-window:not([data-entered]) .finder-screen::after{background:linear-gradient(0deg,#08060ce8,transparent 64%),linear-gradient(90deg,#0b07125c,transparent 58%)}
+#finder-window:not([data-entered]) #finder-image{object-fit:cover;touch-action:pan-y}
+#finder-window:not([data-entered]) #finder-title{font-size:clamp(1.65rem,5vw,4.5rem)}
+#finder-window:not([data-entered]) :is(#finder-monitor-label,#finder-play,#finder-campaign,#finder-edit-room,#finder-share){display:none!important}
+#finder-window:not([data-entered]) #finder-enter,#finder-window[data-entered] #finder-back{display:inline-flex}
+#finder-enter{background:var(--finder-accent);color:#201225;border-color:var(--finder-accent)}
+#finder-window:not([data-entered]) #finder-films{grid-column:1/-1;grid-row:2;border:0;grid-auto-columns:minmax(94px,1fr)}
+#finder-window:not([data-entered]) #finder-films button{grid-template-columns:1fr;justify-items:center;min-height:44px;padding:6px 8px;letter-spacing:.05em;background:#100c16b0}
+#finder-window:not([data-entered]) #finder-films button[aria-pressed=true]{border-color:var(--finder-accent);background:var(--finder-glow)}
+#finder-window:not([data-entered]) #finder-films img{display:none}
+#finder-window:not([data-entered]) .finder-turn{position:absolute;top:44%;display:grid;place-items:center;z-index:3;width:44px;height:44px;padding:0;border-radius:50%;font-size:1.45rem;background:#110c17e8;color:#fff2da}
+#finder-previous{inset-inline-start:0}
+#finder-next{inset-inline-end:0}
+@media(prefers-reduced-motion:no-preference){
+  #finder-window[data-entered] .finder-screen{animation:portal-enter .38s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes portal-enter{from{transform:scale(.96);opacity:.68}to{transform:scale(1);opacity:1}}
+}
+@media(max-width:680px){#finder-window:not([data-entered]) .finder-screen{width:calc(100% - 24px)}}
 </style><style>
 body.signature{background:#08060b}
 .signature #top{position:relative;isolation:isolate;background:#000;padding:0}
@@ -741,11 +766,11 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
     <p id="finder-monitor-label" hidden></p>
     <h4 id="finder-title" aria-live="polite"></h4>
     <div class="finder-actions">
-      <button class="btn" type="button" id="finder-play">Watch full ad</button>
+      <button class="btn" type="button" id="finder-enter">Enter campaign</button><button class="btn" type="button" id="finder-back">Back to campaigns</button><button class="btn" type="button" id="finder-play">Watch full ad</button>
       <a class="btn" id="finder-campaign">Open campaign screening ↗</a>
     </div>
   </div>
-  <ul id="finder-films" aria-label="Selected work"></ul>
+  <button class="btn finder-turn" type="button" id="finder-previous" aria-label="Previous campaign">‹</button><button class="btn finder-turn" type="button" id="finder-next" aria-label="Next campaign">›</button><ul id="finder-films" aria-label="Selected work"></ul>
   <div id="finder-edit-room" hidden>
     <div class="finder-timeline"><label for="finder-scrub"><span>Explore campaign frames</span><input id="finder-scrub" type="range" min="0" max="2" value="0"></label>
     <ul id="finder-frames" aria-label="Campaign scenes"></ul></div>
@@ -1332,7 +1357,17 @@ if(!screeningIds.size){
   const flagship=['hrtqJLRfBJ0','4GEeTekDApo','dOQeRgbV6GE'];
   const ranked=[...flagship.map(id=>workCards.find(entry=>entry.originalId===id)).filter(Boolean),...workCards.filter(entry=>!flagship.includes(entry.originalId))];
   const highlight=$('#finder-title'), previewImage=$('#finder-image');
-  const play=$('#finder-play'), campaign=$('#finder-campaign');
+  const play=$('#finder-play'), campaign=$('#finder-campaign'), room=$('#finder-window'), desk=$('#finder-desk');
+  const enter=$('#finder-enter'), back=$('#finder-back'), previous=$('#finder-previous'), next=$('#finder-next');
+  let currentEntry;
+  function showPortal(){
+    if(!currentEntry)return;
+    const material=contactSheet[currentEntry.originalId];
+    const src=material?.[1]?.[2]?.[0]||currentEntry.image;
+    previewImage.src=src;
+    desk.style.setProperty('--portal-image','url("'+src+'")');
+    highlight.textContent=currentEntry.originalTitle.split(' — ')[0];
+  }
   const localStills={hrtqJLRfBJ0:'/media/vorelyxa/hero-still.webp','4GEeTekDApo':'/media/campaign-stills/aelorya-cover.webp',dOQeRgbV6GE:'/media/campaign-stills/lyum-2.webp'};
   const contactSheet={
     hrtqJLRfBJ0:['vorelyxa',[
@@ -1402,9 +1437,11 @@ if(!screeningIds.size){
       return {...entry,id,trigger,image};
     });
     function select(entry){
+      currentEntry=entry;
       currentId=entry.originalId;
       highlight.textContent=entry.originalTitle;
       prepareFrames(entry);
+      if(room.open&&!room.hasAttribute('data-entered'))showPortal();
       play.onclick=()=>openScreening(entry.trigger,true);
       campaign.href=campaignAddress(entry.originalId,entry.id);
       [...results.children].forEach((item,index)=>item.firstElementChild.setAttribute('aria-pressed',String(choices[index]===entry)));
@@ -1418,6 +1455,7 @@ if(!screeningIds.size){
       button.addEventListener('click',()=>select(entry));
       button.append(image,text);item.append(button);return item;
     }));
+    previous.disabled=next.disabled=choices.length<2;
     $('#finder-desk').hidden=!choices.length;
     $('#finder-empty').hidden=Boolean(choices.length);
     if(choices.length)select(choices.find(entry=>entry.originalId===currentId)||choices[0]);
@@ -1425,7 +1463,33 @@ if(!screeningIds.size){
     share.href=screeningLink(choices.slice(0,3).map(entry=>entry.originalId));
   };
   finder.hidden=false;
-  const room=$('#finder-window'), expand=$('#finder-expand'), closeRoom=$('#finder-window-close');
+  const expand=$('#finder-expand'), closeRoom=$('#finder-window-close');
+  const turn=step=>{
+    const buttons=[...results.querySelectorAll('button')];
+    const current=buttons.findIndex(button=>button.getAttribute('aria-pressed')==='true');
+    if(buttons.length>1)buttons[(current+step+buttons.length)%buttons.length].click();
+  };
+  previous.onclick=()=>turn(-1);
+  next.onclick=()=>turn(1);
+  room.addEventListener('keydown',event=>{
+    if(room.hasAttribute('data-entered')||event.target.matches('input,select')||event.altKey||event.ctrlKey||event.metaKey)return;
+    if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();turn(event.key==='ArrowLeft'?-1:1)}
+  });
+  let touchX;
+  previewImage.addEventListener('touchstart',event=>{touchX=event.touches[0]?.clientX},{passive:true});
+  previewImage.addEventListener('touchend',event=>{
+    const distance=event.changedTouches[0]?.clientX-touchX;
+    if(room.open&&!room.hasAttribute('data-entered')&&Math.abs(distance)>48)turn(distance<0?1:-1);
+    touchX=undefined;
+  });
+  enter.onclick=()=>{
+    if(!currentEntry)return;
+    room.setAttribute('data-entered','');
+    highlight.textContent=currentEntry.originalTitle;
+    prepareFrames(currentEntry);
+    back.focus({preventScroll:true});
+  };
+  back.onclick=()=>{room.removeAttribute('data-entered');showPortal();enter.focus({preventScroll:true})};
   const work=finder.parentNode;
   const homeSlot=document.createComment('editing room home');
   finder.before(homeSlot);
@@ -1440,7 +1504,9 @@ if(!screeningIds.size){
       room.append(finder);
       expand.hidden=true;
       closeRoom.hidden=false;
+      room.removeAttribute('data-entered');
       room.showModal();
+      showPortal();
       closeRoom.focus({preventScroll:true});
     }
     expand.onclick=()=>openEditingRoom(expand);
@@ -1456,6 +1522,8 @@ if(!screeningIds.size){
     closeRoom.onclick=()=>room.close();
     room.addEventListener('close',()=>{
       homeSlot.after(finder);
+      room.removeAttribute('data-entered');
+      if(currentEntry){highlight.textContent=currentEntry.originalTitle;prepareFrames(currentEntry)}
       expand.hidden=false;
       closeRoom.hidden=true;
       if(destination){
