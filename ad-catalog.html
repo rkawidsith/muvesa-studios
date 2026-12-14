@@ -67,6 +67,11 @@
         </figure>
         <div id="catalog-ring" role="group"></div>
       </div>
+      <div class="catalog-arrows">
+        <button type="button" id="catalog-previous">← <span>Look left</span></button>
+        <span id="catalog-position"></span>
+        <button type="button" id="catalog-next"><span>Look right</span> →</button>
+      </div>
       <div class="catalog-screen-controls">
         <label><span>Video language</span> <select id="catalog-edition"></select></label>
         <a id="catalog-director" hidden>Campaign case study ↗</a>
@@ -76,11 +81,7 @@
         <a id="catalog-shortlist" href="/#film-references" hidden>View saved references</a>
         <output id="catalog-save-status" aria-live="polite"></output>
       </div>
-      <div class="catalog-arrows">
-        <button type="button" id="catalog-previous">← <span>Look left</span></button>
-        <span id="catalog-position"></span>
-        <button type="button" id="catalog-next"><span>Look right</span> →</button>
-      </div>
+
     </section>
     <div class="film-gallery" id="catalog-list">
     <details data-industry="Skincare">
@@ -367,13 +368,16 @@
           button.append(image,label);
           if(index===active)button.classList.add('catalog-current');
           const slot=(index-active+results.length)%results.length;
-          const angle=(slot-1)*2*Math.PI/Math.max(1,results.length-1)-Math.PI/2;
-          const depth=Math.sin(angle), side=Math.cos(angle);
-          button.style.setProperty('--poster-x',50+43*side+'%');
-          button.style.setProperty('--poster-y',51+34*depth+'%');
-          button.style.setProperty('--poster-angle',-side*34+'deg');
-          button.style.setProperty('--poster-scale',.91+depth*.15);
-          button.style.setProperty('--poster-light',.91+depth*.09);
+          // Fill the side walls first to keep the center screen clear in short lists.
+          const seats=[[84,50],[16,50],[76,83],[24,83],[72,18],[28,18],[91,21],[9,21]];
+          const [x,y]=seats[slot-1]||[50,50];
+          const side=(x-50)/50, depth=(y-50)/50;
+          button.toggleAttribute('data-side-wall',slot===1||slot===2);
+          button.style.setProperty('--poster-x',x+'%');
+          button.style.setProperty('--poster-y',y+'%');
+          button.style.setProperty('--poster-angle',-side*42+'deg');
+          button.style.setProperty('--poster-scale',.93+depth*.14);
+          button.style.setProperty('--poster-light',.94+depth*.08);
           button.style.setProperty('--poster-layer',depth>0?'3':'1');
           button.addEventListener('click',()=>{selectFilm(film);watch.focus({preventScroll:true})});
           return button;
