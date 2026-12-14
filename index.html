@@ -2346,11 +2346,14 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
         if(extra&&document.documentElement.lang===code)render(code,{...extra,...window.muvesaBudgetCopy?.[code],...window.muvesaLocales?.dubCopy?.[code],...words});
       });
     };
-    if(expanded){show(expanded);return}
-    if(!supported.has(code)){render('en',null);return}
+    if(!supported.has(code)){
+      if(expanded)show(expanded);
+      else render('en',null);
+      return;
+    }
     const briefKeys=["Campaign reference","Reference language","Not specified","Project enquiry","Move up","Move down","Remove","Film references from MUVESA STUDIOS","References added to your project brief.","Spanish subtitles","Browser storage unavailable."];
     const briefCopy={"ta":"பிரசாரக் குறிப்பு|குறிப்பின் மொழி|குறிப்பிடப்படவில்லை|திட்ட விசாரணை|மேலே நகர்த்து|கீழே நகர்த்து|அகற்று|MUVESA STUDIOS திரைப்படக் குறிப்புகள்|குறிப்புகள் உங்கள் திட்டச் சுருக்கத்தில் சேர்க்கப்பட்டன.|ஸ்பானிஷ் வசனவரிகள்|உலாவியில் சேமிக்க முடியவில்லை.","te":"ప్రచార సూచన|సూచన భాష|పేర్కొనలేదు|ప్రాజెక్ట్ విచారణ|పైకి తరలించండి|కిందికి తరలించండి|తొలగించండి|MUVESA STUDIOS చిత్ర సూచనలు|మీ ప్రాజెక్ట్ వివరాలకు సూచనలు జోడించబడ్డాయి.|స్పానిష్ ఉపశీర్షికలు|బ్రౌజర్‌లో సేవ్ చేయడం సాధ్యం కాలేదు.","hi":"अभियान संदर्भ|संदर्भ की भाषा|निर्दिष्ट नहीं|प्रोजेक्ट पूछताछ|ऊपर ले जाएँ|नीचे ले जाएँ|हटाएँ|MUVESA STUDIOS के फ़िल्म संदर्भ|संदर्भ आपके प्रोजेक्ट ब्रीफ़ में जोड़ दिए गए।|स्पैनिश उपशीर्षक|ब्राउज़र में सहेजना उपलब्ध नहीं है।","es":"Referencia de campaña|Idioma de la referencia|Sin especificar|Consulta sobre el proyecto|Subir|Bajar|Eliminar|Referencias de MUVESA STUDIOS|Referencias añadidas al resumen del proyecto.|Subtítulos en español|No se puede guardar en el navegador.","fr":"Référence de campagne|Langue de la référence|Non renseigné|Demande de projet|Monter|Descendre|Supprimer|Références de MUVESA STUDIOS|Références ajoutées au descriptif du projet.|Sous-titres espagnols|Enregistrement dans le navigateur indisponible.","ar":"مرجع الحملة|لغة المرجع|غير محدد|استفسار عن مشروع|نقل لأعلى|نقل لأسفل|إزالة|مراجع أفلام MUVESA STUDIOS|تمت إضافة المراجع إلى ملخص المشروع.|ترجمة نصية بالإسبانية|لا يمكن الحفظ في المتصفح.","pt":"Referência da campanha|Idioma da referência|Não especificado|Consulta sobre o projeto|Subir|Descer|Remover|Referências da MUVESA STUDIOS|Referências adicionadas ao resumo do projeto.|Legendas em espanhol|Não foi possível salvar no navegador.","it":"Riferimento della campagna|Lingua del riferimento|Non specificato|Richiesta di progetto|Sposta su|Sposta giù|Rimuovi|Riferimenti di MUVESA STUDIOS|Riferimenti aggiunti al riepilogo del progetto.|Sottotitoli in spagnolo|Salvataggio nel browser non disponibile.","kn":"ಪ್ರಚಾರದ ಉಲ್ಲೇಖ|ಉಲ್ಲೇಖದ ಭಾಷೆ|ನಿರ್ದಿಷ್ಟಪಡಿಸಿಲ್ಲ|ಯೋಜನೆ ವಿಚಾರಣೆ|ಮೇಲಕ್ಕೆ ಸರಿಸಿ|ಕೆಳಕ್ಕೆ ಸರಿಸಿ|ತೆಗೆದುಹಾಕಿ|MUVESA STUDIOS ಚಲನಚಿತ್ರ ಉಲ್ಲೇಖಗಳು|ಉಲ್ಲೇಖಗಳನ್ನು ಯೋಜನೆಯ ಸಾರಾಂಶಕ್ಕೆ ಸೇರಿಸಲಾಗಿದೆ.|ಸ್ಪ್ಯಾನಿಷ್ ಉಪಶೀರ್ಷಿಕೆಗಳು|ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಲಿಲ್ಲ.","ml":"പ്രചാരണ സൂചന|സൂചനയുടെ ഭാഷ|വ്യക്തമാക്കിയിട്ടില്ല|പദ്ധതി അന്വേഷണം|മുകളിലേക്ക് നീക്കുക|താഴേക്ക് നീക്കുക|നീക്കം ചെയ്യുക|MUVESA STUDIOS ചലച്ചിത്ര സൂചനകൾ|സൂചനകൾ പദ്ധതി സംഗ്രഹത്തിൽ ചേർത്തു.|സ്പാനിഷ് ഉപശീർഷകങ്ങൾ|ബ്രൗസറിൽ സൂക്ഷിക്കാനായില്ല."};
-    const words={...localCopy[code]};
+    const words={...expanded,...localCopy[code]};
     briefCopy[code].split('|').forEach((value,index)=>words[briefKeys[index]]=value);
     const formKeys=["Budget in another currency","Budget amount","Budget currency","Currency","Optional amount","Choose currency","Target launch date","English, Arabic, etc.","Under $1,500"];
     const formCopy={"ta":"வேறு நாணயத்தில் பட்ஜெட்|பட்ஜெட் தொகை|பட்ஜெட் நாணயம்|நாணயம்|தொகை (விருப்பம்)|நாணயத்தைத் தேர்ந்தெடுக்கவும்|எதிர்பார்க்கும் வெளியீட்டுத் தேதி|ஆங்கிலம், அரபு போன்றவை|$1,500 க்குக் கீழ்","te":"మరో కరెన్సీలో బడ్జెట్|బడ్జెట్ మొత్తం|బడ్జెట్ కరెన్సీ|కరెన్సీ|ఐచ్ఛిక మొత్తం|కరెన్సీని ఎంచుకోండి|లక్ష్య విడుదల తేదీ|ఇంగ్లీష్, అరబిక్ మొదలైనవి|$1,500 లోపు","hi":"अन्य मुद्रा में बजट|बजट राशि|बजट की मुद्रा|मुद्रा|वैकल्पिक राशि|मुद्रा चुनें|प्रस्तावित लॉन्च तिथि|अंग्रेज़ी, अरबी आदि|$1,500 से कम","es":"Presupuesto en otra moneda|Importe del presupuesto|Moneda del presupuesto|Moneda|Importe opcional|Elige una moneda|Fecha prevista de lanzamiento|Inglés, árabe, etc.|Menos de $1,500","fr":"Budget dans une autre devise|Montant du budget|Devise du budget|Devise|Montant facultatif|Choisir la devise|Date de lancement prévue|Anglais, arabe, etc.|Moins de 1 500 $","ar":"الميزانية بعملة أخرى|مبلغ الميزانية|عملة الميزانية|العملة|مبلغ اختياري|اختر العملة|تاريخ الإطلاق المستهدف|الإنجليزية والعربية وغيرها|أقل من 1,500 دولار","pt":"Orçamento em outra moeda|Valor do orçamento|Moeda do orçamento|Moeda|Valor opcional|Escolha a moeda|Data prevista de lançamento|Inglês, árabe etc.|Menos de US$ 1.500","it":"Budget in un’altra valuta|Importo del budget|Valuta del budget|Valuta|Importo facoltativo|Scegli la valuta|Data di lancio prevista|Inglese, arabo, ecc.|Meno di 1.500 $","kn":"ಬೇರೆ ಕರೆನ್ಸಿಯಲ್ಲಿ ಬಜೆಟ್|ಬಜೆಟ್ ಮೊತ್ತ|ಬಜೆಟ್ ಕರೆನ್ಸಿ|ಕರೆನ್ಸಿ|ಐಚ್ಛಿಕ ಮೊತ್ತ|ಕರೆನ್ಸಿ ಆಯ್ಕೆಮಾಡಿ|ಗುರಿ ಬಿಡುಗಡೆ ದಿನಾಂಕ|ಇಂಗ್ಲಿಷ್, ಅರೇಬಿಕ್ ಇತ್ಯಾದಿ|$1,500 ಕ್ಕಿಂತ ಕಡಿಮೆ","ml":"മറ്റൊരു കറൻസിയിൽ ബജറ്റ്|ബജറ്റ് തുക|ബജറ്റ് കറൻസി|കറൻസി|ഓപ്ഷണൽ തുക|കറൻസി തിരഞ്ഞെടുക്കുക|ലക്ഷ്യമിടുന്ന റിലീസ് തീയതി|ഇംഗ്ലീഷ്, അറബിക് മുതലായവ|$1,500 ൽ താഴെ"};
@@ -2406,6 +2409,26 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       words[name]=value;
       words['· '+name]='· '+value;
     }
+    if(code==='te')Object.assign(words,{
+      'Drag, swipe, or use the arrow keys to look around. Select a screen to watch its film.':'చుట్టూ చూడటానికి లాగండి, స్వైప్ చేయండి లేదా బాణం కీలను వాడండి. సినిమా చూడటానికి ఒక తెరను ఎంచుకోండి.',
+      'Look left':'ఎడమవైపు చూడండి',
+      'Look right':'కుడివైపు చూడండి',
+      'Cinema navigation':'సినిమా నావిగేషన్',
+      'Stop preview':'ప్రదర్శనను ఆపండి',
+      'Featured film':'ప్రత్యేక చిత్రం',
+      'Featured film · VORELYXA':'ప్రత్యేక చిత్రం · VORELYXA',
+      'Skip':'దాటవేయండి',
+      'Pricing market':'ధర వర్తించే మార్కెట్',
+      'International · USD':'అంతర్జాతీయ మార్కెట్ · USD',
+      'India · INR':'భారతీయ మార్కెట్ · INR',
+      'Advanced configuration':'అదనపు ఎంపికలు',
+      'Print or save estimate':'అంచనాను ముద్రించండి లేదా సేవ్ చేయండి',
+      'Enquiry type':'విచారణ రకం',
+      'Recurring creative partnership':'దీర్ఘకాలిక సృజనాత్మక భాగస్వామ్యం',
+      'The Creative Investment Experience':'ప్రాజెక్ట్ వ్యయ అంచనా',
+      'Extraordinary vision. Extraordinary impact.':'విశిష్ట ఆలోచన. విశేష ప్రభావం.',
+      'Personalized quotation':'మీ ప్రాజెక్టుకు ప్రత్యేక ధర ప్రతిపాదన'
+    });
     show(words);
   };
 })();
@@ -2416,7 +2439,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const expanded=window.muvesaLocales;
   if(expanded){
     for(const code of Object.keys(expanded.dictionaries)){
-      translations[code]=expanded.extendCopy(translations.en,code);
+      translations[code]??=expanded.extendCopy(translations.en,code);
     }
     expanded.addOptions(picker);
     expanded.addOptions(languageFilter);
@@ -2765,14 +2788,14 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     for(const {originalId,originalTitle,originalAudio,links} of ordered){
       const path=campaignPaths[originalId];
       const name=originalTitle.split(' — ')[0];
-      if(code==='en'&&originalAudio==='English')films.push({id:originalId,name,path});
+      if(code==='en'&&originalAudio==='English')films.push({id:originalId,originalId,name,path});
       const matches=links.filter(link=>editionMatches(link,code));
       matches.forEach((link,index)=>{
         const button=link.querySelector('[data-video]');
         if(!button)return;
         const id=button.dataset.video;
         const label=matches.length>1?name+' · '+new Intl.NumberFormat(code).format(index+1):name;
-        films.push({id,name:label,path});
+        films.push({id,originalId,name:label,path});
       });
     }
     if(code==='en')films.push({id:'sXIb5Q65QZY',name:'The Imprint'});
@@ -2797,7 +2820,9 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       const image=center.querySelector('img');
       if(image.dataset.video!==movie.id){
         image.dataset.video=movie.id;
-        image.src=posterFor(movie.id);
+        const artworkId=movie.originalId||movie.id;
+        image.onerror=()=>{image.onerror=null;image.src=posterFor(artworkId)};
+        image.src=artworkId==='4GEeTekDApo'?posterFor(artworkId):'https://i.ytimg.com/vi/'+artworkId+'/maxresdefault.jpg';
       }
       center.setAttribute('aria-label',caption('Watch full ad')+' · '+movie.name);
     }
@@ -2872,7 +2897,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       image.width=320;
       image.height=180;
       image.loading='lazy';
-      image.src=posterFor(movie.id);
+      image.src=posterFor(movie.originalId||movie.id);
       title.textContent=movie.name;
       button.append(image,title);
       button.addEventListener('click',()=>{
