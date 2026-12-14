@@ -149,12 +149,33 @@ html.cinema-active{overflow:hidden}
     field.focus();
   }
   get('campaign-time').onclick=readTime;
-  document.querySelectorAll('[data-frame]').forEach(button=>button.onclick=()=>{
-    form.closest('details').open=true;
-    if(!form.elements.Note.value)form.elements.Note.value=(frameWords[ui.value]??frameWords.en)+' '+button.dataset.frame;
-    get('campaign-status').textContent=text.copy[49];
-    form.elements.Time.focus();
-  });
+  const frameButtons=[...document.querySelectorAll('[data-frame]')];
+  const frameView=document.createElement('figure');
+  frameView.className='director-preview';
+  const frameImage=new Image(1280,720);
+  const frameCaption=document.createElement('figcaption');
+  frameCaption.setAttribute('aria-live','polite');
+  const referenceButton=document.createElement('a');
+  referenceButton.className='btn';
+  frameView.append(frameImage,frameCaption,referenceButton);
+  frameButtons[0].closest('.director-frames').before(frameView);
+  const frameNotes=['The foreground fruit frames the poolside table.','Cool blue light sets the tone for dinner.','Warm sunset light draws attention back to the couple.'];
+  let currentFrame=1;
+  function drawFrame(){
+    const button=frameButtons[currentFrame-1];
+    frameButtons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+    frameImage.src=button.querySelector('img').src;
+    frameImage.alt='';
+    frameCaption.textContent=ui.value==='en'&&frameNotes.length?frameNotes[currentFrame-1]:button.textContent;
+    referenceButton.textContent=action.textContent;
+    const target=new URL(action.href);
+    target.searchParams.set('frame',currentFrame);
+    referenceButton.href=target.href;
+  }
+  frameButtons.forEach(button=>button.addEventListener('click',()=>{
+    currentFrame=Number(button.dataset.frame);
+    drawFrame();
+  }));
   function draw(){
     const display=new Intl.DisplayNames([ui.value],{type:'language'});
     picker.replaceChildren(...editions.map(([id,code,name])=>{
@@ -169,6 +190,7 @@ html.cinema-active{overflow:hidden}
     updateCinema();
     get('campaign-youtube').href='https://www.youtube.com/watch?v='+selected[0];
     action.href='/?reference='+selected[0]+'#brief';
+    drawFrame();
     if(!playback){
       const poster=get('campaign-poster');
       poster.onerror=()=>{poster.onerror=null;poster.src='https://i.ytimg.com/vi/'+selected[0]+'/hqdefault.jpg'};

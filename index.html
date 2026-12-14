@@ -1622,6 +1622,8 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       const treatmentKey=new URLSearchParams(location.search).get('treatment');
       const treatments={"golden":"Golden Hour","violet":"Midnight Violet","silver":"Silver Studio","luxurious":"Luxurious edit","bold":"Bold edit","intimate":"Intimate edit"};
       const treatment=entry.originalId==='hrtqJLRfBJ0'&&Object.hasOwn(treatments,treatmentKey)?treatments[treatmentKey]:'';
+      const requestedFrame=referenceParams.get('frame');
+      const frame=['4GEeTekDApo','dOQeRgbV6GE'].includes(entry.originalId)&&/^[1-3]$/.test(requestedFrame)?requestedFrame:'';
       const project=get('form');
       const industry={skincare:'Skincare',hospitality:'Hospitality',watch:'Watches',auto:'Automotive',fragrance:'Fragrance',jewellery:'Jewellery',property:'Real estate'}[entry.card.dataset.type];
       if(industry&&!project.elements.Industry.value)project.elements.Industry.value=industry;
@@ -1630,7 +1632,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
         const objectives=project.elements.Objectives;
         if(previous!==undefined&&objectives.value!==previous)return;
         const translate=window.muvesaTranslate||((text)=>text);
-        previous=[translate('Campaign reference')+': '+name.split(' · ').map(translate).join(' · '),language?translate('Reference language')+': '+translate(language):'',treatment?translate('Chosen visual treatment')+': '+translate(treatment):'',url(referenceId,0),...saved.filter(item=>includeCollection||item.id===referenceId).map(item=>item.title+' · '+referenceLabel(item)+(item.note?' — '+item.note:'')+' '+referenceLink(item))].filter(Boolean).join('\n');
+        previous=[translate('Campaign reference')+': '+name.split(' · ').map(translate).join(' · '),language?translate('Reference language')+': '+translate(language):'',treatment?translate('Chosen visual treatment')+': '+translate(treatment):'',frame?translate('Frame')+' '+frame:'',url(referenceId,0),...saved.filter(item=>includeCollection||item.id===referenceId).map(item=>item.title+' · '+referenceLabel(item)+(item.note?' — '+item.note:'')+' '+referenceLink(item))].filter(Boolean).join('\n');
         objectives.value=previous;
         if(!fromCase&&language&&(!project.elements.Languages.value||project.elements.Languages.value===applyReference.language)){
           applyReference.language=translate(language);

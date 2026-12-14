@@ -44,6 +44,7 @@
       <label><span data-locale-text>Language</span> <select id="ad-language"><option value="">All languages</option></select></label>
     </div>
     <p id="ad-count" role="status">61 ads and editions</p>
+    <div class="film-gallery">
     <details data-industry="Skincare">
       <summary>LYUM — Signature Skincare Commercial <span class="industry">· Skincare</span> <small>(4)</small></summary>
       <ul>
@@ -150,6 +151,7 @@
         <li data-language="" data-kind="Original"><a href="https://www.youtube.com/watch?v=ZZ1lYxWDLzA">Watch full ad <span aria-hidden="true">↗</span></a><span class="edit-kind">Original</span></li>
       </ul>
     </details>
+    </div>
     <p><a href="https://www.youtube.com/@MuvesaStudios/videos">MUVESA Studios on YouTube ↗</a></p>
   </main>
   <script>
@@ -167,6 +169,31 @@
       function addOptions(control,values){
         for(const value of [...new Set(values.filter(Boolean))].sort())control.add(new Option(value,value));
       }
+      const campaignPages={
+        '4GEeTekDApo':['aelorya','campaign-director'],
+        'dOQeRgbV6GE':['lyum','campaign-director'],
+        'hrtqJLRfBJ0':['vorelyxa','shot-explorer']
+      };
+      const cards=groups.map(group=>{
+        const summary=group.querySelector('summary');
+        const editions=[...group.querySelectorAll('li[data-language]')];
+        const idOf=entry=>new URL(entry.querySelector('a').href).searchParams.get('v');
+        const original=editions.find(entry=>entry.dataset.kind==='Original')||editions[0];
+        const originalId=idOf(original);
+        const image=new Image(480,270);
+        image.alt='';
+        image.loading='lazy';
+        image.src=originalId==='4GEeTekDApo'?'/media/campaign-stills/aelorya-cover.webp':'https://i.ytimg.com/vi/'+originalId+'/mqdefault.jpg';
+        summary.append(image);
+        const campaign=campaignPages[originalId];
+        const director=document.createElement('a');
+        if(campaign){
+          director.className='gallery-director';
+          director.textContent=translate('Campaign case study')+' ↗';
+          group.append(director);
+        }
+        return {group,editions,idOf,campaign,director};
+      });
       addOptions(industry,groups.map(group=>group.dataset.industry));
       addOptions(language,entries.map(entry=>entry.dataset.language));
       if(code!=='en'){
@@ -179,16 +206,25 @@
         const query=normalize(search.value).trim();
         const filtering=Boolean(query||industry.value||language.value);
         let total=0;
-        for(const group of groups){
+        for(const {group,editions,idOf,campaign,director} of cards){
           const title=normalize(group.querySelector('summary').textContent+' '+group.dataset.industry);
           const matchesIndustry=!industry.value||group.dataset.industry===industry.value;
-          let visible=0;
-          for(const entry of group.querySelectorAll('li')){
+          const matching=[];
+          for(const entry of editions){
             const text=normalize(entry.textContent+' '+entry.dataset.language);
             const matches=matchesIndustry&&(!language.value||(entry.dataset.language===language.value&&entry.dataset.kind!=='Subtitled'))&&
               (!query||title.includes(query)||text.includes(query));
             entry.hidden=!matches;
-            if(matches)visible++;
+            if(matches)matching.push(entry);
+          }
+          const visible=matching.length;
+          if(campaign&&visible){
+            const edition=language.value?matching[0]:matching.find(entry=>entry.dataset.kind==='Original')||matching[0];
+            const path=new URL('/campaigns/'+campaign[0]+'.html',location.origin);
+            path.searchParams.set('lang',code);
+            path.searchParams.set('edition',idOf(edition));
+            path.hash=campaign[1];
+            director.href=path.href;
           }
           group.hidden=!visible;
           group.querySelector('small').textContent='('+visible+')';
