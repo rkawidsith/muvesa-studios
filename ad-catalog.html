@@ -465,7 +465,14 @@ body[data-house="catalog"] #catalog-nav-title{position:static;width:auto;height:
         }
       });
       let results=[], selected, edition;
-      let mode=history.state?.catalogView==='list'?'list':'theater';
+      const catalogQuery=new URLSearchParams(location.search);
+      const browseList=catalogQuery.get('view')==='list'||location.hash==='#ad-search';
+      let mode=browseList||history.state?.catalogView==='list'?'list':'theater';
+      const cinemaUrl=new URL('/',location.origin);
+      cinemaUrl.searchParams.set('cinema','library');
+      cinemaUrl.searchParams.set('lang',code);
+      cinemaUrl.hash='work';
+      if(mode==='theater')location.replace(cinemaUrl);
       const savedFilm=history.state?.catalogFilm;
       const savedEdition=history.state?.catalogEdition;
       for(const element of [theaterView,listView,theater.querySelector('label span'),previous.querySelector('span'),next.querySelector('span')]){
@@ -658,7 +665,7 @@ body[data-house="catalog"] #catalog-nav-title{position:static;width:auto;height:
       editionPicker.addEventListener('change',()=>{edition=editionPicker.value;updateEdition()});
       const filterPanel=search.closest('.catalog-filter-panel');
       if(mode==='list')filterPanel.open=true;
-      theaterView.onclick=()=>{filterPanel.open=false;mode='theater';updateView();selectFilm(selected,true);remember()};
+      theaterView.onclick=()=>location.assign(cinemaUrl);
       listView.onclick=()=>{filterPanel.open=true;mode='list';updateView();remember()};
       theaterView.closest('.catalog-view-switch').hidden=false;
       edition=savedEdition;
