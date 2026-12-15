@@ -48,7 +48,7 @@ body[data-house="catalog"]>main{padding-block-start:clamp(18px,3vw,34px)}
 .catalog-toolbar #ad-count{margin:0;font-size:.88rem;color:#ddd0df}
 .catalog-toolbar .catalog-view-switch{display:inline-flex;gap:3px;padding:3px;margin:0;border:1px solid #e2c19b42;border-radius:10px;background:#1b1420}
 .catalog-toolbar .catalog-view-switch button{border-color:transparent;border-radius:7px;padding-inline:13px}
-body[data-house="catalog"] #catalog-theater{width:100%;margin-inline:0;padding:0 0 14px;border:1px solid #e2c19b42;border-radius:16px;background:#140e19}
+body[data-house="catalog"] #catalog-theater{width:100%;margin-inline:0;padding:0 0 14px;border:1px solid #e2c19b42;border-radius:16px;background:#140e19;overflow:clip}
 body[data-house="catalog"] .catalog-projector{margin-inline:0;min-height:clamp(350px,46vw,540px)}
 body[data-house="catalog"] .catalog-stage{width:min(80vw,820px);aspect-ratio:1.8}
 body[data-house="catalog"] .catalog-center{width:44%}
@@ -57,7 +57,7 @@ body[data-house="catalog"] .catalog-spotlight-caption{margin:8px auto 12px;paddi
 #catalog-watch:focus-visible{outline:3px solid #ffe6b9;outline-offset:4px}
 #catalog-ring button{border-color:#cf9a75a0}
 #catalog-ring span{font-size:clamp(.64rem,1.1vw,.82rem);white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding:3px 0}
-body[data-house="catalog"] .catalog-arrows{margin:4px auto 10px;width:min(calc(100% - 24px),420px)}
+body[data-house="catalog"] .catalog-arrows{position:sticky;bottom:max(8px,env(safe-area-inset-bottom));z-index:4;margin:12px auto 0;width:min(calc(100% - 24px),420px);box-shadow:0 8px 24px #08050bb3}
 body[data-house="catalog"] #catalog-nav-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body[data-house="catalog"] #catalog-position{font-variant-numeric:tabular-nums}
 body[data-house="catalog"] #catalog-film-strip{max-width:calc(100% - 24px);margin-block:0 12px;scrollbar-color:#a77c65 #211627}
@@ -105,11 +105,6 @@ body[data-house="catalog"] #catalog-edition{max-width:100%}
         </div>
       </div>
       <p class="catalog-spotlight-caption"><strong id="catalog-spotlight-title" aria-live="polite"></strong></p>
-      <div class="catalog-arrows">
-        <button type="button" id="catalog-previous">← <span>Look left</span></button>
-        <span><strong id="catalog-nav-title"></strong><small id="catalog-position"></small></span>
-        <button type="button" id="catalog-next"><span>Look right</span> →</button>
-      </div>
       <div id="catalog-film-strip" role="group"></div>
       <div class="catalog-screen-controls">
         <label><span>Video language</span> <select id="catalog-edition"></select></label>
@@ -121,6 +116,11 @@ body[data-house="catalog"] #catalog-edition{max-width:100%}
         <output id="catalog-save-status" aria-live="polite"></output>
       </div>
 
+      <div class="catalog-arrows">
+        <button type="button" id="catalog-previous">← <span>Look left</span></button>
+        <span><strong id="catalog-nav-title"></strong><small id="catalog-position"></small></span>
+        <button type="button" id="catalog-next"><span>Look right</span> →</button>
+      </div>
     </section>
     <div class="film-gallery" id="catalog-list">
     <details data-industry="Airlines and travel">
