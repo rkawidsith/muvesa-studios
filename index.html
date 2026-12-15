@@ -745,51 +745,65 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   .printing-estimate #estimate .estimate-layout{display:block}
 }
 </style><script src="/site-locales.js"></script><script src="/budget-copy.js"></script><script src="/estimator.js"></script><link rel="stylesheet" href="/screening-house.css"><style id="portfolio-film-picker">
-/* Portfolio film picker */
-#screening-finder:not(#finder-window #screening-finder) .finder-screen{
-  display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);
-  grid-template-rows:1fr 1fr;align-items:center;gap:0 clamp(14px,2.5vw,34px);
-  min-height:0;padding:clamp(10px,1.4vw,20px);border-color:#d4b5814d;
-  background:#15111b;box-shadow:0 12px 28px #0004
-}
-#screening-finder:not(#finder-window #screening-finder) .finder-screen::after{content:none}
-#screening-finder:not(#finder-window #screening-finder) #finder-image{
-  position:static;z-index:auto;grid-row:1/-1;grid-column:1;display:block;
-  width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;
-  background:#09070d;border-radius:8px
-}
-#screening-finder:not(#finder-window #screening-finder) #finder-monitor-label{display:none}
-#screening-finder:not(#finder-window #screening-finder) #finder-title{
-  grid-row:1;grid-column:2;align-self:end;max-width:none;
-  font-size:clamp(1.55rem,3vw,3.1rem);line-height:1.08;margin:0 0 14px
-}
-#screening-finder:not(#finder-window #screening-finder) .finder-actions{grid-row:2;grid-column:2;align-self:start}
-#screening-finder:not(#finder-window #screening-finder) #finder-play{background:#efd4a3;color:#18101e;border-color:#efd4a3}
-#screening-finder:not(#finder-window #screening-finder) #finder-films{
-  grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));
-  grid-auto-flow:row;grid-auto-columns:auto;gap:12px;padding:3px;overflow:visible
-}
-#screening-finder:not(#finder-window #screening-finder) #finder-films li{min-width:0}
-#screening-finder:not(#finder-window #screening-finder) #finder-films button{
-  display:flex;flex-direction:column;align-items:stretch;gap:0;
-  padding:0;border-radius:9px;overflow:hidden;background:#18131f;
-  transition:border-color .15s,background-color .15s
-}
-#screening-finder:not(#finder-window #screening-finder) #finder-films img{
-  width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#0b0910;border-radius:0
-}
-#screening-finder:not(#finder-window #screening-finder) #finder-films span{padding:10px 11px;line-height:1.25;overflow-wrap:break-word}
-#screening-finder:not(#finder-window #screening-finder) #finder-films button[aria-pressed="true"]{
-  background:#2d231e;border-color:#efd4a3;box-shadow:inset 0 0 0 1px #efd4a36b
-}
-#screening-finder:not(#finder-window #screening-finder) #finder-films button:is(:hover,:focus-visible){border-color:#efd4a3}
-@media(max-width:680px){
-  #screening-finder:not(#finder-window #screening-finder) .finder-screen{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:10px}
-  #screening-finder:not(#finder-window #screening-finder) :is(#finder-image,#finder-title,.finder-actions){grid-column:1;grid-row:auto}
-  #screening-finder:not(#finder-window #screening-finder) #finder-title{margin:0}
-  #screening-finder:not(#finder-window #screening-finder) #finder-films{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-}
-@media(prefers-reduced-motion:reduce){#screening-finder:not(#finder-window #screening-finder) #finder-films button{transition:none}}
+
+  :scope {background:#100e14;border-color:#41333c}
+  #screening-finder:not(#finder-window #screening-finder) #finder-desk{
+    display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
+    align-items:stretch;gap:clamp(12px,2vw,26px)
+  }
+  #screening-finder:not(#finder-window #screening-finder) .finder-screen{
+    grid-column:1;display:grid;grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto 1fr;align-content:start;align-items:start;gap:12px;
+    min-height:0;padding:clamp(10px,1.4vw,18px);
+    background:linear-gradient(150deg,#211923,#130f16 70%);
+    border:1px solid #e1b67d66;border-radius:12px;
+    box-shadow:0 10px 30px #0005
+  }
+  #screening-finder:not(#finder-window #screening-finder) .finder-screen::after{content:none}
+  #screening-finder:not(#finder-window #screening-finder) #finder-image{
+    position:static;z-index:auto;width:100%;height:auto;aspect-ratio:16/9;
+    object-fit:contain;display:block;border-radius:6px;background:#09070b
+  }
+  #screening-finder:not(#finder-window #screening-finder) #finder-monitor-label{display:none}
+  #screening-finder:not(#finder-window #screening-finder) #finder-title{
+    font:500 clamp(1.4rem,2.65vw,2.85rem)/1.1 Georgia,serif;
+    margin:0;max-width:none;overflow-wrap:break-word
+  }
+  #screening-finder:not(#finder-window #screening-finder) .finder-actions{align-self:start}
+  #screening-finder:not(#finder-window #screening-finder) #finder-play{background:#efd4a3;color:#18101e;border-color:#efd4a3}
+  #screening-finder:not(#finder-window #screening-finder) #finder-films{
+    grid-column:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-auto-flow:row;grid-auto-columns:auto;align-content:center;
+    gap:clamp(5px,.7vw,10px);margin:0;padding:20px clamp(6px,1vw,14px);
+    overflow:visible;border:1px solid #735c4d80;border-radius:9px;
+    background:
+      repeating-linear-gradient(90deg,#b799765e 0 6px,transparent 6px 15px) top 5px left/100% 4px no-repeat,
+      repeating-linear-gradient(90deg,#b799765e 0 6px,transparent 6px 15px) bottom 5px left/100% 4px no-repeat,
+      linear-gradient(120deg,#221922,#100d13)
+  }
+  #screening-finder:not(#finder-window #screening-finder) #finder-films li{min-width:0}
+  #screening-finder:not(#finder-window #screening-finder) #finder-films button{
+    display:flex;flex-direction:column;align-items:stretch;gap:0;height:100%;padding:3px;
+    background:#141019;color:#e7d9ca;border:1px solid #7e6454a0;border-radius:5px
+  }
+  #screening-finder:not(#finder-window #screening-finder) #finder-films img{
+    display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;
+    background:#0b0910;border-radius:2px
+  }
+  #screening-finder:not(#finder-window #screening-finder) #finder-films span{
+    padding:5px 3px 3px;font-size:clamp(.65rem,.95vw,.83rem);line-height:1.2;
+    overflow-wrap:break-word
+  }
+  #screening-finder:not(#finder-window #screening-finder) #finder-films button[aria-pressed="true"]{
+    color:#ffedcb;border-color:#f0c991;background:#30231e;
+    box-shadow:0 0 0 1px #d7aa6e55
+  }
+  #screening-finder:not(#finder-window #screening-finder) #finder-films button:is(:hover,:focus-visible){border-color:#efd4a3}
+  @media(max-width:880px){
+    #screening-finder:not(#finder-window #screening-finder) #finder-desk{grid-template-columns:minmax(0,1fr)}
+    #screening-finder:not(#finder-window #screening-finder) .finder-screen,#screening-finder:not(#finder-window #screening-finder) #finder-films{grid-column:1}
+    #screening-finder:not(#finder-window #screening-finder) #finder-films{gap:8px}
+  }
 </style>
 </head><body class="signature screening-house" data-house="lobby"><div id="arrival-stage" hidden role="dialog" aria-modal="true" aria-labelledby="arrival-title"><canvas id="arrival-canvas" aria-hidden="true"></canvas><div class="arrival-content"><div class="arrival-kicker">M U V E S A &nbsp; S T U D I O S</div><h1 id="arrival-title">Reality is<br><em>only the beginning.</em></h1><p>Enter a universe built for imagination.</p><button id="arrival-enter">Enter the universe <span>↗</span></button><button id="arrival-skip">Skip to portfolio</button></div></div><a class="skip" href="#main">Skip to content</a><div aria-hidden="true" class="progress"></div><section id="top" class="studio-opening" aria-label="MUVESA STUDIOS">
   <div class="studio-opening-film">
