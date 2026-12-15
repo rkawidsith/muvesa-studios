@@ -71,7 +71,12 @@
   .screen{border-color:#e7c49b62;border-radius:10px;box-shadow:0 12px 28px #0008;max-height:53dvh}
   .screen .screen-play{border:1px solid #f7ddbbab;background:#110c18d9;box-shadow:0 4px 22px #0009}
   #scene-title{margin-top:13px;line-height:1.25}
-  #scene-description{margin:6px 0;font-size:.88rem;min-height:0}
+  #scene-description{margin:6px 0;font-size:.88rem;min-height:2.75em}
+  .builder-plan{margin:10px 0 0}
+  .builder-plan div{padding:7px 0;border-top:1px solid #e7c49b40}
+  .builder-plan dt{font-size:.71rem;color:#d7bba3}
+  .builder-plan dd{margin:2px 0 0;font-size:.86rem;overflow-wrap:anywhere}
+  @media(max-width:520px){.builder-plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}}
   #treatments{justify-content:flex-start;margin:8px 0}
   #treatments button,#save-look{min-height:44px;padding:5px 10px;font-size:.82rem}
   .builder-summary p{padding-top:8px;margin:8px 0;font-size:.86rem}
@@ -137,9 +142,13 @@
       </div>
       <aside class="builder-summary">
         <h2>Your campaign</h2>
-        <p>Suggested scope</p>
-        <p>30-second brand film</p>
-        <p>Creative direction + sound</p>
+        <dl class="builder-plan">
+          <div><dt>Product or service</dt><dd id="plan-product"></dd></div>
+          <div><dt>Campaign goal</dt><dd id="plan-goal"></dd></div>
+          <div><dt>Creative treatment</dt><dd id="plan-treatment"></dd></div>
+          <div><dt>Campaign scene</dt><dd id="plan-scene"></dd></div>
+          <div><dt>Suggested scope</dt><dd id="plan-scope"></dd></div>
+        </dl>
         <button class="primary" id="brief-button" type="button">Start project brief</button>
         <button id="save-look" type="button">Save this look</button>
         <p id="save-status" role="status"></p>
@@ -185,6 +194,23 @@
     const play=get('builder-play'),video=get('builder-video');
     const treatments=[...document.querySelectorAll('[data-treatment]')];
     const defaultGoals={perfume:'desire',resort:'escape',auto:'launch'};
+    const recommendations={
+      perfume:{
+        desire:{scene:2,treatment:'luxurious',scope:'30-second brand film'},
+        escape:{scene:1,treatment:'luxurious',scope:'30-second atmospheric film'},
+        launch:{scene:0,treatment:'bold',scope:'15-second product reveal'}
+      },
+      resort:{
+        desire:{scene:1,direction:'Intimate lifestyle',scope:'30-second brand film'},
+        escape:{scene:2,direction:'Immersive escape',scope:'30-second destination film'},
+        launch:{scene:0,direction:'Opening announcement',scope:'15-second launch film'}
+      },
+      auto:{
+        desire:{scene:1,direction:'Design in focus',scope:'30-second brand film'},
+        escape:{scene:2,direction:'Open-road storytelling',scope:'30-second lifestyle film'},
+        launch:{scene:0,direction:'Product reveal',scope:'15-second product reveal'}
+      }
+    };
     let active='perfume',selected=0,treatment='luxurious',campaignGoal;
     get('builder-close').href='/?lang='+encodeURIComponent(code)+'#client-guide';
     try{
@@ -197,7 +223,15 @@
     }catch{}
     const entryWorld={aelorya:'resort',vorelyxa:'perfume'}[query.get('cinema')||query.get('from')];
     if(entryWorld&&entryWorld!==active){active=entryWorld;selected=0;campaignGoal=undefined}
-    campaignGoal??=defaultGoals[active];
+    function applyRecommendation(){
+      const plan=recommendations[active][campaignGoal];
+      selected=plan.scene;
+      if(plan.treatment)treatment=plan.treatment;
+    }
+    if(!campaignGoal){
+      campaignGoal=defaultGoals[active];
+      applyRecommendation();
+    }
     function resetScreen(){
       video.pause();
       video.hidden=true;
@@ -222,7 +256,15 @@
       try{sessionStorage.setItem('muvesa-preview-scene',JSON.stringify({world:active,scene:selected,goal:campaignGoal,treatment}));}catch{}
       const image=get('scene-image');
       resetScreen();
-      image.src=selected===0?artwork(world.id,'maxresdefault'):scene.image;
+      image.src=scene.image;
+      const plan=recommendations[active][campaignGoal];
+      const direction=active==='perfume'?(treatment==='bold'?'High energy':'Luxury'):plan.direction;
+      get('plan-product').textContent=world.name;
+      get('plan-goal').textContent=goal.selectedOptions[0]?.textContent||'';
+      get('plan-treatment').textContent=translate(direction);
+      get('plan-scene').textContent=translate(scene.title);
+      get('plan-scope').textContent=translate(plan.scope);
+      play.setAttribute('aria-label',translate(active==='perfume'?'Preview this treatment':'Watch full ad'));
       play.href='https://www.youtube.com/watch?v='+world.id;
       play.dataset.screeningTitle=world.name;
       get('treatments').hidden=active!=='perfume';
@@ -264,9 +306,9 @@
       drawScene();
     }
     product.addEventListener('change',()=>{
-      active=product.value;selected=0;campaignGoal=defaultGoals[active];drawWorld();
+      active=product.value;campaignGoal=defaultGoals[active];applyRecommendation();drawWorld();
     });
-    goal.addEventListener('change',()=>{campaignGoal=goal.value;drawScene()});
+    goal.addEventListener('change',()=>{campaignGoal=goal.value;applyRecommendation();drawScene()});
     treatments.forEach(button=>button.addEventListener('click',()=>{treatment=button.dataset.treatment;drawScene()}));
     get('scene-image').addEventListener('error',()=>{
       const fallback=artwork(worlds[active].id);
@@ -274,7 +316,8 @@
     });
     function saveLook(openBrief){
       const world=worlds[active],scene=world.scenes[selected],key='muvesa-film-references';
-      const seconds=scene.time??0, note=scene.title+' — '+scene.note;
+      const seconds=scene.time??0;
+      const note=[scene.title,get('plan-treatment').textContent,get('plan-scope').textContent,scene.note].join(' · ');
       try{
         const saved=JSON.parse(localStorage.getItem(key)||'[]');
         const references=Array.isArray(saved)?saved.filter(item=>item&&typeof item.id==='string'):[];
