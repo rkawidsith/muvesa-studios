@@ -38,7 +38,38 @@
       .catalog-filters label:first-child{grid-column:1/-1}
     }
   </style>
-<script src="/site-locales.js"></script><link rel="stylesheet" href="/screening-house.css"></head>
+<script src="/site-locales.js"></script><link rel="stylesheet" href="/screening-house.css"><style id="catalog-polish">
+body[data-house="catalog"]{background:radial-gradient(ellipse at 50% 0,#261b29 0,transparent 42rem),#100c14}
+body[data-house="catalog"]>.catalog-header{background:#130e18f5;border-bottom-color:#e2c19b42}
+.catalog-header>a:first-child{font-weight:700;letter-spacing:.08em;text-decoration:none}
+.catalog-header>a:nth-child(2){margin-inline-start:auto}
+body[data-house="catalog"]>main{padding-block-start:clamp(18px,3vw,34px)}
+.catalog-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:12px 0}
+.catalog-toolbar #ad-count{margin:0;font-size:.88rem;color:#ddd0df}
+.catalog-toolbar .catalog-view-switch{display:inline-flex;gap:3px;padding:3px;margin:0;border:1px solid #e2c19b42;border-radius:10px;background:#1b1420}
+.catalog-toolbar .catalog-view-switch button{border-color:transparent;border-radius:7px;padding-inline:13px}
+body[data-house="catalog"] #catalog-theater{width:100%;margin-inline:0;padding:0 0 14px;border:1px solid #e2c19b42;border-radius:16px;background:#140e19}
+body[data-house="catalog"] .catalog-projector{margin-inline:0;min-height:clamp(350px,46vw,540px)}
+body[data-house="catalog"] .catalog-stage{width:min(80vw,820px);aspect-ratio:2}
+body[data-house="catalog"] .catalog-center{width:48%}
+body[data-house="catalog"] .catalog-center figcaption{position:static;width:auto;height:auto;clip-path:none;overflow:visible;margin-top:13px;padding-inline:4px;font-size:clamp(.93rem,1.65vw,1.3rem);text-wrap:balance}
+#catalog-watch:focus-visible{outline:3px solid #ffe6b9;outline-offset:4px}
+#catalog-ring button{border-color:#cf9a75a0}
+#catalog-ring span{font-size:clamp(.64rem,1.1vw,.82rem);white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding:3px 0}
+body[data-house="catalog"] .catalog-arrows{margin:4px auto 10px;width:min(calc(100% - 24px),420px)}
+body[data-house="catalog"] #catalog-nav-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body[data-house="catalog"] #catalog-position{font-variant-numeric:tabular-nums}
+body[data-house="catalog"] #catalog-film-strip{max-width:calc(100% - 24px);margin-block:0 12px;scrollbar-color:#a77c65 #211627}
+body[data-house="catalog"] .catalog-screen-controls,body[data-house="catalog"] .catalog-reference{padding-inline:12px}
+body[data-house="catalog"] .catalog-screen-controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 16px}
+body[data-house="catalog"] #catalog-edition{max-width:100%}
+@media(max-width:680px){
+ body[data-house="catalog"] .catalog-projector{min-height:0;padding:16px 12px 4px}
+ body[data-house="catalog"] .catalog-stage{width:100%;aspect-ratio:auto}
+ body[data-house="catalog"] .catalog-center{width:min(100%,440px);margin:0 auto 12px}
+ body[data-house="catalog"] .catalog-center figcaption{margin-top:9px}
+}
+</style></head>
 <body class="screening-house" data-house="catalog">
   <header class="catalog-header">
     <a href="/">MUVESA STUDIOS</a>
@@ -55,10 +86,12 @@
     </div>
     <button type="button" id="catalog-subtitles" hidden aria-pressed="false">Subtitles</button>
     <button type="button" id="catalog-all-languages" hidden>Browse all languages</button>
-    <p id="ad-count" role="status">61 ads and editions</p>
+    <div class="catalog-toolbar">
+    <p id="ad-count" role="status">86 ads and editions</p>
     <div class="catalog-view-switch" hidden>
       <button type="button" id="catalog-theater-view" aria-controls="catalog-theater" aria-pressed="true">360° Cinema</button>
       <button type="button" id="catalog-list-view" aria-controls="catalog-list" aria-pressed="false">List view</button>
+    </div>
     </div>
     <section id="catalog-theater" aria-label="360° Cinema" hidden>
       <div class="catalog-projector">
@@ -71,12 +104,12 @@
         <div id="catalog-ring" role="group"></div>
         </div>
       </div>
-      <div id="catalog-film-strip" role="group"></div>
       <div class="catalog-arrows">
         <button type="button" id="catalog-previous">← <span>Look left</span></button>
         <span><strong id="catalog-nav-title"></strong><small id="catalog-position"></small></span>
         <button type="button" id="catalog-next"><span>Look right</span> →</button>
       </div>
+      <div id="catalog-film-strip" role="group"></div>
       <div class="catalog-screen-controls">
         <label><span>Video language</span> <select id="catalog-edition"></select></label>
         <a id="catalog-director" hidden>Campaign case study ↗</a>
@@ -418,7 +451,8 @@
           image.loading='lazy';
           image.src=film.poster;
           const label=document.createElement('span');
-          label.textContent=film.title;
+          label.textContent=film.title.split(' — ')[0];
+          button.title=film.title;
           button.append(image,label);
           if(index===active)button.classList.add('catalog-current');
           const slot=(index-active+results.length)%results.length;
