@@ -2961,13 +2961,41 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       return button;
     }));
   }
-  function openRoom(trigger,slug){
+  async function loadLibraryExhibits(code){
+    const response=await fetch('/ad-catalog.html');
+    if(!response.ok)throw new Error('Film Library unavailable');
+    const source=new DOMParser().parseFromString(await response.text(),'text/html');
+    const editionLanguage=code==='zh-Hans'?'Simplified Chinese':new Intl.DisplayNames(['en'],{type:'language',fallback:'none'}).of(code);
+    const groups=[...source.querySelectorAll('#catalog-list details[data-industry]')];
+    if(!groups.length)throw new Error('Film Library is empty');
+    const films=groups.flatMap(group=>{
+      const name=group.querySelector('summary').firstChild.textContent.trim().split(' — ')[0];
+      const entries=[...group.querySelectorAll('li[data-language]')];
+      const videoId=entry=>{
+        const link=entry?.querySelector('a[href]');
+        if(!link)return null;
+        const url=new URL(link.getAttribute('href'),location.origin);
+        const id=url.searchParams.get('v');
+        return url.origin==='https://www.youtube.com'&&url.pathname==='/watch'&&/^[\w-]{11}$/.test(id||'')?id:null;
+      };
+      const originalId=videoId(entries.find(entry=>entry.dataset.kind==='Original')||entries[0]);
+      const matches=entries.filter(entry=>entry.dataset.language===editionLanguage&&entry.dataset.kind!=='Subtitled');
+      return matches.flatMap((entry,index)=>{
+        const id=videoId(entry);
+        if(!id)return [];
+        const label=matches.length>1?name+' · '+new Intl.NumberFormat(code).format(index+1):name;
+        return [{id,originalId,name:label,path:campaignPaths[originalId]}];
+      });
+    });
+    return [...new Map(films.map(movie=>[movie.id,movie])).values()];
+  }
+  function openRoom(trigger,slug,libraryFilms){
     opener=trigger;
     room.returnValue='';
     status.textContent='';
     const code=document.documentElement.lang||'en';
     numbers=new Intl.NumberFormat(code);
-    exhibits=buildExhibits(code);
+    exhibits=libraryFilms??buildExhibits(code);
     const index=exhibits.findIndex(movie=>movie.path==='/campaigns/'+slug+'.html');
     yaw=0;offset=Math.max(0,index);pitch=0;
     stopList.replaceChildren(...exhibits.map((movie,index)=>{
@@ -2994,7 +3022,19 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   document.querySelectorAll('[data-open-cinema]').forEach(link=>link.addEventListener('click',open));
   const destination=new URL(location.href);
   const requestedRoom=destination.searchParams.get('cinema');
-  if(['studio','vorelyxa','aelorya','lyum'].includes(requestedRoom)){
+  if(requestedRoom==='library'){
+    const code=document.documentElement.lang||'en';
+    const fallback=new URL('/ad-catalog.html',location.origin);
+    fallback.searchParams.set('view','list');
+    fallback.searchParams.set('lang',code);
+    empty.querySelector('a').href=fallback.href;
+    loadLibraryExhibits(code).then(films=>{
+      if(document.documentElement.lang!==code)return;
+      destination.searchParams.delete('cinema');
+      history.replaceState(history.state,'',destination);
+      openRoom(launch,null,films);
+    }).catch(()=>location.replace(fallback));
+  }else if(['studio','vorelyxa','aelorya','lyum'].includes(requestedRoom)){
     destination.searchParams.delete('cinema');
     history.replaceState(history.state,'',destination);
     openRoom(launch,requestedRoom);
