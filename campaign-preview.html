@@ -104,9 +104,26 @@
     .scene-list img{max-height:61px}
   }
   </style>
+
+<style id="campaign-builder-window">
+body[data-house="preview"]{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+body[data-house="preview"]>header{position:relative;z-index:2;flex-wrap:wrap;background:#120e18}
+body[data-house="preview"]>main{min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:max(58px,env(safe-area-inset-bottom))}
+#builder-close{margin-inline-start:auto;background:#eacfa6;color:#1b1120;border-color:#eacfa6;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+#builder-close::before{content:"×" / "";font-size:1.35em;line-height:1}
+@media(min-width:881px) and (min-height:620px){
+  body[data-house="preview"]>main{display:grid;align-content:start;gap:6px;padding-bottom:5px}
+  .builder{gap:clamp(8px,1vw,16px)}
+  .builder .screen{aspect-ratio:auto;height:clamp(175px,calc(100dvh - 425px),520px)}
+  .builder .scene-list img{max-height:clamp(45px,9dvh,82px)}
+  .builder-plan div{padding:4px 0}
+  main>.builder+section .actions{margin:0}
+}
+@media(max-width:520px){body[data-house="preview"]>header a:first-child{flex:1 1 100%}}
+</style>
 </head>
 <body class="screening-house" data-house="preview">
-  <header><a href="/">MUVESA STUDIOS</a><a href="/#work">Portfolio</a><a id="preview-cinema" href="/?cinema=vorelyxa#campaign-worlds">← 360° cinema</a><a href="/languages.html?page=preview">Languages</a><a id="builder-close" href="/#client-guide">Close ×</a></header>
+  <header><a href="/">MUVESA STUDIOS</a><a href="/#work">Portfolio</a><a id="preview-cinema" href="/?cinema=vorelyxa#campaign-worlds">← 360° cinema</a><a href="/languages.html?page=preview">Languages</a><a id="builder-close" href="/#client-guide">Close</a></header>
   <main>
     <section class="builder" aria-labelledby="builder-title">
       <div class="builder-controls">
