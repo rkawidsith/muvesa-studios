@@ -773,6 +773,12 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 }
 
 /* The full-window gallery shares the inline campaign selector. */
+#screening-finder .finder-media{position:relative;width:100%;min-height:0}
+#finder-window .finder-media{height:100%}
+#finder-player{position:absolute;inset:0;z-index:1;background:#08070b;border-radius:6px;overflow:hidden}
+#finder-player iframe{display:block;width:100%;height:100%;border:0}
+#finder-window #finder-window-close{display:inline-flex;gap:7px;align-items:center}
+#finder-window #finder-window-close::before{content:"×" / "";font-size:1.35em;line-height:1}
 #screening-finder:not(#finder-window #screening-finder) #finder-title{
   height:2.12em;overflow:hidden;margin:0;
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2
@@ -943,7 +949,7 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   <a href="/ad-catalog.html">Browse all films ↗</a>
 </section><section class="chapter" id="work"><h2 data-interface="5">Selected work</h2><p class="lead" data-interface="19">Independent concept films by MUVESA STUDIOS.</p><section id="screening-finder" class="screening-finder" hidden aria-labelledby="finder-heading"><div><h3 id="finder-heading">Find films for your brand</h3><label for="finder-industry">Industry</label><select id="finder-industry"><option value="">All industries</option><option value="fragrance">Fragrance</option><option value="hospitality">Hospitality</option><option value="aviation">Airlines and travel</option><option value="skincare">Skincare</option><option value="property">Real estate</option><option value="auto">Automotive</option><option value="watch">Watches</option><option value="jewellery">Jewellery</option></select><button type="button" class="btn" id="finder-expand" aria-haspopup="dialog" hidden>Open full-screen gallery</button><a id="finder-brand-search" href="/ad-catalog.html#ad-search">Search by brand</a><button type="button" class="btn" id="finder-window-close" hidden>Close</button></div><div id="finder-industries" role="group" aria-labelledby="finder-heading"></div><div id="finder-desk">
   <div class="finder-screen">
-    <img id="finder-image" alt="" width="960" height="540">
+    <div class="finder-media"><img id="finder-image" alt="" width="960" height="540"><div id="finder-player" hidden></div></div>
     <p id="finder-monitor-label" hidden></p>
     <h4 id="finder-title" aria-live="polite"></h4>
     <div class="finder-actions">
@@ -1631,6 +1637,39 @@ if(!screeningIds.size){
   const play=$('#finder-play'), campaign=$('#finder-campaign'), room=$('#finder-window');
   const previous=$('#finder-previous'), next=$('#finder-next');
   let currentEntry;
+  const finderPlayer=$('#finder-player');
+  let galleryPlayback;
+  function stopGalleryFilm(){
+    if(!galleryPlayback)return;
+    const playback=galleryPlayback;
+    galleryPlayback=null;
+    playback.player?.destroy();
+    finderPlayer.replaceChildren();
+    finderPlayer.hidden=true;
+    play.textContent=window.muvesaTranslate?.(room.open?'Watch film':'Watch full ad')||(room.open?'Watch film':'Watch full ad');
+  }
+  async function playGalleryFilm(entry){
+    if(galleryPlayback){stopGalleryFilm();return}
+    const frame=document.createElement('iframe');
+    const params=new URLSearchParams({autoplay:'1',enablejsapi:'1',playsinline:'1',origin:location.origin,
+      hl:window.muvesaLocales.playerLanguage(document.documentElement.lang)});
+    frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(entry.id)+'?'+params;
+    frame.title=entry.originalTitle;
+    frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen=true;
+    const playback={player:null};
+    galleryPlayback=playback;
+    finderPlayer.replaceChildren(frame);
+    finderPlayer.hidden=false;
+    play.textContent=window.muvesaTranslate?.('Stop preview')||'Stop preview';
+    try{
+      const api=await loadYouTubeApi();
+      if(galleryPlayback!==playback||!frame.isConnected)return;
+      playback.player=new api.Player(frame,{events:{
+        onStateChange:event=>{if(galleryPlayback===playback&&event.data===api.PlayerState.ENDED)stopGalleryFilm()}
+      }});
+    }catch{}
+  }
   function showPortal(){
     if(!currentEntry)return;
     const fallback=currentEntry.image;
@@ -1728,12 +1767,13 @@ if(!screeningIds.size){
       return {...entry,id,trigger,image};
     });
     function select(entry){
+      stopGalleryFilm();
       currentEntry=entry;
       currentId=entry.originalId;
       highlight.textContent=entry.originalTitle;
       prepareFrames(entry);
       if(room.open)showPortal();
-      play.onclick=()=>openScreening(entry.trigger,true);
+      play.onclick=()=>playGalleryFilm(entry);
       $('#finder-brief').onclick=()=>{
         const detail={id:entry.id,title:entry.trigger.dataset.title||entry.originalTitle,language:entry.trigger.dataset.adLanguage||''};
         if(room.open){
@@ -1816,6 +1856,7 @@ if(!screeningIds.size){
     function openEditingRoom(trigger){
       opener=trigger;
       originScroll=scrollY;
+      stopGalleryFilm();
       room.append(finder);
       expand.hidden=true;
       closeRoom.hidden=false;
@@ -1836,6 +1877,7 @@ if(!screeningIds.size){
     }
     closeRoom.onclick=()=>room.close();
     room.addEventListener('close',()=>{
+      stopGalleryFilm();
       homeSlot.after(finder);
       play.textContent=window.muvesaTranslate?.('Watch full ad')??'Watch full ad';
       if(currentEntry){highlight.textContent=currentEntry.originalTitle;prepareFrames(currentEntry)}
