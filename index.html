@@ -2944,7 +2944,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const nextStep=room.querySelector('#lookaround-next-step');
   const watchNext=room.querySelector('#lookaround-next-film');
   let screening, zoom, numbers;
-  const artwork={'hrtqJLRfBJ0':'/media/vorelyxa/hero-still.webp','4GEeTekDApo':'/media/campaign-stills/aelorya-cover.webp','dOQeRgbV6GE':'/media/campaign-stills/lyum-2.webp'};
+  const artwork={'sXIb5Q65QZY':'/media/campaign-stills/the-imprint-cover.webp','hrtqJLRfBJ0':'/media/vorelyxa/hero-still.webp','4GEeTekDApo':'/media/campaign-stills/aelorya-cover.webp','dOQeRgbV6GE':'/media/campaign-stills/lyum-2.webp'};
   const industries={hospitality:'Hospitality',watch:'Watches',auto:'Automotive',fragrance:'Fragrance',jewellery:'Jewellery',aviation:'Airlines and travel',property:'Real estate',skincare:'Skincare'};
   function setBrowse(open){
     browsePanel.hidden=!open;
@@ -3006,7 +3006,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const activeFace=()=>modulo(Math.round(yaw/90),4);
   const activeStop=()=>modulo(offset+Math.round(yaw/90),exhibits.length);
   const currentFilm=()=>exhibits[activeStop()];
-  const posterFor=id=>id==='4GEeTekDApo'?'/media/campaign-stills/aelorya-cover.webp':
+  const posterFor=id=>id==='sXIb5Q65QZY'?'/media/campaign-stills/the-imprint-cover.webp':id==='4GEeTekDApo'?'/media/campaign-stills/aelorya-cover.webp':
     'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
   const caption=text=>window.muvesaTranslate?.(text)??text;
   function sizePlayback(animate=false,returning=false){
