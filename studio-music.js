@@ -16,7 +16,6 @@
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'muvesa-music-toggle';
-  button.setAttribute('aria-label', 'Studio music');
 
   const style = document.createElement('style');
   style.textContent = `
