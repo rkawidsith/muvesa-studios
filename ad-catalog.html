@@ -40,7 +40,7 @@
   </style>
 <script src="/site-locales.js"></script><link rel="stylesheet" href="/screening-house.css"><style id="catalog-polish">
 body[data-house="catalog"]{background:radial-gradient(ellipse at 50% 0,#261b29 0,transparent 42rem),#100c14}
-body[data-house="catalog"]>.catalog-header{background:#130e18f5;border-bottom-color:#e2c19b42}
+body[data-house="catalog"]>.catalog-header{background:#130e18;border-bottom-color:#e2c19b42}
 .catalog-header>a:first-child{font-weight:700;letter-spacing:.08em;text-decoration:none}
 .catalog-header>a:nth-child(2){margin-inline-start:auto}
 body[data-house="catalog"]>main{padding-block-start:clamp(18px,3vw,34px)}
@@ -50,9 +50,10 @@ body[data-house="catalog"]>main{padding-block-start:clamp(18px,3vw,34px)}
 .catalog-toolbar .catalog-view-switch button{border-color:transparent;border-radius:7px;padding-inline:13px}
 body[data-house="catalog"] #catalog-theater{width:100%;margin-inline:0;padding:0 0 14px;border:1px solid #e2c19b42;border-radius:16px;background:#140e19}
 body[data-house="catalog"] .catalog-projector{margin-inline:0;min-height:clamp(350px,46vw,540px)}
-body[data-house="catalog"] .catalog-stage{width:min(80vw,820px);aspect-ratio:2}
-body[data-house="catalog"] .catalog-center{width:48%}
-body[data-house="catalog"] .catalog-center figcaption{position:static;width:auto;height:auto;clip-path:none;overflow:visible;margin-top:13px;padding-inline:4px;font-size:clamp(.93rem,1.65vw,1.3rem);text-wrap:balance}
+body[data-house="catalog"] .catalog-stage{width:min(80vw,820px);aspect-ratio:1.8}
+body[data-house="catalog"] .catalog-center{width:44%}
+body[data-house="catalog"] .catalog-auditorium{top:-78%}
+body[data-house="catalog"] .catalog-spotlight-caption{margin:8px auto 12px;padding-inline:16px;color:#fff1da;text-align:center;font-size:clamp(.93rem,1.65vw,1.3rem);line-height:1.3;text-wrap:balance}
 #catalog-watch:focus-visible{outline:3px solid #ffe6b9;outline-offset:4px}
 #catalog-ring button{border-color:#cf9a75a0}
 #catalog-ring span{font-size:clamp(.64rem,1.1vw,.82rem);white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding:3px 0}
@@ -67,7 +68,7 @@ body[data-house="catalog"] #catalog-edition{max-width:100%}
  body[data-house="catalog"] .catalog-projector{min-height:0;padding:16px 12px 4px}
  body[data-house="catalog"] .catalog-stage{width:100%;aspect-ratio:auto}
  body[data-house="catalog"] .catalog-center{width:min(100%,440px);margin:0 auto 12px}
- body[data-house="catalog"] .catalog-center figcaption{margin-top:9px}
+ body[data-house="catalog"] .catalog-auditorium{top:-65%}
 }
 </style></head>
 <body class="screening-house" data-house="catalog">
@@ -99,11 +100,11 @@ body[data-house="catalog"] #catalog-edition{max-width:100%}
         <div class="catalog-stage">
         <figure class="catalog-center">
           <a id="catalog-watch" href="#"><img id="catalog-poster" width="480" height="270" alt=""><span aria-hidden="true">▶</span></a>
-          <figcaption><strong id="catalog-spotlight-title" aria-live="polite"></strong></figcaption>
         </figure>
         <div id="catalog-ring" role="group"></div>
         </div>
       </div>
+      <p class="catalog-spotlight-caption"><strong id="catalog-spotlight-title" aria-live="polite"></strong></p>
       <div class="catalog-arrows">
         <button type="button" id="catalog-previous">← <span>Look left</span></button>
         <span><strong id="catalog-nav-title"></strong><small id="catalog-position"></small></span>
