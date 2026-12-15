@@ -309,7 +309,7 @@ try{
   box-shadow:0 0 0 6px #231927,0 0 0 7px #99745c,0 0 50px var(--finder-glow),0 22px 48px #000c
 }
 #finder-window #finder-image{object-fit:contain;touch-action:pan-y}
-#finder-window :is(#finder-monitor-label,#finder-campaign,#finder-edit-room,#finder-share,#finder-films){display:none!important}
+#finder-window :is(#finder-monitor-label,#finder-edit-room,#finder-share){display:none!important}
 #finder-window .finder-portal-controls{
   grid-row:2;display:grid;grid-template-columns:44px minmax(80px,1fr) 44px;
   align-items:center;width:min(100%,250px);justify-self:center;text-align:center;
@@ -771,6 +771,80 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   #screening-finder:not(#finder-window #screening-finder) #finder-films li[data-cue="previous"]{grid-area:3/1;transform:none}
   #screening-finder:not(#finder-window #screening-finder) #finder-films li[data-cue="next"]{grid-area:3/2;transform:none}
 }
+
+/* The full-window gallery shares the inline campaign selector. */
+#screening-finder:not(#finder-window #screening-finder) #finder-title{
+  height:2.12em;overflow:hidden;margin:0;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2
+}
+#screening-finder:not(#finder-window #screening-finder) #finder-films span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#screening-finder:not(#finder-window #screening-finder) #finder-jump{inline-size:min(100%,20rem)}
+#finder-window{overflow:hidden;background:#0c0a11}
+#finder-window #screening-finder{
+  height:100%;min-height:0;overflow:hidden;grid-template-rows:auto minmax(0,1fr);
+  align-content:stretch;gap:clamp(5px,1vh,14px);
+  padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  background:radial-gradient(ellipse at 50% 42%,#261d2c,#0c0a11 76%)
+}
+#finder-window #screening-finder::before{content:none}
+#finder-window #screening-finder>div:first-child{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0
+}
+#finder-window #finder-heading{font-size:clamp(1rem,2.4vw,1.5rem);line-height:1.15;margin:0;min-width:0}
+#finder-window :is(#finder-brand-search,label[for="finder-industry"],#finder-industry){display:none}
+#finder-window #finder-window-close{flex:none;background:#eacfa6;color:#171019;border-radius:999px}
+#finder-window #finder-desk{
+  width:min(100%,1240px);height:100%;min-height:0;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto;align-items:center;gap:clamp(6px,1vw,16px)
+}
+#finder-window .finder-screen{
+  grid-area:1/2;width:100%;height:100%;min-height:0;
+  display:grid;grid-template-rows:minmax(0,1fr) 2.25em auto;align-items:center;gap:5px;
+  padding:clamp(5px,1.1vw,14px);border:1px solid #ad90736b;border-radius:12px;
+  background:#15111c;box-shadow:none
+}
+#finder-window .finder-screen::after{content:none}
+#finder-window #finder-image{
+  position:static;z-index:auto;display:block;width:100%;height:100%;
+  min-height:0;object-fit:contain;background:#08070b;border-radius:6px
+}
+#finder-window #finder-title{
+  margin:0;text-align:center;max-width:none;font-size:clamp(1.05rem,2.3vw,1.85rem);line-height:1.1;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden
+}
+#finder-window .finder-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:5px}
+#finder-window .finder-actions .btn{display:grid;place-items:center;min-width:0;line-height:1.15;text-align:center;border-radius:7px;font-size:clamp(.69rem,1.3vw,.92rem);padding:4px;overflow-wrap:anywhere}
+#finder-window #finder-play{background:#eacfa6;color:#171019;border-color:#eacfa6}
+#finder-window #finder-films{display:contents;background:none;border:0}
+#finder-window #finder-films li{display:none;min-width:0;list-style:none}
+#finder-window #finder-films li[data-cue="previous"]{display:block;grid-area:1/1}
+#finder-window #finder-films li[data-cue="next"]{display:block;grid-area:1/3}
+#finder-window #finder-films button{
+  display:block;min-height:44px;height:auto;padding:4px;border-radius:7px;
+  border-color:#ad90736b;background:#18121e
+}
+#finder-window #finder-films img{display:block;aspect-ratio:16/9;height:auto;object-fit:contain;background:#08070b}
+#finder-window #finder-films span{display:block;padding:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#finder-window .finder-portal-controls{
+  grid-area:2/1/3/-1;width:min(100%,480px);min-width:0;display:grid;
+  grid-template-columns:44px 3.5rem minmax(0,1fr) 44px;gap:4px;padding:3px
+}
+#finder-window #finder-next{grid-column:4}
+#finder-window #finder-jump{
+  display:block;grid-column:3;grid-row:1;width:100%;min-width:0;
+  min-height:44px;padding:3px 6px;border:1px solid #ad90736b;border-radius:6px;
+  background:#1b1521;color:#fff1d8
+}
+@media(max-width:620px) and (orientation:portrait){
+  #finder-window #finder-desk{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto auto}
+  #finder-window .finder-screen{grid-area:1/1/2/3}
+  #finder-window #finder-films li[data-cue="previous"]{grid-area:2/1}
+  #finder-window #finder-films li[data-cue="next"]{grid-area:2/2}
+  #finder-window #finder-films button{max-width:160px;margin-inline:auto}
+  #finder-window #finder-films img{max-height:min(11dvh,72px)}
+  #finder-window .finder-portal-controls{grid-area:3/1/4/3}
+}
 </style>
 </head><body class="signature screening-house" data-house="lobby"><div id="arrival-stage" hidden role="dialog" aria-modal="true" aria-labelledby="arrival-title"><canvas id="arrival-canvas" aria-hidden="true"></canvas><div class="arrival-content"><div class="arrival-kicker">M U V E S A &nbsp; S T U D I O S</div><h1 id="arrival-title">Reality is<br><em>only the beginning.</em></h1><p>Enter a universe built for imagination.</p><button id="arrival-enter">Enter the universe <span>↗</span></button><button id="arrival-skip">Skip to portfolio</button></div></div><a class="skip" href="#main">Skip to content</a><div aria-hidden="true" class="progress"></div><section id="top" class="studio-opening" aria-label="MUVESA STUDIOS">
   <div class="studio-opening-film">
@@ -867,7 +941,7 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   <ul id="dubbed-list"></ul>
   <p id="dubbed-empty" role="status" hidden>No dubbed videos are available in this language yet.</p>
   <a href="/ad-catalog.html">Browse all films ↗</a>
-</section><section class="chapter" id="work"><h2 data-interface="5">Selected work</h2><p class="lead" data-interface="19">Independent concept films by MUVESA STUDIOS.</p><section id="screening-finder" class="screening-finder" hidden aria-labelledby="finder-heading"><div><h3 id="finder-heading">Find films for your brand</h3><label for="finder-industry">Industry</label><select id="finder-industry"><option value="">All industries</option><option value="fragrance">Fragrance</option><option value="hospitality">Hospitality</option><option value="aviation">Airlines and travel</option><option value="skincare">Skincare</option><option value="property">Real estate</option><option value="auto">Automotive</option><option value="watch">Watches</option><option value="jewellery">Jewellery</option></select><button type="button" class="btn" id="finder-expand" aria-haspopup="dialog" hidden>Open editing room</button><a id="finder-brand-search" href="/ad-catalog.html#ad-search">Search by brand</a><button type="button" class="btn" id="finder-window-close" hidden>Close</button></div><div id="finder-industries" role="group" aria-labelledby="finder-heading"></div><div id="finder-desk">
+</section><section class="chapter" id="work"><h2 data-interface="5">Selected work</h2><p class="lead" data-interface="19">Independent concept films by MUVESA STUDIOS.</p><section id="screening-finder" class="screening-finder" hidden aria-labelledby="finder-heading"><div><h3 id="finder-heading">Find films for your brand</h3><label for="finder-industry">Industry</label><select id="finder-industry"><option value="">All industries</option><option value="fragrance">Fragrance</option><option value="hospitality">Hospitality</option><option value="aviation">Airlines and travel</option><option value="skincare">Skincare</option><option value="property">Real estate</option><option value="auto">Automotive</option><option value="watch">Watches</option><option value="jewellery">Jewellery</option></select><button type="button" class="btn" id="finder-expand" aria-haspopup="dialog" hidden>Open full-screen gallery</button><a id="finder-brand-search" href="/ad-catalog.html#ad-search">Search by brand</a><button type="button" class="btn" id="finder-window-close" hidden>Close</button></div><div id="finder-industries" role="group" aria-labelledby="finder-heading"></div><div id="finder-desk">
   <div class="finder-screen">
     <img id="finder-image" alt="" width="960" height="540">
     <p id="finder-monitor-label" hidden></p>
@@ -1757,7 +1831,7 @@ if(!screeningIds.size){
       if(!room.open)openEditingRoom(link);
     }));
     const entry=new URLSearchParams(location.search);
-    if(location.hash==='#work'&&!entry.has('resume')&&!entry.has('cinema')){
+    if((location.hash==='#work'||location.hash==='#screening-finder'&&entry.get('gallery')==='open')&&!entry.has('resume')&&!entry.has('cinema')){
       requestAnimationFrame(()=>{if(!room.open)openEditingRoom(expand)});
     }
     closeRoom.onclick=()=>room.close();
