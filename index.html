@@ -500,6 +500,17 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 #lookaround .lookaround-ceiling{
   background:repeating-radial-gradient(ellipse at center,#191015 0 91px,#9a655347 92px 94px,#0d090b 95px 140px);
 }
+#lookaround-browse-panel[hidden],#lookaround-next-step[hidden],#lookaround-audio[hidden]{display:none}
+#lookaround-browse-panel{position:absolute;z-index:8;inset-block-start:var(--cinema-top,64px);inset-inline-end:clamp(8px,3vw,36px);width:min(26rem,calc(100% - 16px));max-height:min(65dvh,32rem);overflow:auto;padding:14px;background:#17101e;border:1px solid #bc986c;border-radius:14px;color:#fff1d6}
+#lookaround-browse-panel label{display:grid;gap:4px;margin-bottom:8px}
+#lookaround-browse-panel :is(input,select){width:100%;min-height:44px;color:inherit;background:#201629;border:1px solid #bc986c;border-radius:6px;padding:6px 10px}
+#lookaround-browse-results{display:grid;gap:5px;margin-block:10px}
+#lookaround-browse-results button{min-height:44px;text-align:start;white-space:normal}
+#lookaround-next-step{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px}
+#lookaround-next-step button{min-height:44px}
+#lookaround-audio{margin:0;text-align:center;font-size:.85rem;color:#efd6b4}
+#lookaround-top-actions{display:flex;flex-wrap:wrap;justify-content:end;gap:4px}
+#lookaround-top-actions button{min-height:44px}
 .lookaround-auditorium{
   position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;
   background:linear-gradient(90deg,#0805078c,transparent 20%,transparent 80%,#0805078c);
@@ -998,7 +1009,7 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   <ul id="moment-list"></ul>
   <button class="btn" id="moment-attach" type="button" data-interface="41">Add references to the brief</button>
   <p id="moment-attach-status" role="status"></p>
-</div><div class="eyebrow">05 / Build your campaign</div><h2 data-interface="21">Make your<br/>next move.</h2><div class="split"><div><form class="fields" id="form"><label><span data-interface="12">Your name</span> *<input autocomplete="name" name="Name" required=""/></label><label><span data-interface="13">Business email</span> *<input autocomplete="email" name="Email" required="" type="email"/></label><label class="wide"><span data-interface="17">Project objectives</span> *<textarea name="Objectives" required="" rows="4"></textarea></label><label class="wide" id="brief-enquiry-type" hidden>Enquiry type <select name="Enquiry"><option value="Project">Project</option><option value="Agency partnership">Agency partnership</option><option value="Recurring creative partnership">Recurring creative partnership</option></select></label><details class="wide enquiry-options"><summary>More project details</summary><div class="fields"><label><span data-interface="14">Brand / company</span><input autocomplete="organization" name="Brand"/></label><label><span data-interface="15">Market / country</span><input name="Market"/></label><label><span data-interface="27">Industry</span> <select name="Industry"><option value="">Choose industry</option><option>Automotive</option><option>Fragrance</option><option>Jewellery</option><option>Real estate</option><option>Skincare</option><option>Hospitality</option><option>Watches</option><option>Other</option></select></label><label><span data-interface="28">Creative style</span> <select name="Style"><option value="">Open to direction</option><option>Cinematic luxury</option><option>High-energy performance</option><option>Emotional storytelling</option><option>Minimal product film</option></select></label><label><span data-interface="29">Duration</span> <select name="Duration"><option value="">To be discussed</option><option>15 seconds</option><option>30 seconds</option><option>45–60 seconds</option></select></label><label><span data-interface="30">Languages</span> <input name="Languages" placeholder="English, Arabic, etc."/></label><label><span data-interface="31">Budget (USD)</span> <select name="Budget"><option value="">Prefer to discuss</option><option>Under $1,500</option><option>$1,500–$3,500</option><option>$3,500–$7,500</option><option>$7,500–$15,000</option><option>$15,000+</option></select></label><label>Budget in another currency<input name="Budget amount" inputmode="decimal" placeholder="Optional amount"></label><label>Currency<select name="Budget currency"><option value="">Choose currency</option><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>SAR</option><option>CAD</option><option>AUD</option><option>SGD</option><option>JPY</option><option>KWD</option><option>QAR</option></select></label><label><span data-interface="32">Delivery window</span> <input name="Timeline" placeholder="Target launch date"/></label></div></details><div class="wide contact-actions"><button class="btn" type="submit">Open email draft ↗</button><button class="btn" id="wa" type="button">Continue in WhatsApp ↗</button></div><small class="wide">This form prepares a message; it does not send automatically or store data. Your email or WhatsApp application handles submission.</small></form></div><div><p class="lead" data-interface="22">Tell us what you want to launch. Build a structured project brief and send it directly to the studio.</p><div class="contact-actions"><a class="btn" href="mailto:rkawidsith@gmail.com">Email the studio ↗</a><a class="btn" href="https://wa.me/917353610007">WhatsApp ↗</a><a class="btn" href="/muvesa-studios.vcf" download>Save studio contact ↓</a></div><h3 data-interface="23">Your brief preview</h3><div aria-live="polite" class="brief-output" id="preview">Complete the fields to build your brief.</div><button class="btn" id="copy-brief" type="button">Copy project brief</button><p id="copy-brief-status" role="status"></p><button class="btn" id="save" style="margin-top:14px" type="button" data-interface="24">Save brief as text ↓</button><button class="btn" id="save-studio-portfolio" type="button">Download studio portfolio ↓</button><details id="consultation" class="consultation-request"><summary>Request a consultation</summary><p>Suggest a time and time zone. The studio will reply to confirm availability.</p><form id="consultation-form"><label>Preferred date <input type="date" name="Date" required></label><label>Preferred time <input type="time" name="Time" required></label><label>Time zone <input name="Zone" placeholder="e.g. Asia/Kolkata" required></label><button class="btn" type="submit">Add request to enquiry</button><p id="consultation-status" role="status"></p></form></details></div></div></section>
+</div><div class="eyebrow">05 / Build your campaign</div><h2 data-interface="21">Make your<br/>next move.</h2><div class="split"><div><form class="fields" id="form"><label><span data-interface="12">Your name</span> *<input autocomplete="name" name="Name" required=""/></label><label><span data-interface="13">Business email</span> *<input autocomplete="email" name="Email" required="" type="email"/></label><label class="wide"><span data-interface="17">Project objectives</span> *<textarea name="Objectives" required="" rows="4"></textarea></label><label class="wide" id="brief-enquiry-type" hidden>Enquiry type <select name="Enquiry"><option value="Project">Project</option><option value="Agency partnership">Agency partnership</option><option value="Recurring creative partnership">Recurring creative partnership</option></select></label><details class="wide enquiry-options"><summary>More project details</summary><div class="fields"><label><span data-interface="14">Brand / company</span><input autocomplete="organization" name="Brand"/></label><label><span data-interface="15">Market / country</span><input name="Market"/></label><label><span data-interface="27">Industry</span> <select name="Industry"><option value="">Choose industry</option><option>Automotive</option><option>Fragrance</option><option>Jewellery</option><option>Real estate</option><option>Skincare</option><option>Hospitality</option><option>Watches</option><option>Other</option></select></label><label><span data-interface="28">Creative style</span> <select name="Style"><option value="">Open to direction</option><option>Cinematic luxury</option><option>High-energy performance</option><option>Emotional storytelling</option><option>Minimal product film</option></select></label><label><span data-interface="29">Duration</span> <select name="Duration"><option value="">To be discussed</option><option>15 seconds</option><option>30 seconds</option><option>45–60 seconds</option></select></label><label><span data-interface="30">Languages</span> <input name="Languages" placeholder="English, Arabic, etc."/></label><label><span data-interface="31">Budget (USD)</span> <select name="Budget"><option value="">Prefer to discuss</option><option>Under $1,500</option><option>$1,500–$3,500</option><option>$3,500–$7,500</option><option>$7,500–$15,000</option><option>$15,000+</option></select></label><label>Budget in another currency<input name="Budget amount" inputmode="decimal" placeholder="Optional amount"></label><label>Currency<select name="Budget currency"><option value="">Choose currency</option><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>SAR</option><option>CAD</option><option>AUD</option><option>SGD</option><option>JPY</option><option>KWD</option><option>QAR</option></select></label><label><span data-interface="32">Delivery window</span> <input name="Timeline" placeholder="Target launch date"/></label></div></details><div class="wide contact-actions"><button class="btn" type="submit">Open email draft ↗</button><button class="btn" id="wa" type="button">Continue in WhatsApp ↗</button></div><small class="wide">Your brief opens as a draft. Select Send in your email app or WhatsApp to deliver it to MUVESA STUDIOS.</small></form></div><div><p class="lead" data-interface="22">Tell us what you want to launch. Build a structured project brief and send it directly to the studio.</p><div class="contact-actions"><a class="btn" href="mailto:rkawidsith@gmail.com">Email the studio ↗</a><a class="btn" href="https://wa.me/917353610007">WhatsApp ↗</a><a class="btn" href="/muvesa-studios.vcf" download>Save studio contact ↓</a></div><h3 data-interface="23">Your brief preview</h3><div aria-live="polite" class="brief-output" id="preview">Complete the fields to build your brief.</div><button class="btn" id="copy-brief" type="button">Copy project brief</button><p id="copy-brief-status" role="status"></p><button class="btn" id="save" style="margin-top:14px" type="button" data-interface="24">Save brief as text ↓</button><button class="btn" id="save-studio-portfolio" type="button">Download studio portfolio ↓</button><details id="consultation" class="consultation-request"><summary>Request a consultation</summary><p>Suggest a time and time zone. The studio will reply to confirm availability.</p><form id="consultation-form"><label>Preferred date <input type="date" name="Date" required></label><label>Preferred time <input type="time" name="Time" required></label><label>Time zone <input name="Zone" placeholder="e.g. Asia/Kolkata" required></label><button class="btn" type="submit">Add request to enquiry</button><p id="consultation-status" role="status"></p></form></details></div></div></section>
 <section class="chapter faq" id="faq"><div class="eyebrow">Working together / FAQ</div><h2>Clarity is<br/>creative power.</h2><details><summary>Are these commissioned campaigns?</summary><p>The portfolio currently showcases independent concept films unless explicitly identified otherwise. They demonstrate creative capabilities rather than client endorsements or measured campaign outcomes.</p></details><details><summary>How is AI used in production?</summary><p>AI-assisted visuals and audio may be combined with human creative direction, editing and quality review. Production methods, licensing and disclosure requirements are agreed for each project.</p></details><details><summary>Can you adapt a campaign for different countries?</summary><p>Yes, subject to agreed language, cultural review, voiceover availability and deliverable scope. Native-speaker review can be included where appropriate.</p></details><details><summary>How do you handle confidentiality and rights?</summary><p>Confidentiality, permissions, third-party assets and usage rights are defined in the project agreement. Please do not submit confidential assets in the initial enquiry.</p></details><details><summary>How do I begin?</summary><p>Use the project brief builder or contact the studio. We will discuss scope, creative direction, timelines and quotation before any production commitment.</p></details><details><summary>What information does the website collect?</summary><p>This static website does not submit or store enquiry form details on a server. Email and WhatsApp links open your chosen messaging service. Remote thumbnails and requested video playback may contact YouTube. No analytics tracker has been installed.</p></details></section><section id="campaign-worlds" aria-labelledby="campaign-worlds-title"><div class="campaign-worlds-head"><h2 id="campaign-worlds-title">Choose a film world</h2><a href="#work" data-interface="56">Explore the films</a><button type="button" class="btn" id="lookaround-open" hidden>Enter the 360° cinema</button></div><div class="screening-stage"><ul class="campaign-worlds-track"><li><a class="campaign-door" data-campaign-tone="vorelyxa" href="/campaigns/vorelyxa.html"><img src="https://i.ytimg.com/vi/hrtqJLRfBJ0/maxresdefault.jpg" width="1280" height="720" loading="lazy" decoding="async" alt=""><span class="campaign-door-type">Fragrance</span><strong>VORELYXA</strong></a></li><li><a class="campaign-door" data-campaign-tone="aelorya" href="/campaigns/aelorya.html"><img src="https://i.ytimg.com/vi/4GEeTekDApo/maxresdefault.jpg" width="1280" height="720" loading="lazy" decoding="async" alt=""><span class="campaign-door-type">Hospitality</span><strong>AELORYA</strong></a></li><li><a class="campaign-door" data-campaign-tone="lyum" href="/campaigns/lyum.html"><img src="https://i.ytimg.com/vi/dOQeRgbV6GE/maxresdefault.jpg" width="1280" height="720" loading="lazy" decoding="async" alt=""><span class="campaign-door-type">Skincare</span><strong>LYUM</strong></a></li></ul></div><div class="screening-controls" hidden><button type="button" class="btn" data-screen-step="-1" aria-label="Previous film"><span aria-hidden="true">←</span></button><span id="screening-location" aria-live="polite"></span><button type="button" class="btn" data-screen-step="1" aria-label="Next film"><span aria-hidden="true">→</span></button></div></section><details id="studio-resources"><summary data-interface="57">Studio notes and tools</summary><section class="chapter director-editorial" id="director-editorial" aria-labelledby="director-editorial-title">
   <h2 id="director-editorial-title" data-interface="54">From the director’s desk</h2>
   <div class="director-editorial-grid">
@@ -2652,7 +2663,14 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
 <div class="lookaround-wall" style="--face:270deg"></div>
 <div class="lookaround-floor"></div><div class="lookaround-ceiling"></div>
 </div></div>
-<div class="lookaround-top"><p id="lookaround-help">Drag, swipe, or use the arrow keys to look around. Select a screen to watch its film.</p><button class="btn" id="lookaround-close" type="button" translate="no">Close</button></div>
+<div class="lookaround-top"><p id="lookaround-help">Drag, swipe, or use the arrow keys to look around. Select a screen to watch its film.</p><div id="lookaround-top-actions"><button class="btn" id="lookaround-browse" type="button" aria-controls="lookaround-browse-panel" aria-expanded="false">Browse films</button><button class="btn" id="lookaround-close" type="button" translate="no">Close</button></div></div>
+<section id="lookaround-browse-panel" aria-label="Browse films" hidden>
+  <label><span>Find a film</span><input id="lookaround-search" type="search"></label>
+  <label><span>Industry</span><select id="lookaround-industry"></select></label>
+  <label><span>Audio language</span><select id="lookaround-browse-audio"><option value="">Choose audio language</option></select></label>
+  <div id="lookaround-browse-results"></div>
+  <a id="lookaround-all-editions" href="/ad-catalog.html?view=list">Browse all languages</a>
+</section>
 <div class="lookaround-auditorium" aria-hidden="true">
   <div class="lookaround-gallery-ring lookaround-gallery-ring-top"></div>
   <div class="lookaround-gallery-ring lookaround-gallery-ring-bottom"></div>
@@ -2666,6 +2684,11 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
 <div id="lookaround-empty" hidden><p>No dubbed videos are available in this language yet.</p><a class="btn" href="/ad-catalog.html">Browse all films ↗</a></div>
 <div class="lookaround-controls">
 <p id="lookaround-status" role="status"></p>
+<p id="lookaround-audio" hidden></p>
+<div id="lookaround-next-step" hidden>
+  <button class="btn" id="lookaround-next-film" type="button">Watch next</button>
+  <button class="btn" id="lookaround-use-reference" type="button">Create a campaign like this</button>
+</div>
 <nav class="lookaround-map" aria-label="Cinema destinations">
   <div id="lookaround-film-list"></div>
   <a href="#studio" id="lookaround-studio">Studio</a>
@@ -2703,7 +2726,74 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const controls=room.querySelector('.lookaround-controls');
   const help=room.querySelector('.lookaround-top');
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  const browse=room.querySelector('#lookaround-browse');
+  const browsePanel=room.querySelector('#lookaround-browse-panel');
+  const search=room.querySelector('#lookaround-search');
+  const industry=room.querySelector('#lookaround-industry');
+  const results=room.querySelector('#lookaround-browse-results');
+  const audio=room.querySelector('#lookaround-audio');
+  const browseAudio=room.querySelector('#lookaround-browse-audio');
+  const nextStep=room.querySelector('#lookaround-next-step');
+  const watchNext=room.querySelector('#lookaround-next-film');
   let screening, zoom, numbers;
+  const artwork={'hrtqJLRfBJ0':'/media/vorelyxa/hero-still.webp','4GEeTekDApo':'/media/campaign-stills/aelorya-cover.webp','dOQeRgbV6GE':'/media/campaign-stills/lyum-2.webp'};
+  const industries={hospitality:'Hospitality',watch:'Watches',auto:'Automotive',fragrance:'Fragrance',jewellery:'Jewellery',aviation:'Airlines and travel',property:'Real estate',skincare:'Skincare'};
+  function setBrowse(open){
+    browsePanel.hidden=!open;
+    browse.setAttribute('aria-expanded',String(open));
+    if(open){renderBrowse();search.focus();}
+  }
+  function renderBrowse(){
+    const query=search.value.trim().toLocaleLowerCase();
+    const matches=exhibits.map((movie,index)=>({movie,index})).filter(({movie})=>
+      (!industry.value||movie.industry===industry.value)&&
+      (!query||(movie.name+' '+(movie.industry||'')).toLocaleLowerCase().includes(query)));
+    results.replaceChildren(...matches.map(({movie,index})=>{
+      const button=document.createElement('button');
+      button.className='btn';
+      button.type='button';
+      button.textContent=movie.name;
+      button.onclick=()=>{moveTo(index);setBrowse(false);watch.focus();};
+      return button;
+    }));
+    if(!matches.length)results.textContent=caption('No matching films. Try another filter.');
+  }
+  browse.onclick=()=>{
+    setBrowse(browsePanel.hidden);
+    if(browsePanel.hidden||browseAudio.options.length>1)return;
+    libraryGroups().then(groups=>{
+      const choices=[...new Set(groups.flatMap(group=>[...group.querySelectorAll('li[data-language]:not([data-kind="Subtitled"])')].map(entry=>entry.dataset.language)))].sort();
+      browseAudio.replaceChildren(new Option(caption('Choose audio language'),''),...choices.map(value=>new Option(caption(value),value)));
+    }).catch(()=>{});
+  };
+  browseAudio.onchange=async()=>{
+    if(!browseAudio.value)return;
+    const language=browseAudio.value;
+    const code=document.documentElement.lang||'en';
+    try{
+      const films=await loadLibraryExhibits(code,language);
+      if(!room.open||browseAudio.value!==language)return;
+      stopScreening();
+      openRoom(opener,null,films,caption(language));
+      browse.focus();
+    }catch{
+      results.textContent=caption('Film unavailable. Continue to the gallery.');
+    }
+  };
+  search.oninput=industry.onchange=renderBrowse;
+  watchNext.onclick=()=>{turn(1);startScreening();};
+  room.querySelector('#lookaround-use-reference').onclick=()=>{
+    const movie=currentFilm();
+    if(!movie)return;
+    const objectives=document.getElementById('form').elements.Objectives;
+    const link='https://www.youtube.com/watch?v='+movie.id;
+    if(!objectives.value.includes(link)){
+      const reference=caption('Campaign reference')+': '+movie.name+'\n'+link;
+      objectives.value=[objectives.value.trim(),reference].filter(Boolean).join('\n\n');
+      objectives.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    brief.click();
+  };
   const modulo=(number,total)=>((number%total)+total)%total;
   const activeFace=()=>modulo(Math.round(yaw/90),4);
   const activeStop=()=>modulo(offset+Math.round(yaw/90),exhibits.length);
@@ -2734,7 +2824,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     zoom=playback.animate({transform:returning?['none',original]:[original,'none']},{duration:260,easing:'ease-out'});
     return zoom;
   }
-  function stopScreening(animate=false){
+  function stopScreening(animate=false,completed=false){
     if(!screening){
       zoom?.cancel();
       playback.hidden=true;
@@ -2748,6 +2838,11 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     filmRing.inert=false;
     center.inert=false;
     watch.textContent=caption('Watch full ad');
+    const reveal=()=>{
+      if(!completed||!room.open||screening||currentFilm()!==current.movie)return;
+      watchNext.hidden=exhibits.length<2;
+      nextStep.hidden=false;
+    };
     if(animate&&room.open){
       const still=current.poster.cloneNode();
       still.removeAttribute('loading');
@@ -2755,7 +2850,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       const transition=sizePlayback(true,true);
       if(transition){
         screening=null;
-        transition.finished.catch(()=>{}).then(()=>{if(!screening&&zoom===transition){playback.hidden=true;playback.replaceChildren()}});
+        transition.finished.catch(()=>{}).then(()=>{if(!screening&&zoom===transition){playback.hidden=true;playback.replaceChildren();reveal()}});
         watch.focus({preventScroll:true});
         return;
       }
@@ -2764,6 +2859,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     zoom?.cancel();
     playback.replaceChildren();
     playback.hidden=true;
+    reveal();
     if(animate&&room.open)watch.focus({preventScroll:true});
   }
   function startScreening(){
@@ -2771,12 +2867,14 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     const movie=currentFilm();
     if(!movie)return;
     status.textContent='';
+    nextStep.hidden=true;
+    setBrowse(false);
     const {name,id}=movie;
     const code=document.documentElement.lang||'en';
     const poster=center.querySelector('img');
     const native=id==='dOQeRgbV6GE';
     const media=document.createElement(native?'video':'iframe');
-    const current={poster,media,player:null};
+    const current={poster,media,movie,player:null};
     screening=current;
     const playbackFailed=()=>{
       if(screening!==current)return;
@@ -2794,7 +2892,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       media.playsInline=true;
       media.setAttribute('aria-label',name);
       media.addEventListener('error',playbackFailed,{once:true});
-      media.addEventListener('ended',()=>{if(screening===current)stopScreening(true)},{once:true});
+      media.addEventListener('ended',()=>{if(screening===current)stopScreening(true,true)},{once:true});
     }else{
       const url=new URL('/embed/'+id,'https://www.youtube-nocookie.com');
       url.search=new URLSearchParams({autoplay:1,enablejsapi:1,playsinline:1,origin:location.origin,hl:window.muvesaLocales?.playerLanguage(code)||code});
@@ -2810,7 +2908,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     else loadYouTubeApi().then(api=>{
       if(screening!==current)return;
       current.player=new api.Player(media,{events:{
-        onStateChange:event=>{if(screening===current&&event.data===0)stopScreening(true)},
+        onStateChange:event=>{if(screening===current&&event.data===0)stopScreening(true,true)},
         onError:playbackFailed
       }});
     }).catch(()=>{});
@@ -2832,28 +2930,33 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     const ordered=[...leadFilms.map(id=>workCards.find(card=>card.originalId===id)).filter(Boolean),
       ...workCards.filter(card=>!leadFilms.includes(card.originalId))];
     const films=[];
-    for(const {originalId,originalTitle,originalAudio,links} of ordered){
+    for(const {card,originalId,originalTitle,originalAudio,links} of ordered){
       const path=campaignPaths[originalId];
       const name=originalTitle.split(' — ')[0];
-      if(code==='en'&&originalAudio==='English')films.push({id:originalId,originalId,name,path});
+      const industry=industries[card.dataset.type];
+      if(code==='en'&&originalAudio==='English')films.push({id:originalId,originalId,name,path,industry});
       const matches=links.filter(link=>editionMatches(link,code));
       matches.forEach((link,index)=>{
         const button=link.querySelector('[data-video]');
         if(!button)return;
         const id=button.dataset.video;
         const label=matches.length>1?name+' · '+new Intl.NumberFormat(code).format(index+1):name;
-        films.push({id,originalId,name:label,path});
+        films.push({id,originalId,name:label,path,industry});
       });
     }
     if(code==='en')films.push({id:'sXIb5Q65QZY',name:'The Imprint'});
     return [...new Map(films.map(movie=>[movie.id,movie])).values()];
   }
+  let drawnMovie;
   function draw(){
     view.style.setProperty('--yaw',-yaw+'deg');
     view.style.setProperty('--pitch',pitch+'deg');
     const active=activeStop(), face=activeFace(), movie=currentFilm();
+    if(drawnMovie!==movie)nextStep.hidden=true;
+    drawnMovie=movie;
     const name=movie?.name||caption('360° Cinema');
     empty.hidden=Boolean(movie);
+    audio.hidden=!movie;
     walls.forEach((wall,index)=>{
       wall.inert=!movie||index!==face;
       if(movie){
@@ -2869,7 +2972,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
         image.dataset.video=movie.id;
         const artworkId=movie.originalId||movie.id;
         image.onerror=()=>{image.onerror=null;image.src=posterFor(artworkId)};
-        image.src=artworkId==='4GEeTekDApo'?posterFor(artworkId):'https://i.ytimg.com/vi/'+artworkId+'/maxresdefault.jpg';
+        image.src=artwork[artworkId]||'https://i.ytimg.com/vi/'+artworkId+'/maxresdefault.jpg';
       }
       center.setAttribute('aria-label',caption('Watch full ad')+' · '+movie.name);
     }
@@ -2904,6 +3007,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   function turn(step){
     if(exhibits.length<2)return;
     stopScreening();
+    nextStep.hidden=true;
     status.textContent='';
     yaw=(Math.round(yaw/90)+step)*90;
     pitch=0;
@@ -2961,13 +3065,20 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       return button;
     }));
   }
-  async function loadLibraryExhibits(code){
+  let catalogGroups;
+  async function libraryGroups(){
+    if(catalogGroups)return catalogGroups;
     const response=await fetch('/ad-catalog.html');
     if(!response.ok)throw new Error('Film Library unavailable');
     const source=new DOMParser().parseFromString(await response.text(),'text/html');
-    const editionLanguage=code==='zh-Hans'?'Simplified Chinese':new Intl.DisplayNames(['en'],{type:'language',fallback:'none'}).of(code);
     const groups=[...source.querySelectorAll('#catalog-list details[data-industry]')];
     if(!groups.length)throw new Error('Film Library is empty');
+    catalogGroups=groups;
+    return groups;
+  }
+  async function loadLibraryExhibits(code,language){
+    const groups=await libraryGroups();
+    const editionLanguage=language||(code==='zh-Hans'?'Simplified Chinese':new Intl.DisplayNames(['en'],{type:'language',fallback:'none'}).of(code));
     const films=groups.flatMap(group=>{
       const name=group.querySelector('summary').firstChild.textContent.trim().split(' — ')[0];
       const entries=[...group.querySelectorAll('li[data-language]')];
@@ -2984,18 +3095,26 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
         const id=videoId(entry);
         if(!id)return [];
         const label=matches.length>1?name+' · '+new Intl.NumberFormat(code).format(index+1):name;
-        return [{id,originalId,name:label,path:campaignPaths[originalId]}];
+        return [{id,originalId,name:label,path:campaignPaths[originalId],industry:group.dataset.industry}];
       });
     });
     return [...new Map(films.map(movie=>[movie.id,movie])).values()];
   }
-  function openRoom(trigger,slug,libraryFilms){
+  function openRoom(trigger,slug,libraryFilms,selectedAudio){
     opener=trigger;
     room.returnValue='';
     status.textContent='';
     const code=document.documentElement.lang||'en';
     numbers=new Intl.NumberFormat(code);
     exhibits=libraryFilms??buildExhibits(code);
+    const audioLanguage=new Intl.DisplayNames([code],{type:'language'}).of(code)||code;
+    audio.textContent=caption('Audio language')+' · '+(selectedAudio||audioLanguage);
+    room.querySelector('#lookaround-all-editions').href='/ad-catalog.html?view=list&lang='+encodeURIComponent(code);
+    search.value='';
+    browseAudio.value='';
+    industry.replaceChildren(new Option(caption('All industries'),''),...[...new Set(exhibits.map(movie=>movie.industry).filter(Boolean))].sort().map(value=>new Option(caption(value),value)));
+    nextStep.hidden=true;
+    setBrowse(false);
     const index=exhibits.findIndex(movie=>movie.path==='/campaigns/'+slug+'.html');
     yaw=0;offset=Math.max(0,index);pitch=0;
     stopList.replaceChildren(...exhibits.map((movie,index)=>{
@@ -3040,7 +3159,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     openRoom(launch,requestedRoom);
   }
   close.onclick=()=>room.close();
-  room.addEventListener('cancel',event=>{if(screening){event.preventDefault();stopScreening(true)}});
+  room.addEventListener('cancel',event=>{if(!browsePanel.hidden){event.preventDefault();setBrowse(false);browse.focus();}else if(screening){event.preventDefault();stopScreening(true)}});
   room.addEventListener('close',()=>{
     stopScreening();
     if(room.returnValue!=='section'){
@@ -3058,7 +3177,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   left.onclick=()=>turn(-1);
   right.onclick=()=>turn(1);
   room.addEventListener('keydown',event=>{
-    if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.target.matches('video'))return;
+    if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.target.matches('video,input,select'))return;
     if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();turn(event.key==='ArrowLeft'?-1:1)}
   });
   view.addEventListener('pointerdown',event=>{
