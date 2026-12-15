@@ -717,6 +717,7 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 #studio #studio-watch{background:#efca91;color:#201225}
 @media(max-width:740px){#studio .studio-walkthrough{grid-template-columns:minmax(0,1fr)}}
 
+.poster-accessible-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 #agency-partnership{border-block-start:1px solid #ebc78955;margin-block:1.5rem;padding-block:1.1rem}
 #agency-partnership p{max-width:68ch}
 #brief-enquiry-type[hidden]{display:none}
@@ -1247,13 +1248,24 @@ function brief(){
     const index=briefLabelIndexes[key];
     const label=(index===undefined?null:window.muvesaInterfaceText?.(index))||translate(key);
     const field=form.elements.namedItem(key);
-    const shown=field instanceof HTMLSelectElement?field.selectedOptions[0]?.textContent:value;
+    const shown=field instanceof HTMLSelectElement?field.selectedOptions[0]?.textContent:String(value).trim();
     return label+': '+(value?shown:translate('Not specified'));
   });
   return 'MUVESA STUDIOS — '+translate('Project enquiry')+'\n\n'+lines.join('\n');
 }
 function preview(){$('#preview').textContent=brief()}
-form.addEventListener('input',preview);
+const requiredBriefFields=[form.elements.Name,form.elements.Objectives];
+function validateBriefFields(){
+  for(const field of requiredBriefFields){
+    const missing=field.value.length>0&&!field.value.trim();
+    const message=document.documentElement.lang==='te'?'దయచేసి ఈ వివరాన్ని నమోదు చేయండి.':'Please enter a value in this field.';
+    field.setCustomValidity(missing?message:'');
+  }
+}
+form.addEventListener('input',()=>{validateBriefFields();preview()});
+form.addEventListener('change',validateBriefFields);
+document.addEventListener('muvesa:language',validateBriefFields);
+validateBriefFields();
 function setEnquiryType(type){
   const field=form.elements.Enquiry;
   field.value=type;
@@ -1268,7 +1280,7 @@ $('#agency-enquire').onclick=()=>{
 };
 document.addEventListener('muvesa:language',preview);
 preview();
-form.onsubmit=e=>{e.preventDefault();location.href='mailto:rkawidsith@gmail.com?subject='+encodeURIComponent('MUVESA — New campaign enquiry')+'&body='+encodeURIComponent(brief())};$('#wa').onclick=()=>{if(form.reportValidity())window.open('https://wa.me/917353610007?text='+encodeURIComponent(brief()),'_blank','noopener')};$('#save').onclick=()=>{const u=URL.createObjectURL(new Blob([brief()],{type:'text/plain'}));const a=document.createElement('a');a.href=u;a.download='MUVESA-project-brief.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+form.onsubmit=e=>{e.preventDefault();validateBriefFields();if(!form.reportValidity())return;location.href='mailto:rkawidsith@gmail.com?subject='+encodeURIComponent('MUVESA — New campaign enquiry')+'&body='+encodeURIComponent(brief())};$('#wa').onclick=()=>{validateBriefFields();if(form.reportValidity())window.open('https://wa.me/917353610007?text='+encodeURIComponent(brief()),'_blank','noopener')};$('#save').onclick=()=>{const u=URL.createObjectURL(new Blob([brief()],{type:'text/plain'}));const a=document.createElement('a');a.href=u;a.download='MUVESA-project-brief.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 
 $('#copy-brief').onclick=async()=>{
   const status=$('#copy-brief-status');
@@ -1417,7 +1429,14 @@ function filterWork(){
       : (card.dataset.type==='auto'?'':'English'));
     poster.dataset.adLanguage=languageName;
     poster.querySelector('.poster-language').textContent=languageName?' · '+languageName:'';
-    poster.setAttribute('aria-label',title+(languageName&&!title.endsWith(languageName)?' · '+languageName:''));
+    let accessibleTitle=poster.querySelector('.poster-accessible-title');
+    if(!accessibleTitle){
+      accessibleTitle=document.createElement('span');
+      accessibleTitle.className='poster-accessible-title';
+      poster.append(accessibleTitle);
+      poster.removeAttribute('aria-label');
+    }
+    accessibleTitle.textContent=title;
     if(direct)direct.textContent='Watch full ad';
     const campaign=card.querySelector('.campaign-screening-link');
     if(campaign)campaign.href=campaignAddress(originalId,id);
@@ -1808,7 +1827,20 @@ function estimateRender(){
   estimateField('duration').disabled=estimateField('level').disabled=!custom;
   estimateField('currency').textContent=label(custom?'Customized creative investment':'Indicative investment')+' · '+currency;
   estimateField('value').textContent=range?band(range,open):label('Personalized quotation');
-  estimateField('includes').textContent=custom?'Standalone production. Final scope and deliverables are agreed in your quotation.':plan.scope;
+  const scopesTe={
+    pilot:'15–30 సెకన్ల ప్రకటన. సొంత భావన, స్క్రిప్ట్, ఒప్పందంలో ఉంటే వాయిస్‌ఓవర్, లైసెన్స్ పొందిన సంగీతం, ధ్వని రూపకల్పన, ఫుల్ హెచ్‌డీ, ఒక ఫార్మాట్, రెండు సవరణ దశలు.',
+    brand:'30–60 సెకన్ల బ్రాండ్ చిత్రం. స్క్రిప్ట్, స్టోరీబోర్డ్, వాయిస్‌ఓవర్, ధ్వని రూపకల్పన, 16:9 మరియు 9:16 ఫార్మాట్లు, మూడు వరకు సవరణలు. మూల దృశ్యాల నాణ్యత సరిపోతే 4K.',
+    premium:'ప్రధాన ప్రకటన చిత్రం, ప్రచార భావనలు, సంక్షిప్త రూపాలు, పలు ఫార్మాట్లు. అంగీకరించిన పరిధిలో మూడు భాషల వరకు సంచికలు.',
+    global:'అంతర్జాతీయ ప్రధాన ప్రకటన చిత్రం, స్థానిక భాషల్లో వాయిస్‌ఓవర్, సంస్కృతికి తగిన రూపాంతరాలు, స్థానిక ప్రచార సామగ్రి, సంక్షిప్త రూపాలు. మార్కెట్లు, సంచికలు, అందించే పనులను ధర ప్రతిపాదనలో నిర్ణయిస్తాం.',
+    explore:'మీ లక్ష్యాలు, ప్రేక్షకులు, విడుదల ప్రణాళిక గురించి ప్రత్యేక సంప్రదింపులో చర్చించండి.',
+    custom:'మీ అవసరాలకు అనుగుణమైన ప్రత్యేక చిత్ర నిర్మాణం. తుది పని పరిధిని, అందించే ఫైళ్లను ధర ప్రతిపాదనలో నిర్ణయిస్తాం.'
+  };
+  if(planId==='explore'){
+    estimateField('includes').textContent=code==='te'?scopesTe.explore:label(plan.scope);
+  }else{
+    const scope=custom?'Standalone production. Final scope and deliverables are agreed in your quotation.':plan.scope;
+    estimateField('includes').textContent=code==='te'?scopesTe[custom?'custom':planId]:label(scope);
+  }
   estimateField('milestones').textContent=range?['Payment milestones','50% advance','30% first-cut approval','20% final delivery'].map(label).join(' · ')+(range.length===1?' ('+paymentStages(range[0]).map(format).join(' / ')+')':''):'';
   $('#est-goals').querySelectorAll('[data-plan-price]').forEach(label=>{
     const option=estimatePlans[label.dataset.planPrice];
@@ -1829,7 +1861,9 @@ function estimateRender(){
     estimateField('sample-play').hidden=!trigger;
     estimateField('sample-play').onclick=()=>{if(trigger)openScreening(trigger,true)};
   }
-  return [plan.name,estimateField('value').textContent,range?currency:'',planId!=='explore'&&custom?values.duration+' seconds / '+estimateField('level').selectedOptions[0].text:'',planId!=='explore'?values.languages+' language edition(s) / '+values.formats+' format(s)':'',estimateField('industry').value,estimateField('date').value,estimateField('partnership').value].filter(Boolean);
+  return [plan.name,estimateField('value').textContent,range?currency:'',planId!=='explore'&&custom?values.duration+' seconds / '+estimateField('level').selectedOptions[0].text:'',planId!=='explore'?values.languages+' language edition(s) / '+values.formats+' format(s)':'',planId!=='explore'&&values.cutdown?(code==='te'?'సోషల్ మీడియా కోసం సంక్షిప్త రూపం':'Social cutdown selected'):'',
+    planId!=='explore'&&values.review?(code==='te'?'ప్రత్యేక ధర సమీక్ష అవసరం':'Special delivery or licensing review requested'):'',
+    estimateField('industry').value,estimateField('date').value,estimateField('partnership').value].filter(Boolean);
 }
 estimateSection.addEventListener('change',estimateRender);
 document.addEventListener('muvesa:language',estimateRender);
