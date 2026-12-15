@@ -70,16 +70,58 @@ body[data-house="catalog"] #catalog-edition{max-width:100%}
  body[data-house="catalog"] .catalog-center{width:min(100%,440px);margin:0 auto 12px}
  body[data-house="catalog"] .catalog-auditorium{top:-65%}
 }
+/* Keep Cinema 360 within the viewport. List view uses normal page scrolling. */
+body[data-house="catalog"]:has(#catalog-theater:not([hidden])){
+  height:100dvh;display:flex;flex-direction:column;overflow:hidden
+}
+body[data-house="catalog"]:has(#catalog-theater:not([hidden]))>.catalog-header{flex:none;position:relative}
+body[data-house="catalog"] .catalog-header .catalog-close{width:44px;height:44px;padding:0;justify-content:center;font-size:1.5rem;line-height:1}
+.catalog-close-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body[data-house="catalog"]:has(#catalog-theater:not([hidden]))>main{
+  flex:1;min-height:0;display:flex;flex-direction:column;padding:4px 0 max(8px,env(safe-area-inset-bottom))
+}
+body[data-house="catalog"]:has(#catalog-theater:not([hidden]))>main>:is(h1,p){display:none}
+.catalog-filter-panel{border:0;margin-block:3px}
+.catalog-filter-panel>summary{display:inline-flex;align-items:center;min-height:36px;padding:4px 10px;border:1px solid #e2c19b42;border-radius:7px;color:#ffe1b0}
+.catalog-filter-panel>summary::before{content:"+";margin-inline-end:.5em}
+.catalog-filter-panel[open]>summary::before{content:"−"}
+.catalog-filter-panel .catalog-filters{margin:6px 0}
+body[data-house="catalog"]:has(#catalog-theater:not([hidden])) .catalog-toolbar{flex:none;margin:4px 0 6px}
+body[data-house="catalog"] #catalog-theater:not([hidden]){
+  flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:6px
+}
+body[data-house="catalog"] .catalog-projector{flex:1;min-height:0;container-type:size}
+body[data-house="catalog"] .catalog-stage{width:min(90%,820px,165cqh);aspect-ratio:1.8}
+body[data-house="catalog"] .catalog-spotlight-caption{margin:4px auto 6px}
+body[data-house="catalog"] .catalog-theater-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px}
+body[data-house="catalog"] .catalog-theater-tools .catalog-reference{margin:0}
+body[data-house="catalog"] #catalog-film-strip{margin-bottom:4px}
+body[data-house="catalog"] .catalog-arrows{position:static;flex:none;margin:4px auto 0}
+@media(max-height:760px){body[data-house="catalog"] #catalog-film-strip{display:none}}
+@media(max-width:680px){
+ body[data-house="catalog"] .catalog-projector{display:grid;padding:4px 8px}
+ body[data-house="catalog"] .catalog-stage{width:100%;aspect-ratio:auto}
+ body[data-house="catalog"] .catalog-center{width:min(100%,420px,max(120px,calc((100cqh - 97px) * 1.77)));margin:0 auto 4px}
+ body[data-house="catalog"] #catalog-ring{padding-bottom:4px}
+ body[data-house="catalog"] #catalog-ring button{flex-basis:76px;width:76px}
+ body[data-house="catalog"] .catalog-theater-tools{gap:4px}
+}
+@media(max-height:520px){
+ body[data-house="catalog"]:has(#catalog-theater:not([hidden])) #catalog-theater{overflow:auto}
+ body[data-house="catalog"] .catalog-projector{min-height:140px}
+}
 </style></head>
 <body class="screening-house" data-house="catalog">
   <header class="catalog-header">
     <a href="/">MUVESA STUDIOS</a>
     <a href="/languages.html?page=catalog">Languages</a>
-    <a class="catalog-close" id="catalog-close" href="/?resume=portfolio#work"><span data-locale-text>Close</span><span aria-hidden="true">&nbsp;×</span></a>
+    <a class="catalog-close" id="catalog-close" href="/?resume=portfolio#work"><span class="catalog-close-label" data-locale-text>Close</span><span aria-hidden="true">×</span></a>
   </header>
   <main>
     <h1 data-locale-text>Published ads</h1>
     <p>Full-length commercials and their published editions.</p>
+    <details class="catalog-filter-panel">
+      <summary data-locale-text>Search ads</summary>
     <div class="catalog-filters" hidden>
       <label><span data-locale-text>Search ads</span> <input type="search" id="ad-search" placeholder="Campaign, industry, or language"></label>
       <label><span data-locale-text>Industry</span> <select id="ad-industry"><option value="">All industries</option></select></label>
@@ -87,6 +129,7 @@ body[data-house="catalog"] #catalog-edition{max-width:100%}
     </div>
     <button type="button" id="catalog-subtitles" hidden aria-pressed="false">Subtitles</button>
     <button type="button" id="catalog-all-languages" hidden>Browse all languages</button>
+    </details>
     <div class="catalog-toolbar">
     <p id="ad-count" role="status">86 ads and editions</p>
     <div class="catalog-view-switch" hidden>
@@ -106,6 +149,7 @@ body[data-house="catalog"] #catalog-edition{max-width:100%}
       </div>
       <p class="catalog-spotlight-caption"><strong id="catalog-spotlight-title" aria-live="polite"></strong></p>
       <div id="catalog-film-strip" role="group"></div>
+      <div class="catalog-theater-tools">
       <div class="catalog-screen-controls">
         <label><span>Video language</span> <select id="catalog-edition"></select></label>
         <a id="catalog-director" hidden>Campaign case study ↗</a>
@@ -116,6 +160,7 @@ body[data-house="catalog"] #catalog-edition{max-width:100%}
         <output id="catalog-save-status" aria-live="polite"></output>
       </div>
 
+      </div>
       <div class="catalog-arrows">
         <button type="button" id="catalog-previous">← <span>Look left</span></button>
         <span><strong id="catalog-nav-title"></strong><small id="catalog-position"></small></span>
@@ -500,8 +545,10 @@ body[data-house="catalog"] #catalog-edition{max-width:100%}
         }
       });
       editionPicker.addEventListener('change',()=>{edition=editionPicker.value;updateEdition()});
-      theaterView.onclick=()=>{mode='theater';updateView();selectFilm(selected,true);remember()};
-      listView.onclick=()=>{mode='list';updateView();remember()};
+      const filterPanel=search.closest('.catalog-filter-panel');
+      if(mode==='list')filterPanel.open=true;
+      theaterView.onclick=()=>{filterPanel.open=false;mode='theater';updateView();selectFilm(selected,true);remember()};
+      listView.onclick=()=>{filterPanel.open=true;mode='list';updateView();remember()};
       theaterView.closest('.catalog-view-switch').hidden=false;
       edition=savedEdition;
       const allLanguages=get('catalog-all-languages');
