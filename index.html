@@ -1947,7 +1947,7 @@ if(!screeningIds.size){
       if(!room.open)openEditingRoom(link);
     }));
     const entry=new URLSearchParams(location.search);
-    if((location.hash==='#work'||location.hash==='#screening-finder'&&entry.get('gallery')==='open')&&!entry.has('resume')&&!entry.has('cinema')){
+    if((location.hash==='#work'||location.hash==='#screening-finder'&&entry.get('gallery')==='open')&&!entry.has('resume')&&!entry.has('cinema')&&!entry.has('previewClosed')){
       requestAnimationFrame(()=>{if(!room.open)openEditingRoom(expand)});
     }
     closeRoom.onclick=()=>room.close();
@@ -2812,7 +2812,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     const line=header.getBoundingClientRect().height+Math.min(120,innerHeight*.2);
     for(const item of sections){
       const bounds=item.section.getBoundingClientRect();
-      if(bounds.height&&bounds.top<=line&&(!active||bounds.top>=active.top))active={link:item.link,top:bounds.top};
+      if(bounds.height&&bounds.top<=line&&bounds.bottom>line&&(!active||bounds.top>=active.top))active={link:item.link,top:bounds.top};
     }
     links.forEach(link=>{if(link===active?.link)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')});
   }
