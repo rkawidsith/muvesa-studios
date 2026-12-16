@@ -2052,7 +2052,7 @@ function estimateRender(){
   const format=amount=>money.format(amount);
   const code=document.documentElement.lang||'en';
   const label=source=>window.muvesaTranslate?.(source)??source;
-  const band=(values,open)=>values.map(format).join('–')+(open?'+':'');
+  const band=(values,open)=>[...new Set(values)].map(format).join('–')+(open?'+':'');
   $('#est-extras').hidden=planId==='explore';
   estimateField('duration').disabled=estimateField('level').disabled=!custom;
   estimateField('currency').textContent=label(custom?'Customized creative investment':'Indicative investment')+' · '+currency;
@@ -2071,7 +2071,7 @@ function estimateRender(){
     const scope=custom?'Standalone production. Final scope and deliverables are agreed in your quotation.':plan.scope;
     estimateField('includes').textContent=code==='te'?scopesTe[custom?'custom':planId]:label(scope);
   }
-  estimateField('milestones').textContent=range?['Payment milestones','50% advance','30% first-cut approval','20% final delivery'].map(label).join(' · ')+(range.length===1?' ('+paymentStages(range[0]).map(format).join(' / ')+')':''):'';
+  estimateField('milestones').textContent=range?['Payment milestones','50% advance','30% first-cut approval','20% final delivery'].map(label).join(' · ')+(range.every(n=>n===range[0])?' ('+paymentStages(range[0]).map(format).join(' / ')+')':''):'';
   $('#est-goals').querySelectorAll('[data-plan-price]').forEach(label=>{
     const option=estimatePlans[label.dataset.planPrice];
     label.textContent=band(option[currency.toLowerCase()],option.open);
