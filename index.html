@@ -1350,7 +1350,7 @@ body:not(.muvesa-hero-visible) .muvesa-music-toggle{bottom:calc(78px + env(safe-
 </details>
 <p><a href="https://www.youtube.com/" id="film-link" data-interface="34">Watch on YouTube if playback is unavailable ↗</a></p></dialog>
 <script src="/site-locales.js"></script><script src="/budget-copy.js"></script><script src="/estimator.js"></script><script>
-const $=s=>document.querySelector(s), $=s=>Array.from(document.querySelectorAll(s));const menu=$('.menu');menu.addEventListener('click',()=>{const open=$('#nav').classList.toggle('open');menu.setAttribute('aria-expanded',open)});$$('#nav a').forEach(a=>a.addEventListener('click',()=>{$('#nav').classList.remove('open');menu.setAttribute('aria-expanded','false')}));
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));const menu=$('.menu');menu.addEventListener('click',()=>{const open=$('#nav').classList.toggle('open');menu.setAttribute('aria-expanded',open)});$$('#nav a').forEach(a=>a.addEventListener('click',()=>{$('#nav').classList.remove('open');menu.setAttribute('aria-expanded','false')}));
 let ticking=false;function scrollUpdate(){const total=document.documentElement.scrollHeight-innerHeight;document.documentElement.style.setProperty('--progress',(total>0?100*scrollY/total:0)+'%');document.documentElement.style.setProperty('--shift',Math.min(scrollY,700)+'px');ticking=false}addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(scrollUpdate);ticking=true}},{passive:true});scrollUpdate();
 $('#motion').addEventListener('click',()=>{const active=document.body.classList.toggle('motion-off');$('#motion').setAttribute('aria-pressed',active);$('#motion').textContent=active?'Enable motion':'Reduce motion'});
 
