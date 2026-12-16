@@ -144,7 +144,7 @@ body[data-house="preview"]>main{min-height:0;overflow:auto;overscroll-behavior:c
         </label>
       </div>
       <div class="builder-screen">
-        <p class="preview-step">02 · Explore sample films and styles</p><figure class="screen">
+        <p class="preview-step">02 · Select a scene, then press Play</p><figure class="screen">
           <img id="scene-image" src="/media/vorelyxa/hero-still.webp" alt="" width="1280" height="720">
           <a class="screen-play" id="builder-play" href="https://www.youtube.com/watch?v=hrtqJLRfBJ0" aria-label="Watch full ad">▶</a>
           <video id="builder-video" controls playsinline preload="none" hidden></video>
@@ -258,16 +258,6 @@ body[data-house="preview"]>main{min-height:0;overflow:auto;overscroll-behavior:c
     const focusPlay=()=>{resetScreen();play.focus({preventScroll:true})};
     video.addEventListener('ended',focusPlay);
     video.addEventListener('error',focusPlay);
-    play.addEventListener('click',event=>{
-      if(active!=='perfume'||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-      event.preventDefault();
-      video.src='/media/vorelyxa/treatment-'+treatment+'.mp4';
-      play.hidden=true;
-      get('scene-image').hidden=true;
-      video.hidden=false;
-      video.focus({preventScroll:true});
-      video.play().catch(()=>{});
-    });
     function drawScene(){
       const world=worlds[active],scene=world.scenes[selected];
       try{sessionStorage.setItem('muvesa-preview-scene',JSON.stringify({world:active,scene:selected,goal:campaignGoal,treatment}));}catch{}
@@ -281,8 +271,8 @@ body[data-house="preview"]>main{min-height:0;overflow:auto;overscroll-behavior:c
       get('plan-treatment').textContent=translate(direction);
       get('plan-scene').textContent=translate(scene.title);
       get('plan-scope').textContent=translate(plan.scope);
-      play.setAttribute('aria-label',translate(active==='perfume'?'Preview this treatment':'Watch full ad'));
-      play.href='https://www.youtube.com/watch?v='+world.id;
+      play.setAttribute('aria-label',translate(scene.time!==undefined?'Play selected scene':'Watch full ad'));
+      play.href='https://www.youtube.com/watch?v='+world.id+(scene.time!==undefined?'&t='+scene.time+'s':'');
       play.dataset.screeningTitle=world.name;
       get('treatments').hidden=active!=='perfume';
       treatments.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.treatment===treatment)));
@@ -317,7 +307,7 @@ body[data-house="preview"]>main{min-height:0;overflow:auto;overscroll-behavior:c
           const stamp=document.createElement('span');
           stamp.textContent='0:'+String(scene.time).padStart(2,'0');button.append(stamp);
         }
-        button.addEventListener('click',()=>{selected=index;drawScene()});
+        button.addEventListener('click',()=>{selected=index;drawScene();if(scene.time!==undefined)play.click()});
         item.append(button);return item;
       }));
       drawScene();
