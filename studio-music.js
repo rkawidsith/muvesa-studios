@@ -11,7 +11,7 @@
   const music = new Audio();
   music.loop = true;
   music.preload = 'none';
-  music.volume = 0.88;
+  music.volume = 0.28;
 
   const button = document.createElement('button');
   button.type = 'button';
@@ -59,7 +59,7 @@
   let failed = false;
 
   function audioInUse() {
-    const screen = document.querySelector('#screen[open], #studio-showreel[open]');
+    const screen = document.querySelector('#screen[open], #studio-showreel[open], #linked-video-dialog[open]');
     const embedded = document.querySelector('iframe[src*="youtube-nocookie.com/embed/"],iframe[src*="youtube.com/embed/"]');
     const native = [...document.querySelectorAll('video, audio')].some(media =>
       !media.matches('#master-logo, #world-ripple') && !media.paused && !media.ended
@@ -69,7 +69,7 @@
 
   function draw() {
     button.hidden = !introSkipped();
-    const surface = cinema?.open ? cinema : document.body;
+    const surface = [...document.querySelectorAll('dialog[open]')].at(-1) || document.body;
     if (button.parentElement !== surface) surface.append(button);
     button.setAttribute('aria-pressed', String(enabled && !blocked && !failed));
     button.textContent = failed ? '♪ Retry music' : !enabled || blocked ? '♪ Play music'
