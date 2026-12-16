@@ -606,7 +606,6 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   .lookaround-top{padding:6px 12px}
   .lookaround-top p{font-size:.75rem}
   #lookaround .lookaround-map{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;pointer-events:auto}
-  #lookaround .lookaround-map>a{flex:none}
   #lookaround-film-list{flex:none}
   @supports(width:1cqh){
     .lookaround-orbit-stage{width:min(70cqw,470px);height:max(0px,calc(100cqh - 48px));aspect-ratio:auto}
@@ -2899,9 +2898,6 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
 </div>
 <nav class="lookaround-map" aria-label="Cinema destinations">
   <div id="lookaround-film-list"></div>
-  <a href="#studio" id="lookaround-studio">Studio</a>
-  <a href="/campaign-preview.html" id="lookaround-preview">Campaign Preview</a>
-  <a href="#brief" id="lookaround-brief">Project brief</a>
 </nav>
 <div class="lookaround-bar"><button class="btn" id="lookaround-watch" type="button">Watch full ad</button><a id="lookaround-film" href="/campaigns/vorelyxa.html">Open campaign</a><a id="lookaround-treatments" href="/campaigns/vorelyxa.html?from=cinema#three-films">One product, three films ↗</a></div>
 <nav class="lookaround-navigation" aria-label="Cinema navigation">
@@ -2925,9 +2921,6 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const center=document.getElementById('lookaround-center');
   const stopList=document.getElementById('lookaround-film-list');
   const empty=document.getElementById('lookaround-empty');
-  const brief=document.getElementById('lookaround-brief');
-  const previewLink=document.getElementById('lookaround-preview');
-  const studio=document.getElementById('lookaround-studio');
   let yaw=0,pitch=0,offset=0,drag,suppressClick=false,opener=launch;
   const watch=document.getElementById('lookaround-watch');
   const playback=document.getElementById('lookaround-playback');
@@ -3000,7 +2993,11 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       objectives.value=[objectives.value.trim(),reference].filter(Boolean).join('\n\n');
       objectives.dispatchEvent(new Event('input',{bubbles:true}));
     }
-    brief.click();
+    room.close('section');
+    location.hash='brief';
+    const heading=document.querySelector('#brief h2');
+    heading?.setAttribute('tabindex','-1');
+    heading?.focus({preventScroll:true});
   };
   const modulo=(number,total)=>((number%total)+total)%total;
   const activeFace=()=>modulo(Math.round(yaw/90),4);
@@ -3208,9 +3205,6 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       campaign.searchParams.set('edition',movie.id);
       film.href=campaign.href;
     }
-    const preview=languageLink('/campaign-preview.html');
-    preview.searchParams.set('cinema',movie?.path?.split('/').pop().split('.')[0]||'studio');
-    previewLink.href=preview.href;
   }
   function turn(step){
     if(exhibits.length<2)return;
@@ -3375,13 +3369,6 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       destination.focus({preventScroll:true});
     }
   });
-  [brief,studio].forEach(link=>link.addEventListener('click',event=>{
-    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-    room.close('section');
-    const heading=document.querySelector(link.hash+' h2');
-    heading?.setAttribute('tabindex','-1');
-    heading?.focus({preventScroll:true});
-  }));
   left.onclick=()=>turn(-1);
   right.onclick=()=>turn(1);
   room.addEventListener('keydown',event=>{
