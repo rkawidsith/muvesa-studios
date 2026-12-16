@@ -941,6 +941,7 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 (()=>{
   const film=document.getElementById('master-logo'), top=film.closest('#top');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const mobile=matchMedia('(max-width: 780px) and (pointer: coarse)');
   const motionOff=()=>reduced.matches||document.body.classList.contains('motion-off');
   const remember=()=>{try{sessionStorage.setItem('muvesa-opening-seen','1')}catch{}};
   let finished=false, deadline;
@@ -953,7 +954,8 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
     if(!world||!shot){
       document.addEventListener('DOMContentLoaded',()=>{
         const landing=document.getElementById('premiere-world');
-        landing?.scrollIntoView({behavior:'instant',block:'start'});
+        if(mobile.matches){document.documentElement.classList.add('skip-premiere');window.scrollTo({top:0,behavior:'instant'});}
+        else landing?.scrollIntoView({behavior:'instant',block:'start'});
         document.getElementById('world-title')?.focus({preventScroll:true});
       },{once:true});
       return;
@@ -969,7 +971,8 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
       // Continuous background is managed after the opening transition.
     }
     if(atIntro){
-      world.scrollIntoView({behavior:animate?'smooth':'instant',block:'start'});
+      if(mobile.matches){document.documentElement.classList.add('skip-premiere');window.scrollTo({top:0,behavior:'instant'});}
+      else world.scrollIntoView({behavior:animate?'smooth':'instant',block:'start'});
       const entrance=document.getElementById('world-title');
       entrance.focus({preventScroll:true});
     }
@@ -981,7 +984,7 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
     }
     if(motionOff()){film.autoplay=false;arrive(false);return}
     clearTimeout(deadline);
-    deadline=setTimeout(()=>arrive(false),14000);
+    deadline=setTimeout(()=>arrive(false),mobile.matches?6000:14000);
     film.muted=true;
     try{await film.play()}catch{if(!finished)arrive(false);return}
     if(!finished){clearTimeout(deadline);remember();}
@@ -996,7 +999,7 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   window.addEventListener('pageshow',event=>{if(event.persisted){try{if(sessionStorage.getItem('muvesa-opening-seen')==='1'){film.pause();document.documentElement.classList.add('skip-premiere')}}catch{}}});
   playOpening();
 })();
-</script><script src="/site-locales.js"></script><script src="/budget-copy.js"></script><script src="/estimator.js"></script><header><a class="brand" href="#premiere-world"><img alt="MUVESA STUDIOS — Home" src="/media/muvesa-brand-exact.svg"/></a><button aria-controls="nav" aria-expanded="false" class="btn menu">Menu</button><nav id="nav" aria-label="Main navigation"><a href="#campaign-worlds" data-open-cinema>360° Cinema</a><a href="/campaign-preview.html">Campaign Preview</a><a href="#work" data-open-edit-room data-interface="0">Work</a><a href="#studio" data-interface="2">Studio</a><a href="#client-guide" data-interface="51">Services</a><a class="btn" href="#brief" data-interface="3">Start a project</a><label class="site-language"><span data-interface="4">Website language</span><select id="site-language"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option><option value="te" lang="te">తెలుగు</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="ar" lang="ar">العربية</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ta" lang="ta">தமிழ்</option><option value="kn" lang="kn">ಕನ್ನಡ</option><option value="ml" lang="ml">മലയാളം</option></select></label></nav></header><nav id="journey-dock" aria-label="Experience chapters"><a href="#portal">01 Universe</a><a href="#work">02 Cinema</a><a href="#infinite">03 Director</a><a href="#global">04 Global</a><a href="#concierge">05 Concierge</a><a href="#estimate">06 Budget</a><a href="#brief">07 Create</a><button id="journey-full" type="button">Full screen</button></nav><main id="main">
+</script><header><a class="brand" href="#premiere-world"><img alt="MUVESA STUDIOS — Home" src="/media/muvesa-brand-exact.svg"/></a><button aria-controls="nav" aria-expanded="false" class="btn menu">Menu</button><nav id="nav" aria-label="Main navigation"><a href="#campaign-worlds" data-open-cinema>360° Cinema</a><a href="/campaign-preview.html">Campaign Preview</a><a href="#work" data-open-edit-room data-interface="0">Work</a><a href="#studio" data-interface="2">Studio</a><a href="#client-guide" data-interface="51">Services</a><a class="btn" href="#brief" data-interface="3">Start a project</a><label class="site-language"><span data-interface="4">Website language</span><select id="site-language"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option><option value="te" lang="te">తెలుగు</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="ar" lang="ar">العربية</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ta" lang="ta">தமிழ்</option><option value="kn" lang="kn">ಕನ್ನಡ</option><option value="ml" lang="ml">മലയാളം</option></select></label></nav></header><nav id="journey-dock" aria-label="Experience chapters"><a href="#portal">01 Universe</a><a href="#work">02 Cinema</a><a href="#infinite">03 Director</a><a href="#global">04 Global</a><a href="#concierge">05 Concierge</a><a href="#estimate">06 Budget</a><a href="#brief">07 Create</a><button id="journey-full" type="button">Full screen</button></nav><main id="main">
 <section id="premiere-world" aria-labelledby="world-title"><div class="world-picture"><video id="world-ripple" muted playsinline loop preload="none" hidden aria-hidden="true" data-src="/media/muvesa-showreel.mp4?v=5"></video><img src="/media/vorelyxa/hero-still.webp" width="640" height="360" alt="" decoding="async" fetchpriority="high"></div><div class="world-caption"><h1 id="world-title" tabindex="-1">We don’t just create films. We make brands move.</h1><p class="world-service">Premium cinematic advertising. Original creative direction. Global multilingual campaigns.</p><div class="world-actions">
   <button type="button" class="btn world-primary" id="open-showreel">Watch the showreel</button>
   <a class="btn" href="#screening-finder">Find films for your brand</a>
@@ -1306,8 +1309,8 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   <ul id="screen-related-films"></ul>
 </details>
 <p><a href="https://www.youtube.com/" id="film-link" data-interface="34">Watch on YouTube if playback is unavailable ↗</a></p></dialog>
-<script>
-const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));const menu=$('.menu');menu.addEventListener('click',()=>{const open=$('#nav').classList.toggle('open');menu.setAttribute('aria-expanded',open)});$$('#nav a').forEach(a=>a.addEventListener('click',()=>{$('#nav').classList.remove('open');menu.setAttribute('aria-expanded','false')}));
+<script src="/site-locales.js"></script><script src="/budget-copy.js"></script><script src="/estimator.js"></script><script>
+const $=s=>document.querySelector(s), $=s=>Array.from(document.querySelectorAll(s));const menu=$('.menu');menu.addEventListener('click',()=>{const open=$('#nav').classList.toggle('open');menu.setAttribute('aria-expanded',open)});$$('#nav a').forEach(a=>a.addEventListener('click',()=>{$('#nav').classList.remove('open');menu.setAttribute('aria-expanded','false')}));
 let ticking=false;function scrollUpdate(){const total=document.documentElement.scrollHeight-innerHeight;document.documentElement.style.setProperty('--progress',(total>0?100*scrollY/total:0)+'%');document.documentElement.style.setProperty('--shift',Math.min(scrollY,700)+'px');ticking=false}addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(scrollUpdate);ticking=true}},{passive:true});scrollUpdate();
 $('#motion').addEventListener('click',()=>{const active=document.body.classList.toggle('motion-off');$('#motion').setAttribute('aria-pressed',active);$('#motion').textContent=active?'Enable motion':'Reduce motion'});
 
