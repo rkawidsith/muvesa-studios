@@ -209,7 +209,20 @@ body[data-house="catalog"] #catalog-nav-title{position:static;width:auto;height:
   <div class="catalog-cinema-auditorium" aria-hidden="true">
     <div class="catalog-cinema-gallery-ring catalog-cinema-gallery-ring-top"></div>
   </div>
-  <main>
+  <main><section id="channel-library" aria-labelledby="channel-library-title" style="margin:24px 0;padding:20px;border:1px solid #d8ae7a80;border-radius:12px;background:#17101e">
+<h2 id="channel-library-title">Complete YouTube library</h2><p id="channel-status" role="status">Loading published films…</p>
+<label for="channel-language">Audio language</label> <select id="channel-language"><option value="">All languages</option></select>
+<label for="channel-search">Find a film</label> <input id="channel-search" type="search" placeholder="Search titles">
+<div id="channel-films" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin-top:16px"></div>
+<p><a href="https://www.youtube.com/@MuvesaStudios/videos" target="_blank" rel="noopener">View channel on YouTube</a></p></section>
+<script>
+(()=>{const grid=document.getElementById('channel-films'),status=document.getElementById('channel-status'),lang=document.getElementById('channel-language'),search=document.getElementById('channel-search');let videos=[];
+function name(code){if(!code)return 'Audio language not specified';try{return new Intl.DisplayNames([document.documentElement.lang||'en'],{type:'language'}).of(code)||code}catch{return code}}
+function render(){const q=search.value.trim().toLowerCase();const found=videos.filter(v=>(!lang.value||(v.language||'unknown')===lang.value)&&v.title.toLowerCase().includes(q));grid.replaceChildren();for(const v of found){const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+v.id;a.dataset.screeningTitle=v.title;a.style.cssText='display:block;border:1px solid #d8ae7a55;border-radius:8px;overflow:hidden;text-decoration:none;color:inherit';if(!v.embeddable)a.setAttribute('data-external-video','');const img=document.createElement('img');img.src=v.thumbnail||'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';img.alt='';img.loading='lazy';img.style.cssText='display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#000';const title=document.createElement('span');title.style.cssText='display:block;padding:8px';title.textContent=v.title+' · '+name(v.language);a.append(img,title);grid.append(a)}status.textContent=found.length+' published films in this view';}
+lang.addEventListener('change',render);search.addEventListener('input',render);
+fetch('/api/channel-videos').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{videos=d.videos;for(const code of [...new Set(videos.map(v=>v.language||'unknown'))].sort()){const o=document.createElement('option');o.value=code;o.textContent=name(code==='unknown'?null:code);lang.append(o)}render()}).catch(()=>{status.textContent='Live channel catalogue is temporarily unavailable. The existing curated catalogue remains available.'});
+})();
+</script>
     <h1 data-locale-text>Published ads</h1>
     <p>Full-length commercials and their published editions.</p>
     <details class="catalog-filter-panel">
