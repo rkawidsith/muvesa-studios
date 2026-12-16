@@ -767,7 +767,8 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   document.getElementById('opening-skip').addEventListener('click',()=>arrive(false));
   film.addEventListener('ended',()=>arrive(true));
   film.addEventListener('error',()=>{if(!document.documentElement.classList.contains('skip-premiere'))arrive(false)});
-  film.addEventListener('click',()=>{if(!finished&&film.muted&&!film.paused)film.muted=false});
+  film.defaultMuted=true;
+  film.addEventListener('volumechange',()=>{if(!film.muted)film.muted=true});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!finished&&top.getBoundingClientRect().height)arrive(false)});
   window.addEventListener('pageshow',event=>{if(event.persisted){try{if(sessionStorage.getItem('muvesa-opening-seen')==='1'){film.pause();document.documentElement.classList.add('skip-premiere')}}catch{}}});
   playOpening();
@@ -2977,4 +2978,4 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   });
 })();
 </script>
-<script src="/studio-music.js?v=2" defer></script><script src="/video-links.js" defer></script></body></html>
+<script src="/studio-music.js?v=3" defer></script><script src="/video-links.js" defer></script></body></html>
