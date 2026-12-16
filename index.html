@@ -996,29 +996,9 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   <a class="world-enter" id="dubbed-entry" href="#dubbed-videos" hidden>Dubbed videos</a>
   <a class="world-enter" href="/campaigns/vorelyxa.html#campaign-case-study">Featured film · VORELYXA</a>
 </div></div></section><dialog id="studio-showreel" aria-labelledby="studio-showreel-title">
-      <div class="showreel-head"><h2 id="studio-showreel-title">MUVESA Studios showreel</h2><button class="btn" id="close-showreel" type="button" autofocus>Close</button></div>
+      <div class="showreel-head"><h2 id="studio-showreel-title">MUVESA Studios showreel</h2><button class="btn" id="close-showreel" type="button" translate="no" autofocus>Close</button></div>
       <video controls playsinline preload="none" poster="/media/vorelyxa/hero-still.webp" aria-label="MUVESA Studios showreel"></video>
-      <div class="showreel-links">
-        <a class="btn world-primary" href="#estimate" data-showreel-brief data-quote-entry>Get a quote for my ad</a>
-        <a href="/campaigns/vorelyxa.html#campaign-case-study">VORELYXA</a>
-        <a href="/campaigns/aelorya.html#campaign-case-study">AELORYA</a>
-        <a href="/campaigns/lyum.html#campaign-case-study">LYUM</a>
-      </div>
-      <details class="showreel-library" id="showreel-library">
-        <summary>Published ads</summary>
-        <div id="showreel-catalog"></div>
-        <a href="/ad-catalog.html">Browse all films ↗</a>
-      </details>
-      <div class="showreel-links">
-        <span>Movie trailers</span>
-        <a href="https://www.youtube.com/watch?v=cUdLGUk5lJE" target="_blank" rel="noopener">The Lost Hour · MUVESA Studios ↗</a>
-        <a href="https://www.youtube.com/watch?v=sXIb5Q65QZY" target="_blank" rel="noopener">The Imprint · Hollywood Short Films ↗</a>
-      </div>
-      <div class="showreel-links">
-        <a href="https://www.youtube.com/@MuvesaStudios/videos" target="_blank" rel="noopener">MUVESA Studios on YouTube ↗</a>
-        <a href="https://www.youtube.com/@HollywoodShortFilmsOfficialRK/videos" target="_blank" rel="noopener">Hollywood Short Films on YouTube ↗</a>
-      </div>
-    </dialog><section class="chapter" id="dubbed-videos" aria-labelledby="dubbed-title" hidden>
+          </dialog><section class="chapter" id="dubbed-videos" aria-labelledby="dubbed-title" hidden>
   <h2 id="dubbed-title">Dubbed videos</h2>
   <p id="dubbed-language"></p>
   <ul id="dubbed-list"></ul>
@@ -3447,50 +3427,9 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const reel = document.getElementById('studio-showreel');
   const launch = document.getElementById('open-showreel');
   const video = reel.querySelector('video');
-  let openingBrief=false;
-  const library=reel.querySelector('#showreel-library');
-  const catalog=reel.querySelector('#showreel-catalog');
-  let catalogLoaded=false;
-  library.addEventListener('toggle',async()=>{
-    if(!library.open||catalogLoaded)return;
-    catalogLoaded=true;
-    try{
-      const response=await fetch('/ad-catalog.html');
-      if(!response.ok)throw new Error('Catalog unavailable');
-      const source=new DOMParser().parseFromString(await response.text(),'text/html');
-      const groups=Array.from(source.querySelectorAll('details[data-industry]'),group=>{
-        const result=document.createElement('details');
-        const title=document.createElement('summary');
-        title.textContent=group.querySelector('summary').firstChild.textContent.trim();
-        const list=document.createElement('ul');
-        group.querySelectorAll('li[data-language]').forEach(edition=>{
-          const link=edition.querySelector('a[href]');
-          if(!link)return;
-          const url=new URL(link.getAttribute('href'),location.origin);
-          if(url.origin!=='https://www.youtube.com'||url.pathname!=='/watch'||!/^[\w-]{11}$/.test(url.searchParams.get('v')||''))return;
-          const item=document.createElement('li');
-          const watch=document.createElement('a');
-          watch.href=url.href;
-          watch.textContent=link.textContent.trim();
-          if(edition.dataset.kind==='Dubbed')watch.textContent=watch.textContent.replace(/\s*↗$/,'')+' · Dubbed ↗';
-          watch.target='_blank';
-          watch.rel='noopener';
-          item.append(watch);
-          list.append(item);
-        });
-        result.append(title,list);
-        return result;
-      });
-      catalog.replaceChildren(...groups);
-    }catch{
-      catalogLoaded=false;
-    }
-  });
-  reel.addEventListener('click',event=>{
-    if(event.target.closest('a[href^="https://www.youtube.com/"]'))video.pause();
-  });
+  const close = document.getElementById('close-showreel');
   launch.addEventListener('click', () => {
-    openingBrief=false;
+    if (reel.open) return;
     reel.showModal();
     if (!video.getAttribute('src')) video.src = '/media/muvesa-showreel.mp4?v=5';
     video.currentTime = 0;
@@ -3498,17 +3437,10 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     video.volume = 1;
     video.play().catch(() => {});
   });
-  document.getElementById('close-showreel').addEventListener('click', () => reel.close());
-  reel.querySelector('[data-showreel-brief]').addEventListener('click',event=>{
-    event.preventDefault();
-    openingBrief=true;
-    reel.close();
-    location.hash=event.currentTarget.hash;
-    document.querySelector('#estimate-heading').focus({preventScroll:true});
-  });
+  close.addEventListener('click', () => reel.close());
   reel.addEventListener('close', () => {
     video.pause();
-    if(!openingBrief) launch.focus({preventScroll:true});
+    launch.focus({preventScroll:true});
   });
 })();
 </script>
@@ -3548,4 +3480,12 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
  draw();queue();
  const reel=document.querySelector('#studio-showreel video');if(reel){const retry=document.createElement('button');retry.type='button';retry.className='btn reel-error';retry.hidden=true;retry.textContent='↻';retry.title='Retry video';retry.setAttribute('aria-label','Retry video');reel.after(retry);reel.addEventListener('error',()=>{retry.hidden=false});reel.addEventListener('playing',()=>{retry.hidden=true});retry.addEventListener('click',()=>{reel.load();reel.play().catch(()=>{retry.hidden=false})})}
 })();
-</script></body></html>
+</script><style id="showreel-centered-screen-v1">
+#studio-showreel[open]{--reel-inset:clamp(12px,3vw,34px);--reel-headroom:clamp(76px,12dvh,108px);display:grid!important;grid-template:1fr / minmax(0,1fr);place-items:center;box-sizing:border-box;padding:var(--reel-headroom) var(--reel-inset)!important;overflow:hidden!important;gap:0!important}
+#studio-showreel[open]>.showreel-head{position:absolute;inset:0 0 auto;z-index:5;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:var(--reel-inset);margin:0;width:100%;background:linear-gradient(#09050de8,transparent)}
+#studio-showreel[open]>.showreel-head h2{margin:0;min-width:0;font-size:clamp(1rem,2.3vw,1.5rem);line-height:1.25}
+#studio-showreel[open]>video{display:block;grid-area:1/1;align-self:center;justify-self:center;width:min(100%,calc((100dvh - 2 * var(--reel-headroom)) * 16 / 9))!important;max-width:100%!important;max-height:none!important;height:auto!important;aspect-ratio:16/9!important;object-fit:contain!important;margin:0!important;box-sizing:border-box;background:#000}
+#studio-showreel[open]>.reel-error:not([hidden]){position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:6}
+@media(max-width:650px){#studio-showreel[open]{--reel-inset:12px;--reel-headroom:76px}}
+@media(max-height:420px) and (orientation:landscape){#studio-showreel[open]{--reel-inset:8px;--reel-headroom:60px}#studio-showreel[open]>.showreel-head{padding:6px 12px}}
+</style></body></html>
