@@ -2,7 +2,8 @@
 
 <html lang="en"><head><link rel="preload" as="video" href="/media/muvesa-intro-fast.mp4" media="(max-width: 780px), (pointer: coarse)"><script>
 try{
-  if((location.hash&&location.hash!=='#top')||new URLSearchParams(location.search).has('reference')){
+  const params=new URLSearchParams(location.search);
+  if(params.has('previewClosed')||params.has('resume')||params.has('cinema')||(location.hash&&location.hash!=='#top')||params.has('reference')){
     document.documentElement.classList.add('skip-premiere');
   }
 }catch{}
@@ -1008,7 +1009,8 @@ body:not(.muvesa-hero-visible) .muvesa-music-toggle{bottom:calc(78px + env(safe-
     },2500);
   }
   async function playOpening(){
-    if(finished||document.documentElement.classList.contains('skip-premiere'))return;
+    if(finished)return;
+    if(document.documentElement.classList.contains('skip-premiere')){finished=true;film.pause();top.inert=true;top.hidden=true;return;}
     if(motionOff()){arrive(false);return}
     const attempt=++requestId;
     film.muted=true;
