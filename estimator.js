@@ -1,10 +1,10 @@
 (function (root) {
   'use strict';
   const plans = {
-    pilot: {name:'LAUNCH', usd:[1000,1000], inr:[90000,90000], formats:1, languages:1, scope:'Up to 60-second standard commercial, original concept and script, voiceover where scoped, licensed music, sound design, Full HD, one format and two revision rounds.'},
-    brand: {name:'ELEVATE', usd:[2500,2500], inr:[225000,225000], formats:2, languages:1, scope:'Up to 60-second premium brand film, script and storyboard, premium voiceover, sound design, 16:9 and 9:16, two revision rounds and 4K where source quality supports it.'},
-    premium: {name:'DOMINATE', usd:[5000,5000], inr:[450000,450000], open:true, formats:2, languages:3, scope:'Hero film, campaign concepts, cutdowns, multiple formats and up to three language editions, subject to agreed scope.'},
-    global: {name:'GLOBAL', usd:[10000,10000], inr:[900000,900000], open:true, formats:2, languages:1, scope:'International hero film, native voiceovers, cultural adaptation, localized assets and cutdowns. Markets, editions and deliverables are agreed in the quote.'},
+    pilot: {name:'LAUNCH', usd:[1000], inr:[90000], formats:1, languages:1, scope:'Up to 60-second standard commercial, original concept and script, voiceover where scoped, licensed music, sound design, Full HD, one format and two revision rounds.'},
+    brand: {name:'ELEVATE', usd:[2500], inr:[225000], formats:2, languages:1, scope:'Up to 60-second premium brand film, script and storyboard, premium voiceover, sound design, 16:9 and 9:16, two revision rounds and 4K where source quality supports it.'},
+    premium: {name:'DOMINATE', usd:[5000], inr:[450000], open:true, formats:2, languages:3, scope:'Hero film, campaign concepts, cutdowns, multiple formats and up to three language editions, subject to agreed scope.'},
+    global: {name:'GLOBAL', usd:[10000], inr:[900000], open:true, formats:2, languages:1, scope:'International hero film, native voiceovers, cultural adaptation, localized assets and cutdowns. Markets, editions and deliverables are agreed in the quote.'},
     explore: {name:'EXPLORE', scope:'Discuss your objectives, audience and launch plans in a personalized creative consultation.'}
   };
   const standalone = {
