@@ -912,15 +912,15 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
     <div class="estimate-intro">
       <h2 id="estimate-heading" tabindex="-1">What will my ad cost?</h2>
       <p class="lead">Choose what you want to make. You can ask for a quote even if you’re still exploring.</p>
-      <p class="quiet">Planning estimates in USD. No payment or commitment required.</p>
+      <p class="lead"><strong>Premium cinematic commercials · 60 seconds · From US$2,500</strong></p><p class="quiet">Planning estimates in USD. No payment or commitment required.</p>
       <p class="estimate-reference" id="estimate-reference" hidden><strong>Campaign reference</strong><br><span></span></p>
     </div>
     <fieldset id="est-goals">
       <legend>What are you looking for?</legend>
       <div class="estimate-goal-grid">
-        <label><input type="radio" name="estimate-goal" value="pilot"><span>A short ad to test an idea</span><small data-plan-price="pilot">$1,500–$2,000</small></label>
-        <label><input type="radio" name="estimate-goal" value="brand" checked><span>An ad to launch or promote my brand</span><small data-plan-price="brand">$2,500–$3,500</small></label>
-        <label><input type="radio" name="estimate-goal" value="premium"><span>A campaign across several channels</span><small data-plan-price="premium">$4,000–$6,000</small></label>
+        <label><input type="radio" name="estimate-goal" value="pilot"><span>A short ad to test an idea</span><small data-plan-price="pilot">$750–$1,000</small></label>
+        <label><input type="radio" name="estimate-goal" value="brand" checked><span>An ad to launch or promote my brand</span><small data-plan-price="brand">$1,000–$1,500</small></label>
+        <label><input type="radio" name="estimate-goal" value="premium"><span>A campaign across several channels</span><small data-plan-price="premium">$2,500–$5,000</small></label>
         <label class="estimate-explore"><input type="radio" name="estimate-goal" value="explore"><span>I’m still exploring</span></label>
       </div>
     </fieldset>
@@ -932,7 +932,7 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
     <div class="estimate">
       <div class="eyebrow">Estimated production budget · USD</div>
       <div aria-live="polite">
-        <output id="estimate-value" tabindex="-1">$2,500–$3,500</output>
+        <output id="estimate-value" tabindex="-1">$1,000–$1,500</output>
         <p id="estimate-includes">One 30-second brand film with script, storyboard, editing, sound design and two revision rounds.</p>
         <p class="quiet"><strong id="estimate-example-label">Example</strong><br><span id="estimate-example">A 30-second fragrance launch film for your website and YouTube.</span></p>
       </div>
@@ -1723,9 +1723,9 @@ $('#screening-copy').onclick=async()=>{
   drawStudio();
 })();
 const estimatePlans={
-  pilot:{price:[1500,2000],includes:'One 15-second ad for one product, with one concept and one revision round.',example:'A 15-second skincare ad to test one product benefit on Instagram.'},
-  brand:{price:[2500,3500],includes:'One 30-second brand film with script, storyboard, editing, sound design and two revision rounds.',example:'A 30-second fragrance launch film for your website and YouTube.'},
-  premium:{price:[4000,6000],includes:'A 30–60-second hero film. We’ll scope the versions and channels with you.',example:'A 45-second resort film for your website, with shorter edits scoped for Instagram and YouTube.'},
+  pilot:{price:[750,1000],includes:'One 15-second ad for one product, with one concept and one revision round.',example:'A 15-second skincare ad to test one product benefit on Instagram.'},
+  brand:{price:[1000,1500],includes:'One 30-second brand film with script, storyboard, editing, sound design and two revision rounds.',example:'A 30-second fragrance launch film for your website and YouTube.'},
+  premium:{price:[2500,5000],includes:'A 30–60-second hero film. We’ll scope the versions and channels with you.',example:'A 45-second resort film for your website, with shorter edits scoped for Instagram and YouTube.'},
   explore:{includes:'Tell us what you have in mind. You can request a quote without choosing a package.',example:'You have a new product and want help deciding the ad length, format and launch channels.'}
 };
 const estimateSamples={
