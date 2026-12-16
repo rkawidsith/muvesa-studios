@@ -453,6 +453,11 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 .lookaround-navigation strong{text-align:center;font-size:clamp(.72rem,2.7vw,.95rem);overflow-wrap:anywhere;color:#fff0d7}
 #lookaround-left,#lookaround-right{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:46px;padding:3px 5px;background:#f6dba9;color:#1b1022;border:1px solid #fff0cc;border-radius:6px;font-size:clamp(.72rem,2.5vw,.91rem);line-height:1.15;white-space:normal}
 .lookaround-navigation [aria-hidden]{font-size:1.2rem;flex:none}
+@media(min-width:980px){
+  body #lookaround[open]:not([data-playing]) .lookaround-controls{
+    padding-bottom:max(14px,env(safe-area-inset-bottom));
+  }
+}
 #lookaround[open] .muvesa-music-toggle{top:clamp(70px,10vh,106px);bottom:auto}
 #lookaround-playback{position:absolute;z-index:2;transform-origin:top left;overflow:hidden;background:#000;border:1px solid #ebc789a0;box-shadow:0 12px 42px #000b}
 #lookaround-playback[hidden]{display:none}
