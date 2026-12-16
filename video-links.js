@@ -100,6 +100,7 @@
 
   function returnToGallery(frame, thumbnail) {
     if (!dialog.open || !frame.isConnected) return;
+    try { const full=document.fullscreenElement||document.webkitFullscreenElement; if(full&&(full===frame||full.contains(frame))){const exit=document.exitFullscreen||document.webkitExitFullscreen;exit?.call(document)?.catch?.(()=>{});} if(frame.webkitDisplayingFullscreen)frame.webkitExitFullscreen?.(); } catch {}
     animation?.cancel();
     if (thumbnail) {
       dialog.dataset.returning = '';
