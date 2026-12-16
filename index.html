@@ -435,8 +435,6 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 .lookaround-bar{inset:auto 0 0;justify-content:center;text-align:center;background:linear-gradient(transparent,#09050dec)}
 .lookaround-bar div{min-width:10ch}.lookaround-bar strong,.lookaround-bar a{display:block}.lookaround-bar a{color:#ffdc9e;padding:5px}.lookaround-bar a[hidden]{display:none}
 .lookaround-top button,.lookaround-bar button{min-height:44px;min-width:44px;border-color:#efd79990;color:#ffe1b0;background:#150c20}
-#lookaround-film,#lookaround-treatments{min-height:44px;align-content:center}
-#lookaround-treatments[hidden]{display:none}
 @media(max-width:620px){
   .lookaround-top{padding:12px;gap:8px;align-items:flex-start}
   .lookaround-top p{font-size:.85rem;max-width:26ch}
@@ -2899,7 +2897,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
 <nav class="lookaround-map" aria-label="Cinema destinations">
   <div id="lookaround-film-list"></div>
 </nav>
-<div class="lookaround-bar"><button class="btn" id="lookaround-watch" type="button">Watch full ad</button><a id="lookaround-film" href="/campaigns/vorelyxa.html">Open campaign</a><a id="lookaround-treatments" href="/campaigns/vorelyxa.html?from=cinema#three-films">One product, three films ↗</a></div>
+<div class="lookaround-bar"><button class="btn" id="lookaround-watch" type="button">Watch full ad</button></div>
 <nav class="lookaround-navigation" aria-label="Cinema navigation">
   <button class="btn" id="lookaround-left" type="button"><span aria-hidden="true">←</span><span dir="auto">Look left</span></button>
   <strong dir="auto" aria-live="polite"><span id="lookaround-name">VORELYXA</span><span id="lookaround-position" hidden></span></strong>
@@ -2909,7 +2907,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
 (()=>{
   const room=document.getElementById('lookaround'), launch=document.getElementById('lookaround-open');
   if(!room.showModal||!CSS.supports('transform-style','preserve-3d'))return;
-  const view=document.getElementById('lookaround-view'), film=document.getElementById('lookaround-film');
+  const view=document.getElementById('lookaround-view');
   const left=document.getElementById('lookaround-left'), right=document.getElementById('lookaround-right');
   const close=document.getElementById('lookaround-close'), title=document.getElementById('lookaround-name');
   const position=document.getElementById('lookaround-position');
@@ -3196,15 +3194,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     }
     if(title.textContent!==name)title.textContent=name;
     left.disabled=right.disabled=exhibits.length<2;
-    film.hidden=!movie?.path;
     watch.hidden=!movie;
-    document.getElementById('lookaround-treatments').hidden=movie?.path!==campaignPaths.hrtqJLRfBJ0;
-    if(movie?.path){
-      const campaign=languageLink(movie.path);
-      campaign.searchParams.set('from','cinema');
-      campaign.searchParams.set('edition',movie.id);
-      film.href=campaign.href;
-    }
   }
   function turn(step){
     if(exhibits.length<2)return;
