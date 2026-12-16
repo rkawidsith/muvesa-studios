@@ -123,7 +123,7 @@ body[data-house="preview"]>main{min-height:0;overflow:auto;overscroll-behavior:c
 </style>
 <style id="cinema-master-preview">body[data-house="preview"]{background:radial-gradient(ellipse at 50% 38%,#39273f 0%,#1a1025 43%,#100916 75%)!important;color:#fff3e9;min-height:100dvh}body[data-house="preview"] .builder{background:transparent;border-color:#ebc78950;box-shadow:none}body[data-house="preview"] .screen{border:1px solid #ebc789a0;box-shadow:0 12px 42px #000b}body[data-house="preview"] #builder-close{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:14px 26px;border-radius:999px;background:#160f20;color:#f5dfb7;border:1px solid #a78e6d;font:400 16px/1.5 Arial,sans-serif;text-decoration:none}body[data-house="preview"] #builder-close:is(:hover,:active,:focus-visible){background:#e7bd6b;color:#151019;border-color:#e7bd6b}@media(max-width:650px){body[data-house="preview"] #builder-close{min-height:44px;padding:8px 18px}}</style></head>
 <body class="screening-house" data-house="preview">
-  <header><a href="/">MUVESA STUDIOS</a><a href="/#work">Portfolio</a><a id="preview-cinema" href="/?cinema=vorelyxa#campaign-worlds">← 360° cinema</a><a href="/languages.html?page=preview">Languages</a><a id="builder-close" href="/#top">Close</a></header>
+  <header><a href="/">MUVESA STUDIOS</a><a href="/#work">Portfolio</a><a id="preview-cinema" href="/?cinema=vorelyxa#campaign-worlds">← 360° cinema</a><a href="/languages.html?page=preview">Languages</a><a id="builder-close" href="/?previewClosed=1#top">Close</a></header>
   <main>
     <section class="builder" aria-labelledby="builder-title">
       <div class="builder-controls">
@@ -229,7 +229,7 @@ body[data-house="preview"]>main{min-height:0;overflow:auto;overscroll-behavior:c
       }
     };
     let active='perfume',selected=0,treatment='luxurious',campaignGoal;
-    get('builder-close').href='/?lang='+encodeURIComponent(code)+'#top';
+    get('builder-close').href='/?previewClosed=1&lang='+encodeURIComponent(code)+'#top';
     try{
       const last=JSON.parse(sessionStorage.getItem('muvesa-preview-scene')||'null');
       if(last&&Object.hasOwn(worlds,last.world)&&Number.isInteger(last.scene)&&worlds[last.world].scenes[last.scene]){
