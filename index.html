@@ -537,6 +537,7 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 
 .lookaround-orbit-layout{position:absolute;inset:var(--cinema-top,8%) 0 var(--cinema-bottom,24%);display:grid;place-items:center;container-type:size;z-index:1;pointer-events:none}
 .lookaround-orbit-stage{
+  top:clamp(5px,1.6dvh,16px);
   position:relative;width:min(115dvh,calc(100vw - 76px),1080px);aspect-ratio:1.85;
   isolation:isolate;
 }
