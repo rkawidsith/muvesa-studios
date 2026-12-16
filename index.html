@@ -2779,7 +2779,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     render(manual);
   });
   country.addEventListener('change',()=>{
-    if(!manual)render(marketLanguages[country.value]||browser);
+    // Market selection does not change the interface language.
   });
   if(Object.hasOwn(translations,requestedLanguage)){
     manual=requestedLanguage;
@@ -2787,7 +2787,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       try{localStorage.setItem('muvesa-interface-language',manual)}catch{}
     }
   }
-  render((requestedLanguage&&Object.hasOwn(translations,requestedLanguage)?requestedLanguage:null)||portfolioReturn?.language||manual||browser);
+  render((requestedLanguage&&Object.hasOwn(translations,requestedLanguage)?requestedLanguage:null)||'en');
   restorePortfolio();
 })();
 </script><script>if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}),{once:true});</script><script>
