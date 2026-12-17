@@ -2801,6 +2801,8 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
   const marketCodes={Vietnam:'VN',Poland:'PL',Bangladesh:'BD',Netherlands:'NL','Argentina':'AR','Belgium':'BE','Brazil':'BR','Canada':'CA','Chile':'CL','Colombia':'CO','Cyprus':'CY','Egypt':'EG','France':'FR','Greece':'GR','India':'IN','Iran':'IR','Israel':'IL','Italy':'IT','Mexico':'MX','Peru':'PE','Portugal':'PT','Saudi Arabia':'SA','Singapore':'SG','Spain':'ES','Sri Lanka':'LK','Switzerland':'CH','Türkiye':'TR','United Arab Emirates':'AE'};
   const videoCodes={Vietnamese:'vi',Polish:'pl',Bengali:'bn',Dutch:'nl',English:'en',Hindi:'hi',Telugu:'te',Tamil:'ta',Kannada:'kn',Malayalam:'ml',Spanish:'es',French:'fr',Arabic:'ar',Portuguese:'pt',Italian:'it',Marathi:'mr',Hebrew:'he',Persian:'fa',Turkish:'tr',Greek:'el'};
     const clientCopy={
+      kn:['ನಾವು ಕೇವಲ ಚಿತ್ರಗಳನ್ನು ನಿರ್ಮಿಸುವುದಿಲ್ಲ. ನಿಮ್ಮ ಬ್ರ್ಯಾಂಡ್‌ಗೆ ಚಲನೆ ನೀಡುತ್ತೇವೆ.','ಪ್ರೀಮಿಯಂ ಸಿನಿಮೀಯ ಜಾಹೀರಾತುಗಳು. ಮೂಲ ಸೃಜನಾತ್ಮಕ ನಿರ್ದೇಶನ. ಜಾಗತಿಕ ಬಹುಭಾಷಾ ಅಭಿಯಾನಗಳು.','ಸೃಜನಾತ್ಮಕ ಪಾಲುದಾರಿಕೆಯ ಕುರಿತು ಚರ್ಚಿಸಿ','ಏಜೆನ್ಸಿ ಪಾಲುದಾರಿಕೆ','ವಿಮಾನಯಾನ ಮತ್ತು ಪ್ರಯಾಣ'],
+      ml:['ഞങ്ങൾ സിനിമകൾ മാത്രമല്ല നിർമ്മിക്കുന്നത്. നിങ്ങളുടെ ബ്രാൻഡുകൾക്ക് ചലനം നൽകുന്നു.','പ്രീമിയം സിനിമാറ്റിക് പരസ്യങ്ങൾ. മൗലിക സൃഷ്ടിപരമായ സംവിധാനം. ആഗോള ബഹുഭാഷാ പ്രചാരണങ്ങൾ.','സൃഷ്ടിപരമായ പങ്കാളിത്തത്തെക്കുറിച്ച് ചർച്ച ചെയ്യൂ','ഏജൻസി പങ്കാളിത്തം','വ്യോമയാനവും യാത്രയും'],
       te:['మేం చిత్రాలు రూపొందిస్తాం. మీ బ్రాండ్‌కు జీవం పోస్తాం.','ప్రీమియం సినిమాటిక్ ప్రకటనలు. సొంత సృజనాత్మక దర్శకత్వం. అంతర్జాతీయ బహుభాషా ప్రచారాలు.','సృజనాత్మక భాగస్వామ్యం గురించి చర్చించండి','ఏజెన్సీ భాగస్వామ్యం','విమానయానం, ప్రయాణం'],
       ta:['திரைப்படங்களை உருவாக்குகிறோம். உங்கள் பிராண்டுக்கு உயிரூட்டுகிறோம்.','உயர்தரத் திரை விளம்பரங்கள். அசல் படைப்பாக்க இயக்கம். உலகளாவிய பன்மொழிப் பிரசாரங்கள்.','படைப்பாக்கக் கூட்டாண்மை பற்றிப் பேசுங்கள்','விளம்பர முகமை கூட்டாண்மை','விமானப் போக்குவரத்தும் பயணமும்'],
       hi:['हम फ़िल्में बनाते हैं। आपके ब्रांड को नई गति देते हैं।','प्रीमियम सिनेमाई विज्ञापन। मौलिक रचनात्मक निर्देशन। वैश्विक बहुभाषी अभियान।','रचनात्मक साझेदारी पर बात करें','एजेंसी साझेदारी','विमानन और यात्रा'],
@@ -2818,6 +2820,9 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
       const clientWords=Object.fromEntries((clientCopy[code]||[]).map((value,index)=>[keys[index],value]));
       words={...words,...clientWords};
       render(code,words);
+      const heroTitle=document.getElementById('world-title'),heroService=document.querySelector('.world-service');
+      if(heroTitle)heroTitle.textContent=clientWords[keys[0]]||words[keys[0]]||keys[0];
+      if(heroService)heroService.textContent=clientWords[keys[1]]||words[keys[1]]||keys[1];
       shared?.load(code).then(extra=>{
         if(extra&&document.documentElement.lang===code)render(code,{...extra,...window.muvesaBudgetCopy?.[code],...window.muvesaLocales?.dubCopy?.[code],...words});
       });
