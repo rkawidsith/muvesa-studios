@@ -19,7 +19,7 @@ jobs:
       - name: Verify latest live production revision
         run: |
           for i in $(seq 1 30); do
-            if curl -fsSL 'https://muvesastudios.pages.dev/?qa=dd90f9c' | grep -Fq 'id="screening-house-inline"'; then echo 'Latest revision confirmed'; exit 0; fi
+            if curl -fsSL 'https://muvesastudios.pages.dev/?qa=67054dc' | grep -Fq 'const dialogObserver=new MutationObserver(queue)'; then echo 'Latest revision confirmed'; exit 0; fi
             sleep 5
           done
           echo 'Latest revision not yet served'; exit 1
@@ -52,5 +52,8 @@ jobs:
       - name: Mobile Lighthouse
         if: always()
         run: |
-          npx lighthouse https://muvesastudios.pages.dev/ --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox" --output=json --output-path=./lighthouse.json --quiet
+          for run in 1 2 3; do
+            npx lighthouse https://muvesastudios.pages.dev/ --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox" --output=json --output-path="./lighthouse-$run.json" --quiet
+          done
+          node -e "let a=[1,2,3].map(i=>require('./lighthouse-'+i+'.json'));console.log('THREE RUNS',JSON.stringify(a.map(x=>Object.fromEntries(Object.entries(x.categories).map(([k,v])=>[k,v.score])))));a.sort((x,y)=>x.categories.performance.score-y.categories.performance.score);require('fs').writeFileSync('lighthouse.json',JSON.stringify(a[1]))"
           node -e "let x=require('./lighthouse.json');console.log('LIGHTHOUSE',JSON.stringify(Object.fromEntries(Object.entries(x.categories).map(([k,v])=>[k,v.score]))));console.log('FAILING AUDITS',JSON.stringify(Object.values(x.audits).filter(a=>a.score!==null&&a.score<1&&a.scoreDisplayMode!=='informative'&&a.scoreDisplayMode!=='manual').map(a=>({id:a.id,title:a.title,score:a.score,displayValue:a.displayValue,details:a.details?.overallSavingsMs??a.details?.overallSavingsBytes??null,items:['forced-reflow-insight','mainthread-work-breakdown','render-blocking-insight','image-delivery-insight'].includes(a.id)?a.details?.items?.slice(0,8):undefined}))));console.log('METRICS',JSON.stringify(Object.fromEntries(['first-contentful-paint','largest-contentful-paint','total-blocking-time','cumulative-layout-shift','speed-index'].map(k=>[k,x.audits[k].displayValue]))))"
