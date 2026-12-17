@@ -19,7 +19,7 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    .muvesa-music-toggle{position:fixed;z-index:95;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));box-sizing:border-box;inline-size:min(12rem,calc(100% - 40px));block-size:3.5rem;padding:4px 8px;text-align:center;overflow-wrap:anywhere;border:1px solid #e9c891;background:#17101e;color:#ffecd2;border-radius:24px;font:600 .88rem/1.3 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 24px #0006}
+    .muvesa-music-toggle{position:fixed;z-index:95;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));box-sizing:border-box;inline-size:48px;block-size:48px;padding:11px;display:grid;place-items:center;text-align:center;overflow-wrap:anywhere;border:1px solid #e9c891;background:#17101e;color:#ffecd2;border-radius:50%;font:600 .88rem/1.3 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 24px #0006}
     .muvesa-music-toggle[hidden]{display:none}
     .muvesa-music-toggle[aria-pressed="true"]{background:#ead1a5;color:#201426}
     .muvesa-music-toggle:focus-visible{outline:2px solid white;outline-offset:3px}
@@ -72,10 +72,12 @@
     const surface = [...document.querySelectorAll('dialog[open]')].at(-1) || document.body;
     if (button.parentElement !== surface) surface.append(button);
     button.setAttribute('aria-pressed', String(enabled && !blocked && !failed));
-    button.textContent = failed ? '♪ Retry music' : !enabled || blocked ? '♪ Play music'
-      : '♪ Pause music';
-    button.title = enabled && !blocked && (!introSkipped() || audioInUse())
-      ? 'Music is queued to play after the intro or film audio.' : '';
+    const on=enabled&&!blocked&&!failed;
+    const label=failed?'Retry music':on?'Pause music':'Play music';
+    const icon=on?'<path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>':'<path d="m16 9 5 6m0-6-5 6"/>';
+    const markup='<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/>'+icon+'</svg>';
+    if(button.dataset.icon!==String(on)){button.innerHTML=markup;button.dataset.icon=String(on)}
+    button.setAttribute('aria-label',label);button.title=label;
   }
 
   function prepareMusic() {
