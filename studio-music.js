@@ -1,4 +1,11 @@
 (() => {
+  if(window.parent!==window && new URLSearchParams(location.search).has('embeddedPreview')){
+    const report=()=>{const active=Boolean(document.querySelector('#linked-video-dialog[open],#screen[open],iframe[src*="youtube-nocookie.com/embed/"],iframe[src*="youtube.com/embed/"]')||[...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended));parent.postMessage({type:'muvesa-preview-media',active},location.origin)};
+    for(const e of ['play','pause','ended','close'])document.addEventListener(e,report,true);
+    new MutationObserver(report).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open','src']});
+    document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(!a)return;if(a.id==='builder-close'){e.preventDefault();parent.postMessage({type:'muvesa-preview-close'},location.origin);return}const u=new URL(a.href,location.href);if(u.origin===location.origin&&u.pathname!==location.pathname){e.preventDefault();parent.postMessage({type:'muvesa-preview-navigate',url:u.href},location.origin)}},true);
+    report();return;
+  }
   const key = 'muvesa-music-enabled';
   const positionKey = 'muvesa-music-position';
   const read = name => {
@@ -66,7 +73,7 @@
     const native = [...document.querySelectorAll('video, audio')].some(media =>
       !media.matches('#master-logo, #world-ripple') && !media.paused && !media.ended
     );
-    return Boolean(screen || embedded || native);
+    return Boolean(screen || embedded || native || window.muvesaPreviewMediaActive);
   }
 
   function draw() {
@@ -150,6 +157,7 @@
     document.addEventListener(type, sync, true);
   });
   document.addEventListener('visibilitychange', sync);
+  document.addEventListener('muvesa:preview-media',sync);
   window.addEventListener('pageshow', () => {
     enabled = read(key) === 'on' || enabled && read(key) !== 'off';
     sync();
