@@ -55,7 +55,7 @@
   const introStage = intro?.closest('#top');
   const introSkipped = () => !intro || introStage?.inert ||
     document.documentElement.classList.contains('skip-premiere');
-  let enabled = read(key) === 'on' || Boolean(intro && read(key) !== 'off');
+  let enabled = read(key) !== 'off';
   let pending = null;
   let blocked = false;
   let failed = false;
@@ -86,7 +86,10 @@
     if (music.getAttribute('src')) return;
     music.src = '/media/muvesa-ambient.mp3?v=clean-soul-soft';
     const start = Number(read(positionKey));
-    if (start > 0) music.currentTime = start;
+    if (Number.isFinite(start) && start > 0) {
+      const restore=()=>{try{music.currentTime=Number.isFinite(music.duration)&&music.duration>0?start%music.duration:start}catch{}};
+      if(music.readyState>=1)restore();else music.addEventListener('loadedmetadata',restore,{once:true});
+    }
   }
 
   function sync() {
@@ -151,10 +154,16 @@
     enabled = read(key) === 'on' || enabled && read(key) !== 'off';
     sync();
   });
-  window.addEventListener('pagehide', () => {
-    if (music.currentTime > 0) write(positionKey, String(music.currentTime));
-    music.pause();
-  });
+  function saveMusicState(){
+    write(key,enabled?'on':'off');
+    if(music.getAttribute('src')&&music.readyState>=1&&Number.isFinite(music.currentTime))write(positionKey,String(music.currentTime));
+  }
+  document.addEventListener('click',event=>{
+    const link=event.target.closest?.('a[href]');if(!link||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||link.target==='_blank')return;
+    try{const url=new URL(link.href,location.href);if(url.origin===location.origin&&(url.pathname!==location.pathname||url.search!==location.search))saveMusicState()}catch{}
+  },true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)saveMusicState()});
+  window.addEventListener('pagehide', () => {saveMusicState();music.pause();});
 
   const observer = new MutationObserver(records => {
     const playerChanged = records.some(record => record.type === 'attributes' ||
