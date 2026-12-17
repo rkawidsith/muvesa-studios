@@ -20,7 +20,9 @@
   const style = document.createElement('style');
   style.textContent = `
     .muvesa-music-toggle{position:fixed;z-index:95;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));box-sizing:border-box;inline-size:48px;block-size:48px;padding:11px;display:grid;place-items:center;text-align:center;overflow-wrap:anywhere;border:1px solid #e9c891;background:#17101e;color:#ffecd2;border-radius:50%;font:600 .88rem/1.3 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 24px #0006}
-    .muvesa-music-toggle[hidden]{display:none}
+    body .muvesa-music-toggle:not([hidden]){position:fixed!important;inline-size:48px!important;block-size:48px!important;width:48px!important;height:48px!important;min-width:48px!important;max-width:48px!important;min-height:48px!important;max-height:48px!important;padding:11px!important;border-radius:50%!important;right:max(14px,env(safe-area-inset-right))!important;bottom:max(14px,env(safe-area-inset-bottom))!important;top:auto!important;display:grid;place-items:center}
+    .muvesa-music-toggle svg{display:block;pointer-events:none}
+    .muvesa-music-toggle[hidden]{display:none!important}
     .muvesa-music-toggle[aria-pressed="true"]{background:#ead1a5;color:#201426}
     .muvesa-music-toggle:focus-visible{outline:2px solid white;outline-offset:3px}
     #lookaround[open] .muvesa-music-toggle{top:auto;bottom:max(14px,env(safe-area-inset-bottom));z-index:5}
