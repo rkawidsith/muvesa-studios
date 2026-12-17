@@ -19,7 +19,7 @@ jobs:
       - name: Verify latest live production revision
         run: |
           for i in $(seq 1 30); do
-            if curl -fsSL 'https://muvesastudios.pages.dev/?qa=67054dc' | grep -Fq 'const dialogObserver=new MutationObserver(queue)'; then echo 'Latest revision confirmed'; exit 0; fi
+            if curl -fsSL 'https://muvesastudios.pages.dev/?qa=0ec5a08' | grep -Fq 'campaign-preview-shared-audio-runtime'; then echo 'Latest revision confirmed'; exit 0; fi
             sleep 5
           done
           echo 'Latest revision not yet served'; exit 1
@@ -41,7 +41,24 @@ jobs:
             if(options.isMobile||options.viewport.width<=980)await check('mobile menu',async()=>{await page.locator('body>header .menu').click({timeout:5000});await page.locator('#nav').waitFor({state:'visible',timeout:5000});await page.locator('body>header .menu').click();await page.locator('#nav').waitFor({state:'hidden',timeout:5000})});
             await check('showreel and contact overlap',async()=>{const a=await page.locator('#open-showreel').boundingBox(),b=await page.locator('.hero-contact-inline').boundingBox();assert(a&&b,'missing controls');assert(!(a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y),'overlap')});
             await check('showreel opens and ended event restores view',async()=>{await page.locator('#open-showreel').click({timeout:5000});const dialog=page.locator('#studio-showreel');await dialog.waitFor({state:'visible',timeout:5000});await dialog.locator('video').evaluate(v=>v.dispatchEvent(new Event('ended')));await dialog.waitFor({state:'hidden',timeout:5000})});
-            await check('360 cinema opens and closes',async()=>{const btn=page.locator('#world-enter');await btn.click({timeout:5000});const dialog=page.locator('#lookaround');await dialog.waitFor({state:'visible',timeout:5000});await dialog.locator('#lookaround-close').click();await dialog.waitFor({state:'hidden',timeout:5000})});
+            await check('360 cinema opens and closes',async()=>{if(options.isMobile||options.viewport.width<=980)await page.locator('body>header .menu').click();const btn=page.locator('#nav [data-open-cinema]');await btn.click({timeout:5000});const dialog=page.locator('#lookaround');await dialog.waitFor({state:'visible',timeout:5000});await dialog.locator('#lookaround-close').click();await dialog.waitFor({state:'hidden',timeout:5000})});
+            await check('shared campaign preview and music control',async()=>{
+              await page.evaluate(()=>{window.qaDocumentToken='same-page'});
+              if(options.isMobile||options.viewport.width<=980){if(!(await page.locator('#nav').isVisible()))await page.locator('body>header .menu').click()}
+              await page.locator('#nav a[href*="campaign-preview"]').click({timeout:5000});
+              const dialog=page.locator('#campaign-preview-room');await dialog.waitFor({state:'visible',timeout:10000});
+              const frame=page.frameLocator('#campaign-preview-room iframe');await frame.locator('#builder-close').waitFor({state:'visible',timeout:15000});
+              assert(await page.evaluate(()=>window.qaDocumentToken==='same-page'),'homepage reloaded');
+              assert(await page.locator('.muvesa-music-toggle').count()===1,'duplicate parent music controls');
+              assert(await frame.locator('.muvesa-music-toggle').count()===0,'duplicate preview music control');
+              const b=await dialog.locator('.muvesa-music-toggle').boundingBox();assert(b&&Math.abs(b.width-b.height)<2&&b.width>=44,'audio icon not circular');
+              await frame.locator('#builder-close').click();await dialog.waitFor({state:'hidden',timeout:10000});
+              assert(await page.evaluate(()=>window.qaDocumentToken==='same-page'),'homepage reloaded on close');
+              assert(!(await page.locator('#top').isVisible()),'intro replayed');
+            });
+            await check('mobile horizontal overflow',async()=>{assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'page wider than viewport')});
+            await check('hero duplicate links removed',async()=>{assert(await page.locator('#premiere-world [data-open-cinema]').count()===0,'redundant cinema link');assert(await page.locator('#premiere-world .world-motion-toggle').count()===0,'redundant motion toggle')});
+            await check('enquiry required fields',async()=>{assert(await page.locator('#client-quick-form').evaluate(f=>!f.checkValidity()),'empty enquiry accepted')});
             await check('campaign preview return skips intro',async()=>{await page.goto(base+'/campaign-preview.html',{waitUntil:'domcontentloaded'});await page.locator('#builder-close').click();await page.locator('#top').waitFor({state:'hidden',timeout:10000})});
             await check('live video catalogue',async()=>{const response=await page.request.get(base+'/api/channel-videos');assert(response.ok(),'API unavailable');const {videos}=await response.json();assert(videos.length>0,'no videos');assert(new Set(videos.map(v=>v.id)).size===videos.length,'duplicate IDs');console.log('Catalogue count',videos.length,'embeddable',videos.filter(v=>v.embeddable).length)});
             await check('runtime errors',async()=>assert(errors.length===0,errors.join('; ')));
