@@ -28,7 +28,6 @@ fs.writeFileSync(path.join(output,'_redirects'),redirects.join('\n')+'\n');
 fs.writeFileSync(path.join(output,'_headers'),`/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  X-Robots-Tag: noindex
   Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'self'
 
 /media/*
