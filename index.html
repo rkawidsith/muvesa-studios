@@ -630,7 +630,14 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
 #premiere-world .world-quick-actions .btn{position:relative;z-index:2;min-height:44px;background:#140e1bea;color:#fff0cf;border-color:#d9b47ba0}
 #studio-showreel{width:min(920px,calc(100% - 24px));padding:clamp(12px,3vw,24px);border:1px solid #d9b47ba0;background:#140e1b;color:#ffefd2}
 #studio-showreel::backdrop{background:#08050de8}
-#studio-showreel video{display:block;width:100%;max-height:52dvh;background:#08050a;aspect-ratio:16/9}
+#studio-showreel .showreel-player{position:relative;width:min(100%,92.44dvh);aspect-ratio:16/9;margin-inline:auto;background:#08050a;overflow:hidden}
+#studio-showreel .showreel-player :is(iframe,img){display:block;width:100%;height:100%;border:0;object-fit:contain}
+#studio-showreel .showreel-poster{position:absolute;inset:0;padding:0;border:0;background:#08050a;color:white;cursor:pointer;width:100%;height:100%}
+#studio-showreel .showreel-poster[hidden]{display:none}
+#studio-showreel .showreel-poster span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(46px,7vw,76px);aspect-ratio:1;border:1px solid #ebc789;border-radius:50%;background:#100b19dd;color:#fff;font-size:clamp(20px,4vw,32px);box-shadow:0 4px 24px #0009}
+#studio-showreel .showreel-poster:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+#studio-showreel .showreel-player iframe{position:absolute;inset:0}
+#showreel-status{margin:8px 0;font-size:.9rem}
 .showreel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .showreel-head h2{font-size:clamp(1rem,3.5vw,1.8rem);margin:0}
 .showreel-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-top:8px}
@@ -799,7 +806,13 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
   <a class="world-enter" href="/campaigns/vorelyxa.html#campaign-case-study">Campaign case study</a>
 </div></div></section><dialog id="studio-showreel" aria-labelledby="studio-showreel-title">
       <div class="showreel-head"><h2 id="studio-showreel-title">MUVESA Studios showreel</h2><button class="btn" id="close-showreel" type="button" autofocus>Close</button></div>
-      <video controls playsinline preload="none" poster="/media/vorelyxa/hero-still.webp" aria-label="MUVESA Studios showreel"></video>
+      <div class="showreel-player" id="showreel-player">
+        <button type="button" class="showreel-poster" id="showreel-play" aria-label="Play MUVESA Studios showreel">
+          <img src="https://i.ytimg.com/vi/guOvtpdD7CQ/maxresdefault.jpg" width="1280" height="720" alt="MUVESA Studios — Showreel: The Art of Motion" loading="lazy" decoding="async">
+          <span aria-hidden="true">▶</span>
+        </button>
+      </div>
+      <p id="showreel-status" role="status" hidden></p>
       <div class="showreel-links">
         <a class="btn world-primary" href="#estimate" data-showreel-brief data-quote-entry>Get a quote for my ad</a>
         <a href="/campaigns/vorelyxa.html#campaign-case-study">VORELYXA</a>
@@ -817,6 +830,7 @@ body.client-screening-mode #nav a[href="#campaign-worlds"]{display:none}
         <a href="https://www.youtube.com/watch?v=sXIb5Q65QZY" target="_blank" rel="noopener">The Imprint · Hollywood Short Films ↗</a>
       </div>
       <div class="showreel-links">
+        <a href="https://www.youtube.com/watch?v=guOvtpdD7CQ" target="_blank" rel="noopener" data-external-video>Open showreel on YouTube ↗</a>
         <a href="https://www.youtube.com/@MuvesaStudios/videos" target="_blank" rel="noopener">MUVESA Studios on YouTube ↗</a>
         <a href="https://www.youtube.com/@HollywoodShortFilmsOfficialRK/videos" target="_blank" rel="noopener">Hollywood Short Films on YouTube ↗</a>
       </div>
@@ -2927,7 +2941,61 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
 (() => {
   const reel = document.getElementById('studio-showreel');
   const launch = document.getElementById('open-showreel');
-  const video = reel.querySelector('video');
+  const playerHost = reel.querySelector('#showreel-player');
+  const poster = reel.querySelector('#showreel-play');
+  const status = reel.querySelector('#showreel-status');
+  const videoId = 'guOvtpdD7CQ';
+  const embedOrigin = 'https://www.youtube-nocookie.com';
+  let player=null, frame=null, playbackTimer=null;
+  const translate = text => window.muvesaTranslate?.(text) || text;
+  function stopReel(){
+    clearTimeout(playbackTimer);
+    const current=frame;
+    frame=null;
+    try{player?.destroy()}catch{}
+    player=null;
+    current?.remove();
+    poster.hidden=false;
+    status.hidden=true;
+    status.textContent='';
+  }
+  function playReel(){
+    if(!reel.open||frame)return;
+    document.querySelectorAll('video').forEach(media=>media.pause());
+    document.querySelectorAll('iframe[src*="youtube"][src*="/embed/"]').forEach(media=>{
+      try{media.contentWindow?.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),new URL(media.src).origin)}catch{}
+    });
+    const current=document.createElement('iframe');
+    const url=new URL('/embed/'+videoId,embedOrigin);
+    url.search=new URLSearchParams({autoplay:'1',playsinline:'1',enablejsapi:'1',origin:location.origin,hl:window.muvesaLocales?.playerLanguage(document.documentElement.lang)||'en'});
+    current.src=url.href;
+    current.title=translate('MUVESA Studios showreel');
+    current.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+    current.allowFullscreen=true;
+    current.referrerPolicy='strict-origin-when-cross-origin';
+    frame=current;
+    poster.hidden=true;
+    playerHost.append(current);
+    const fallback=()=>{
+      if(!reel.open||frame!==current)return;
+      status.textContent=translate('If the video stays blank, open it on YouTube.');
+      status.hidden=false;
+    };
+    current.addEventListener('error',fallback,{once:true});
+    playbackTimer=setTimeout(fallback,12000);
+    loadYouTubeApi().then(api=>{
+      if(!reel.open||frame!==current||!current.isConnected)return;
+      player=new api.Player(current,{events:{
+        onError:fallback,
+        onStateChange:event=>{
+          if(!reel.open||frame!==current)return;
+          if([api.PlayerState.PLAYING,api.PlayerState.PAUSED].includes(event.data)){clearTimeout(playbackTimer);status.hidden=true;}
+          if(event.data===api.PlayerState.ENDED)reel.close();
+        }
+      }});
+    }).catch(fallback);
+  }
+  poster.addEventListener('click',playReel);
   let openingBrief=false;
   const library=reel.querySelector('#showreel-library');
   const catalog=reel.querySelector('#showreel-catalog');
@@ -2968,16 +3036,13 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     }
   });
   reel.addEventListener('click',event=>{
-    if(event.target.closest('a[href^="https://www.youtube.com/"]'))video.pause();
+    if(event.target.closest('a[href^="https://www.youtube.com/"]'))stopReel();
   });
   launch.addEventListener('click', () => {
     openingBrief=false;
     reel.showModal();
-    if (!video.getAttribute('src')) video.src = '/media/muvesa-showreel.mp4?v=5';
-    video.currentTime = 0;
-    video.muted = false;
-    video.volume = 1;
-    video.play().catch(() => {});
+    poster.setAttribute('aria-label',translate('Play MUVESA Studios showreel'));
+    poster.focus({preventScroll:true});
   });
   document.getElementById('close-showreel').addEventListener('click', () => reel.close());
   reel.querySelector('[data-showreel-brief]').addEventListener('click',event=>{
@@ -2988,7 +3053,7 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
     document.querySelector('#estimate-heading').focus({preventScroll:true});
   });
   reel.addEventListener('close', () => {
-    video.pause();
+    stopReel();
     if(!openingBrief) launch.focus({preventScroll:true});
   });
 })();
