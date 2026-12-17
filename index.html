@@ -1226,7 +1226,9 @@ body:not(.muvesa-hero-visible) .muvesa-music-toggle{bottom:calc(78px + env(safe-
   <a class="world-enter" href="#estimate" data-quote-entry>Get a quote for my ad</a>
 </div></div><aside class="client-contact-dock hero-contact-inline" aria-label="Contact MUVESA STUDIOS"><a href="https://wa.me/917353610007">WhatsApp</a><a href="tel:+917353610007">Call</a><a href="mailto:rkawidsith@gmail.com">Email</a></aside></section><dialog id="studio-showreel" aria-labelledby="studio-showreel-title">
       <div class="showreel-head"><h2 id="studio-showreel-title">MUVESA Studios showreel</h2><button class="btn" id="close-showreel" type="button" translate="no" autofocus>Close</button></div>
-      <video controls playsinline preload="none" poster="/media/vorelyxa/hero-still.webp" aria-label="MUVESA Studios showreel"></video>
+      <div id="showreel-player" class="showreel-player">
+        <button type="button" id="showreel-play" class="showreel-poster" aria-label="Play MUVESA Studios showreel"><img src="https://i.ytimg.com/vi/guOvtpdD7CQ/maxresdefault.jpg" width="1280" height="720" alt="MUVESA Studios — Showreel: The Art of Motion" loading="lazy" decoding="async"><span aria-hidden="true">▶</span></button>
+      </div><p id="showreel-status" class="reel-error" role="status" hidden><a href="https://www.youtube.com/watch?v=guOvtpdD7CQ" target="_blank" rel="noopener" data-external-video>Open showreel on YouTube ↗</a></p>
           </dialog><section class="chapter" id="work"><h2 data-interface="5">Selected work</h2><p class="lead" data-interface="19">Independent concept films by MUVESA STUDIOS.</p><section id="screening-finder" class="screening-finder" hidden aria-labelledby="finder-heading"><div><h3 id="finder-heading">Find films for your brand</h3><label for="finder-industry">Industry</label><select id="finder-industry"><option value="">All industries</option><option value="fragrance">Fragrance</option><option value="hospitality">Hospitality</option><option value="aviation">Airlines and travel</option><option value="skincare">Skincare</option><option value="property">Real estate</option><option value="auto">Automotive</option><option value="watch">Watches</option><option value="jewellery">Jewellery</option></select><button type="button" class="btn" id="finder-expand" aria-haspopup="dialog" hidden>Open full-screen gallery</button><a id="finder-brand-search" href="/ad-catalog.html#ad-search">Search by brand</a><button type="button" class="btn" id="finder-window-close" hidden>Close</button></div><div id="finder-industries" role="group" aria-labelledby="finder-heading"></div><div id="finder-desk">
   <div class="finder-screen">
     <div class="finder-media"><img id="finder-image" alt="" width="960" height="540"><div id="finder-player" hidden></div></div>
@@ -3653,28 +3655,52 @@ q('[data-v7-element]').forEach(b=>b.onclick=()=>{element=b.dataset.v7Element;q('
 </script>
 <script>
 (() => {
-  const reel = document.getElementById('studio-showreel');
-  const launch = document.getElementById('open-showreel');
-  const video = reel.querySelector('video');
-  const close = document.getElementById('close-showreel');
-  let originalScroll=0;
-  launch.addEventListener('click', () => {
-    if (reel.open) return;
-    originalScroll=window.scrollY;
-    reel.showModal();
-    if (!video.getAttribute('src')) video.src = '/media/muvesa-showreel.mp4?v=5';
-    video.currentTime = 0;
-    video.muted = false;
-    video.volume = 1;
-    video.play().catch(() => {});
+  const reel=document.getElementById('studio-showreel');
+  const launch=document.getElementById('open-showreel');
+  const close=document.getElementById('close-showreel');
+  const host=document.getElementById('showreel-player');
+  const poster=document.getElementById('showreel-play');
+  const status=document.getElementById('showreel-status');
+  let originalScroll=0,frame=null,player=null,timer=null;
+  function stop(){
+    clearTimeout(timer);
+    const old=frame;frame=null;
+    try{if(old)window.muvesaExitVideoFullscreen?.(old)}catch{}
+    try{player?.destroy()}catch{}
+    player=null;old?.remove();poster.hidden=false;status.hidden=true;
+  }
+  function play(){
+    if(!reel.open||frame)return;
+    document.querySelectorAll('video').forEach(v=>v.pause());
+    document.querySelectorAll('iframe[src*="youtube"][src*="/embed/"]').forEach(f=>{
+      try{f.contentWindow?.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),new URL(f.src).origin)}catch{}
+    });
+    const current=document.createElement('iframe');
+    const url=new URL('https://www.youtube-nocookie.com/embed/guOvtpdD7CQ');
+    url.search=new URLSearchParams({autoplay:'1',playsinline:'1',enablejsapi:'1',origin:location.origin,hl:window.muvesaLocales?.playerLanguage(document.documentElement.lang)||'en'});
+    current.title='MUVESA Studios showreel';
+    current.src=url.href;current.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';current.allowFullscreen=true;
+    current.referrerPolicy='strict-origin-when-cross-origin';
+    frame=current;poster.hidden=true;host.append(current);
+    const fallback=()=>{if(reel.open&&frame===current)status.hidden=false};
+    current.addEventListener('error',fallback,{once:true});timer=setTimeout(fallback,12000);
+    loadYouTubeApi().then(api=>{
+      if(!reel.open||frame!==current||!current.isConnected)return;
+      player=new api.Player(current,{events:{onError:fallback,onStateChange:event=>{
+        if(frame!==current||!reel.open)return;
+        if([api.PlayerState.PLAYING,api.PlayerState.PAUSED].includes(event.data)){clearTimeout(timer);status.hidden=true}
+        if(event.data===api.PlayerState.ENDED){window.muvesaExitVideoFullscreen?.(current);reel.close()}
+      }}});
+    }).catch(fallback);
+  }
+  poster.addEventListener('click',play);
+  launch.addEventListener('click',()=>{
+    if(reel.open)return;
+    originalScroll=window.scrollY;reel.showModal();poster.focus({preventScroll:true});
   });
-  close.addEventListener('click', () => reel.close());
-  reel.addEventListener('close', () => {
-    window.muvesaExitVideoFullscreen(video);
-    video.pause();
-    launch.focus({preventScroll:true});
-    window.scrollTo({top:originalScroll,behavior:'instant'});
-  });
+  close.addEventListener('click',()=>reel.close());
+  reel.addEventListener('close',()=>{stop();launch.focus({preventScroll:true});window.scrollTo({top:originalScroll,behavior:'instant'})});
+  status.querySelector('a').addEventListener('click',()=>reel.close());
 })();
 </script>
 <script src="/studio-music.js?v=7" defer></script><script src="/video-links.js" defer></script><script>(()=>{const f=document.getElementById('client-quick-form');if(!f)return;f.addEventListener('submit',e=>{e.preventDefault();if(!f.reportValidity())return;const d=new FormData(f);const msg=['Hello MUVESA STUDIOS, I would like a creative consultation.',...Array.from(d,([k,v])=>[k,String(v).trim()]).filter(([,v])=>v).map(([k,v])=>k+': '+v)].join('\n');location.href='https://wa.me/917353610007?text='+encodeURIComponent(msg)})})();</script><script>(()=>{const room=document.getElementById('studio-room');if(!room)return;let opener=null;function open(){if(!room.open)room.showModal()}function close(){if(room.open)room.close()}document.addEventListener('click',e=>{const a=e.target.closest('a[href="#studio"]');if(a){e.preventDefault();opener=a;open();return}if(room.open&&e.target.closest('#studio-room a[href^="#"]'))close()});document.getElementById('studio-room-close').addEventListener('click',close);room.addEventListener('close',()=>{if(location.hash==='#studio')history.replaceState(null,'',location.pathname+location.search);if(opener&&opener.isConnected)opener.focus({preventScroll:true})});window.addEventListener('hashchange',()=>{if(location.hash==='#studio')open()});if(location.hash==='#studio')open()})();</script><script>document.addEventListener('pointerdown',e=>{const b=e.target.closest("button[id=\"studio-room-close\"],button[id=\"finder-window-close\"],button[id=\"close-showreel\"],button[id=\"close\"],button[id=\"lookaround-close\"]");if(b)b.classList.add('close-pressed')},true);for(const event of ['pointerup','pointercancel'])document.addEventListener(event,()=>document.querySelectorAll('.close-pressed').forEach(b=>b.classList.remove('close-pressed')),true);</script><script id="immersive-refinement-controls">(()=>{const reel=document.querySelector('#studio-showreel video');if(reel)reel.addEventListener('ended',()=>{const room=reel.closest('dialog');if(room?.open){window.muvesaExitVideoFullscreen(reel);room.close()}});const f=document.getElementById('client-quick-form');if(f){const p=document.createElement('p');p.className='quiet';p.textContent='Your enquiry opens in WhatsApp for review. Nothing is sent until you confirm.';f.append(p)}})();</script><style id="muvesa-media-reliability-v1">
@@ -3756,4 +3782,12 @@ input,select,textarea{max-width:100%}
 }
 </style><style id="campaign-preview-shared-audio">#campaign-preview-room{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#100b16;overflow:hidden}#campaign-preview-room:not([open]){display:none}#campaign-preview-room::backdrop{background:#100b16}#campaign-preview-room iframe{display:block;width:100%;height:100%;border:0}#campaign-preview-room .muvesa-music-toggle{z-index:200!important}</style><dialog id="campaign-preview-room" aria-label="Campaign Preview"><iframe title="Campaign Preview" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe></dialog><script id="campaign-preview-shared-audio-runtime">
 (()=>{const room=document.getElementById('campaign-preview-room'),frame=room.querySelector('iframe');let opener=null,y=0;function notify(active){window.muvesaPreviewMediaActive=active;document.dispatchEvent(new Event('muvesa:preview-media'))}function close(){if(room.open)room.close()}room.addEventListener('close',()=>{frame.removeAttribute('src');notify(false);opener?.focus({preventScroll:true});window.scrollTo({top:y,behavior:'instant'})});document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank')return;const u=new URL(a.href,location.href);if(u.origin!==location.origin||!/^\/campaign-preview(?:\.html)?\/?$/.test(u.pathname))return;e.preventDefault();opener=a;y=scrollY;u.searchParams.set('embeddedPreview','1');u.searchParams.set('lang',document.documentElement.lang||'en');frame.src=u.href;room.showModal();notify(false)},true);window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||!room.open)return;const d=e.data;if(d?.type==='muvesa-preview-media')notify(Boolean(d.active));else if(d?.type==='muvesa-preview-close')close();else if(d?.type==='muvesa-preview-navigate'){const u=new URL(d.url,location.href);if(u.origin===location.origin){close();if(u.pathname==='/'||u.pathname==='/index.html'){if(u.searchParams.has('cinema')||u.searchParams.has('resume'))location.href=u.href;else if(u.hash&&u.hash!=='#top')location.hash=u.hash;else window.scrollTo({top:0,behavior:'instant'})}else location.href=u.href}}});})();
-</script><script id="native-language-labels">(()=>{const picker=document.getElementById('site-language');if(!picker)return;const names={en:'English',hi:'हिन्दी',te:'తెలుగు',ta:'தமிழ்',kn:'ಕನ್ನಡ',ml:'മലയാളം',es:'Español',fr:'Français',ar:'العربية',pt:'Português',it:'Italiano',bn:'বাংলা',mr:'मराठी',gu:'ગુજરાતી',ur:'اردو',de:'Deutsch',ja:'日本語',ko:'한국어','zh-Hans':'简体中文','zh-Hant':'繁體中文',zh:'中文',th:'ไทย',id:'Bahasa Indonesia',vi:'Tiếng Việt',tr:'Türkçe',ru:'Русский',nl:'Nederlands',pl:'Polski',he:'עברית',fa:'فارسی',el:'Ελληνικά',da:'Dansk',no:'Norsk',nb:'Norsk',fi:'Suomi',sv:'Svenska',sk:'Slovenčina',bg:'Български',uk:'Українська',ro:'Română',cs:'Čeština',ms:'Bahasa Melayu',hu:'Magyar'};function apply(){for(const o of picker.options){const c=o.value;if(!c||c==='more')continue;let label=names[c];if(!label){try{label=new Intl.DisplayNames([c],{type:'language'}).of(c)}catch{continue}}if(o.textContent!==label)o.textContent=label;o.lang=c;o.setAttribute('translate','no');o.classList.add('notranslate');o.dir='auto'}}apply();new MutationObserver(apply).observe(picker,{subtree:true,childList:true,characterData:true});document.addEventListener('muvesa:language',apply)})();</script></body></html>
+</script><script id="native-language-labels">(()=>{const picker=document.getElementById('site-language');if(!picker)return;const names={en:'English',hi:'हिन्दी',te:'తెలుగు',ta:'தமிழ்',kn:'ಕನ್ನಡ',ml:'മലയാളം',es:'Español',fr:'Français',ar:'العربية',pt:'Português',it:'Italiano',bn:'বাংলা',mr:'मराठी',gu:'ગુજરાતી',ur:'اردو',de:'Deutsch',ja:'日本語',ko:'한국어','zh-Hans':'简体中文','zh-Hant':'繁體中文',zh:'中文',th:'ไทย',id:'Bahasa Indonesia',vi:'Tiếng Việt',tr:'Türkçe',ru:'Русский',nl:'Nederlands',pl:'Polski',he:'עברית',fa:'فارسی',el:'Ελληνικά',da:'Dansk',no:'Norsk',nb:'Norsk',fi:'Suomi',sv:'Svenska',sk:'Slovenčina',bg:'Български',uk:'Українська',ro:'Română',cs:'Čeština',ms:'Bahasa Melayu',hu:'Magyar'};function apply(){for(const o of picker.options){const c=o.value;if(!c||c==='more')continue;let label=names[c];if(!label){try{label=new Intl.DisplayNames([c],{type:'language'}).of(c)}catch{continue}}if(o.textContent!==label)o.textContent=label;o.lang=c;o.setAttribute('translate','no');o.classList.add('notranslate');o.dir='auto'}}apply();new MutationObserver(apply).observe(picker,{subtree:true,childList:true,characterData:true});document.addEventListener('muvesa:language',apply)})();</script><style id="showreel-youtube-2026">
+#studio-showreel[open]>.showreel-player{position:relative;display:block;grid-area:1/1;align-self:center;justify-self:center;width:min(100%,calc((100dvh - 2 * var(--reel-headroom)) * 16 / 9));max-width:100%;aspect-ratio:16/9;box-sizing:border-box;background:#000;border:1px solid #ebc789a0;border-radius:8px;overflow:hidden;box-shadow:0 12px 42px #000b}
+#studio-showreel .showreel-player :is(img,iframe){position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;border:0}
+#studio-showreel .showreel-poster{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:#000;color:#fff;cursor:pointer}
+#studio-showreel .showreel-poster[hidden]{display:none!important}
+#studio-showreel .showreel-poster span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(44px,6vw,76px);aspect-ratio:1;border:1px solid #ebc789;border-radius:50%;background:#100916d9;font-size:clamp(20px,3vw,32px);box-shadow:0 4px 20px #0009}
+#studio-showreel .showreel-poster:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+#showreel-status a{color:#ffe5b3;background:#100916;padding:8px 14px;border-radius:6px}
+</style></body></html>
