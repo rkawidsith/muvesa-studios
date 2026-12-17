@@ -31,9 +31,9 @@ fs.writeFileSync(path.join(output,'_headers'),`/*
   Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'self'
 
 /media/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=604800
 
 /preview-media/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=604800
 `);
 console.log('Pages output: '+count+' files and '+redirects.length+' media redirects');
