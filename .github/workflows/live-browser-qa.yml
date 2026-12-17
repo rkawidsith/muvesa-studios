@@ -1,0 +1,49 @@
+name: Live website QA
+on:
+  push:
+    branches: [qa/live-browser-verification]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install free browser test tools
+        run: |
+          npm install --no-save playwright lighthouse
+          npx playwright install --with-deps chromium webkit firefox
+      - name: Live responsive browser tests
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium,webkit,firefox,devices} from 'playwright';
+          const base='https://muvesastudios.pages.dev';
+          const tests=[['Desktop Chrome',chromium,{viewport:{width:1440,height:900}}],['Android emulation',chromium,devices['Pixel 7']],['iPhone emulation',webkit,devices['iPhone 13']],['Tablet emulation',webkit,devices['iPad Mini']],['Desktop Firefox',firefox,{viewport:{width:1440,height:900}}]];
+          let failed=0;
+          for(const [label,engine,options] of tests){
+            const browser=await engine.launch();
+            const page=await browser.newPage(options);
+            const errors=[];page.on('pageerror',e=>errors.push(e.message));
+            const check=async(name,fn)=>{try{await fn();console.log('PASS',label,name)}catch(e){failed++;console.log('FAIL',label,name,e.message)}};
+            const assert=(v,m)=>{if(!v)throw Error(m)};
+            await check('homepage and silent intro',async()=>{await page.goto(base,{waitUntil:'domcontentloaded',timeout:30000});await page.locator('#master-logo').waitFor({state:'attached'});assert(await page.locator('#master-logo').evaluate(v=>v.muted),'intro not muted');await page.waitForFunction(()=>document.querySelector('#master-logo').currentTime>0||document.querySelector('#top').hidden,{timeout:20000});});
+            await check('intro clears after completion or skip',async()=>{const skip=page.locator('#opening-skip');if(await skip.isVisible())await skip.click({timeout:5000});await page.locator('#top').waitFor({state:'hidden',timeout:20000});assert(!(await skip.isVisible()),'skip still visible')});
+            if(options.isMobile||options.viewport.width<=980)await check('mobile menu',async()=>{await page.locator('body>header .menu').click({timeout:5000});await page.locator('#nav').waitFor({state:'visible',timeout:5000});await page.locator('body>header .menu').click();await page.locator('#nav').waitFor({state:'hidden',timeout:5000})});
+            await check('showreel and contact overlap',async()=>{const a=await page.locator('#open-showreel').boundingBox(),b=await page.locator('.hero-contact-inline').boundingBox();assert(a&&b,'missing controls');assert(!(a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y),'overlap')});
+            await check('showreel opens and ended event restores view',async()=>{await page.locator('#open-showreel').click({timeout:5000});const dialog=page.locator('#studio-showreel');await dialog.waitFor({state:'visible',timeout:5000});await dialog.locator('video').evaluate(v=>v.dispatchEvent(new Event('ended')));await dialog.waitFor({state:'hidden',timeout:5000})});
+            await check('360 cinema opens and closes',async()=>{const btn=page.locator('#world-enter');await btn.click({timeout:5000});const dialog=page.locator('#lookaround');await dialog.waitFor({state:'visible',timeout:5000});await dialog.locator('#lookaround-close').click();await dialog.waitFor({state:'hidden',timeout:5000})});
+            await check('campaign preview return skips intro',async()=>{await page.goto(base+'/campaign-preview.html',{waitUntil:'domcontentloaded'});await page.locator('#builder-close').click();await page.locator('#top').waitFor({state:'hidden',timeout:10000})});
+            await check('live video catalogue',async()=>{const response=await page.request.get(base+'/api/channel-videos');assert(response.ok(),'API unavailable');const {videos}=await response.json();assert(videos.length>0,'no videos');assert(new Set(videos.map(v=>v.id)).size===videos.length,'duplicate IDs');console.log('Catalogue count',videos.length,'embeddable',videos.filter(v=>v.embeddable).length)});
+            await check('runtime errors',async()=>assert(errors.length===0,errors.join('; ')));
+            await browser.close();
+          }
+          console.log('FAILED CHECKS',failed);if(failed)process.exitCode=1;
+          JS
+      - name: Mobile Lighthouse
+        if: always()
+        run: |
+          npx lighthouse https://muvesastudios.pages.dev/ --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox" --output=json --output-path=./lighthouse.json --quiet
+          node -e "let x=require('./lighthouse.json');console.log('LIGHTHOUSE',JSON.stringify(Object.fromEntries(Object.entries(x.categories).map(([k,v])=>[k,v.score]))));console.log('METRICS',JSON.stringify(Object.fromEntries(['first-contentful-paint','largest-contentful-paint','total-blocking-time','cumulative-layout-shift','speed-index'].map(k=>[k,x.audits[k].displayValue]))))"
