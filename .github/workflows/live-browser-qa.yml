@@ -16,6 +16,13 @@ jobs:
         run: |
           npm install --no-save playwright lighthouse
           npx playwright install --with-deps chromium webkit firefox
+      - name: Verify latest live production revision
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsSL 'https://muvesastudios.pages.dev/?qa=dd90f9c' | grep -Fq 'id="screening-house-inline"'; then echo 'Latest revision confirmed'; exit 0; fi
+            sleep 5
+          done
+          echo 'Latest revision not yet served'; exit 1
       - name: Live responsive browser tests
         run: |
           node --input-type=module <<'JS'
