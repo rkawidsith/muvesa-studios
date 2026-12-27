@@ -158,9 +158,9 @@
   function showFrame(i){
     frame=i;const row=frames[i];$('motion-title').textContent=row[0];$('motion-caption').textContent=row[1];$('motion-symbol').textContent=row[2];$('motion-step').textContent=(i+1)+' / 3';
     $('motion-screen').dataset.frame=i;
-    all('[data-frame]').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+    all('button[data-frame]').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
   }
-  all('[data-frame]').forEach((b,i)=>b.addEventListener('click',()=>{stopMotion();showFrame(i)}));
+  all('button[data-frame]').forEach((b,i)=>b.addEventListener('click',()=>{stopMotion();showFrame(i)}));
   $('motion-play').addEventListener('click',()=>{
     if(timer!==null){stopMotion();return}
     if(frame===2)showFrame(0);
