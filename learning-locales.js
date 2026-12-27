@@ -55,10 +55,18 @@
   const rtl=new Set(['ar','ur','fa','he']);
   function supported(value){return codes.includes(value)?value:'en'}
   function request(){let saved='';try{saved=localStorage.getItem('muvesa-interface-language')||''}catch{}return supported(new URLSearchParams(location.search).get('lang')||saved||document.documentElement.lang||'en')}
+  window.muvesaLearningCopy=copy;
+  function parts(value){const i=value.search(/[:：]/);return i<0?[value,'']:[value.slice(0,i).trim(),value.slice(i+1).trim()]}
   function localize(code) {
     const row=copy(code);
     document.querySelectorAll('[data-learning-copy]').forEach(el=>{
       const value=row[Number(el.dataset.learningCopy)];
+      if(value&&el.textContent!==value)el.textContent=value;
+    });
+    document.querySelectorAll('[data-learning-short],[data-learning-detail]').forEach(el=>{
+      const short=el.hasAttribute('data-learning-short');
+      const idx=Number(short?el.dataset.learningShort:el.dataset.learningDetail);
+      const value=parts(row[idx]||'')[short?0:1]||parts(copy('en')[idx])[short?0:1];
       if(value&&el.textContent!==value)el.textContent=value;
     });
     document.querySelectorAll('[data-learning-link]').forEach(a=>{
@@ -67,6 +75,7 @@
       if(a.href!==u.href)a.href=u.href;
     });
   }
+  window.muvesaLearningLocalize=localize;
   function init(){
     const picker=document.getElementById('learning-language');
     if(!picker){
@@ -86,7 +95,8 @@
       url.searchParams.set('lang',code);
       history.replaceState(history.state,'',url);
       try{localStorage.setItem('muvesa-interface-language',code)}catch{}
-      document.title='MUVESA Learning | '+copy(code)[0]+' — MUVESA STUDIOS';
+      document.title='MUVESA Learning Nexus | '+copy(code)[0]+' — MUVESA STUDIOS';
+      document.dispatchEvent(new CustomEvent('muvesa:learning-language',{detail:{code}}));
     }
     picker.addEventListener('change',()=>render(picker.value));
     render(request());
