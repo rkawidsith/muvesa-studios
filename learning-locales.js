@@ -95,7 +95,7 @@
       url.searchParams.set('lang',code);
       history.replaceState(history.state,'',url);
       try{localStorage.setItem('muvesa-interface-language',code)}catch{}
-      document.title='MUVESA Learning Nexus | '+copy(code)[0]+' — MUVESA STUDIOS';
+      document.title='MUVESA Learning Universe | '+copy(code)[0]+' — MUVESA STUDIOS';
       document.dispatchEvent(new CustomEvent('muvesa:learning-language',{detail:{code}}));
     }
     picker.addEventListener('change',()=>render(picker.value));

@@ -114,7 +114,7 @@
   document.addEventListener('fullscreenchange',ui);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fallback)exitFocus()});
   all('[data-exit-focus]').forEach(a=>a.addEventListener('click',async e=>{
-    if(!immersive())return;e.preventDefault();await exitFocus();location.hash='contact';$('contact').scrollIntoView({behavior:reduce.matches?'auto':'smooth'});
+    if(!immersive())return;e.preventDefault();await exitFocus();const target=a.hash.slice(1)||'contact';location.hash=target;$(target)?.scrollIntoView({behavior:reduce.matches?'auto':'smooth'});
   }));
   document.addEventListener('muvesa:learning-language',ui);
   const methods=[
