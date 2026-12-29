@@ -73,6 +73,7 @@ function render(i){const w=worlds[i];target.style.setProperty('--orb-accent',w.c
  target.querySelectorAll('[data-satellite]').forEach(b=>b.onclick=()=>{const n=+b.dataset.satellite;target.querySelectorAll('[data-satellite]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));target.querySelector('.orb-description').textContent=w.services[n][1];const opt=[...service.options].find(o=>o.text===w.services[n][0]);if(opt){service.value=opt.value;brief()}if(i===1&&w.services[n][0]==='360° Cinema'){target.querySelector('[data-orb-cinema]').focus()}});
  demo(i);
 }
+document.querySelectorAll('a[href="#orbital-services"]').forEach(a=>a.addEventListener('click',()=>{if(opened!==-1&&!busy)close()}));
 root.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened!==-1&&!busy){e.preventDefault();close()}});
 updateMotion();draw();
 })();
