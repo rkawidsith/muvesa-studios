@@ -28,9 +28,18 @@ stage.insertAdjacentHTML('beforeend',worlds.map(planet).join(''));
 const planets=$$('.orb-planet'), reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let angle=-Math.PI/4, hover=-1, dragging=false, pointer=null, moved=false, pause=reduce.matches, light=false, opened=-1, busy=false, frame=0, last=0, visible=true;
 const motionButton=$('[data-orb-motion]'), liteButton=$('[data-orb-lite]');
+let engine=null, spinTime=0, lastPaint=0;
+const core=$('.orb-core');
+const state=()=>({angle,hover,time:spinTime});
 const motionOff=()=>pause||light||reduce.matches||document.body.classList.contains('motion-off');
 function draw(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+ const use3d=engine?.active()&&!light;
+ stage.classList.toggle('orb-webgl',Boolean(use3d));stage.dataset.renderer=use3d?'webgl':light?'lightweight':'fallback';
+ if(engine)engine.canvas.hidden=!use3d;
+ if(use3d){const p=engine.render(state());if(p){const c=p[0];core.style.left=c.x+'px';core.style.top=c.y+'px';core.style.width=c.size+'px';planets.forEach((el,i)=>{const o=p[i+1];el.style.left=o.x+'px';el.style.top=o.y+'px';el.style.width=o.size+'px';el.style.transform='translate(-50%,-50%)';el.style.zIndex=String(8+Math.round((10-o.depth)*3));});return}}
+ core.style.removeProperty('left');core.style.removeProperty('top');core.style.removeProperty('width');
+ planets.forEach(el=>{el.style.removeProperty('left');el.style.removeProperty('top');el.style.removeProperty('width')});
  const rx=w*(w<500?.32:.35),ry=h*(w<500?.31:.31);
  planets.forEach((el,i)=>{
    const a=angle+i*Math.PI/2, x=Math.cos(a)*rx,y=Math.sin(a)*ry,z=(Math.sin(a)+1)/2;
@@ -38,7 +47,7 @@ function draw(){
    el.style.zIndex=String(7+Math.round(z*5));
  });
 }
-function tick(t){frame=0;if(!last)last=t;const dt=Math.min(t-last,40);last=t;if(!motionOff()&&!dragging&&hover===-1&&!busy&&opened===-1)angle+=dt*.000095;draw();if(visible&&opened===-1&&!motionOff())frame=requestAnimationFrame(tick)}
+function tick(t){frame=0;if(!last)last=t;const dt=Math.min(t-last,40);last=t;if(!motionOff()&&!busy&&opened===-1){spinTime+=dt/1000;if(!dragging&&hover===-1)angle+=dt*.000095;}if(t-lastPaint>=(stage.clientWidth<610?32:18)){lastPaint=t;draw()}if(visible&&opened===-1&&!motionOff())frame=requestAnimationFrame(tick)}
 function refresh(){cancelAnimationFrame(frame);frame=0;last=0;draw();if(visible&&opened===-1&&!motionOff())frame=requestAnimationFrame(tick)}
 function updateMotion(){root.classList.toggle('orb-no-motion',motionOff());home.classList.toggle('orb-lite',light);motionButton.setAttribute('aria-pressed',String(motionOff()));motionButton.textContent=reduce.matches?'System reduced motion':motionOff()?'Resume orbit':'Pause orbit';motionButton.disabled=reduce.matches;liteButton.setAttribute('aria-pressed',String(light));liteButton.textContent=light?'Lightweight on':'Lightweight mode';refresh()}
 motionButton.addEventListener('click',()=>{pause=!pause;if(light&&pause===false)light=false;updateMotion()});
@@ -52,10 +61,10 @@ stage.addEventListener('pointermove',e=>{if(pointer?.id!==e.pointerId)return;con
 function endDrag(e){if(pointer?.id!==e.pointerId)return;dragging=false;pointer=null;if(moved)setTimeout(()=>{moved=false},0)}
 stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
 stage.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();angle+=(e.key==='ArrowLeft'?-1:1)*Math.PI/8;draw()}});
-function setHover(i){hover=i;preview.textContent=i<0?'Drag to rotate · Click or tap a sphere to enter its world.':worlds[i].tag+' '+worlds[i].intro}
+function setHover(i){hover=i;if(!busy&&opened===-1&&motionOff())draw();preview.textContent=i<0?'Drag to rotate · Click or tap a sphere to enter its world.':worlds[i].tag+' '+worlds[i].intro}
 planets.forEach((el,i)=>{el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')setHover(i)});el.addEventListener('pointerleave',()=>setHover(-1));el.addEventListener('focus',()=>setHover(i));el.addEventListener('blur',()=>setHover(-1));el.addEventListener('click',()=>{if(!moved)open(i)})});
 $$('[data-orb-quick]').forEach(el=>el.addEventListener('click',()=>open(+el.dataset.orbQuick)));
-function open(i){if(busy||opened!==-1)return;busy=true;opened=i;setHover(-1);cancelAnimationFrame(frame);frame=0;const show=()=>{stage.classList.remove('orb-zoom');planets[i].classList.remove('orb-chosen');home.hidden=true;render(i);target.hidden=false;target.querySelector('h2').focus({preventScroll:true});root.scrollIntoView({block:'start',behavior:'instant'});busy=false};if(motionOff())show();else{planets[i].classList.add('orb-chosen');stage.classList.add('orb-zoom');setTimeout(show,540)}}
+function open(i){if(busy||opened!==-1)return;busy=true;opened=i;setHover(-1);cancelAnimationFrame(frame);frame=0;const show=()=>{stage.classList.remove('orb-zoom');planets[i].classList.remove('orb-chosen');home.hidden=true;render(i);target.hidden=false;target.querySelector('h2').focus({preventScroll:true});root.scrollIntoView({block:'start',behavior:'instant'});busy=false};if(motionOff())show();else if(engine?.active()&&!light){engine.fly(i,state(),show)}else{planets[i].classList.add('orb-chosen');stage.classList.add('orb-zoom');setTimeout(show,540)}}
 function close(){if(opened===-1)return;const i=opened;target.hidden=true;target.replaceChildren();home.hidden=false;opened=-1;busy=false;setHover(-1);angle=-Math.PI/4;refresh();root.scrollIntoView({block:'start',behavior:'instant'});planets[i].focus({preventScroll:true})}
 const adChoices=[
  ['Luxury','/media/vorelyxa/hero-still.webp','Use restrained movement, warm reflections and premium macro details.'],['Emotional','/media/campaign-stills/aelorya-cover.webp','Focus on human connection, atmosphere and a clear emotional arc.'],['High energy','/media/campaign-stills/auron-1.webp','Build momentum with dynamic framing and product detail.']
@@ -75,5 +84,7 @@ function render(i){const w=worlds[i];target.style.setProperty('--orb-accent',w.c
 }
 document.querySelectorAll('a[href="#orbital-services"]').forEach(a=>a.addEventListener('click',()=>{if(opened!==-1&&!busy)close()}));
 root.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened!==-1&&!busy){e.preventDefault();close()}});
+try{engine=window.MuvesaOrbital3D?.(stage,worlds,draw)||null}catch(e){console.warn('MUVESA 3D unavailable; using lightweight navigation.',e)}
+const plate=new Image();plate.onload=()=>{stage.classList.add('orb-has-plate');draw()};plate.src='/orbital-nebula.webp';
 updateMotion();draw();
 })();
