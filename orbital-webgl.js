@@ -5,7 +5,7 @@
 const PI=Math.PI,TAU=PI*2;
 const V=(x=0,y=0,z=0)=>[x,y,z], sub=(a,b)=>a.map((v,i)=>v-b[i]),add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,n)=>a.map(v=>v*n),dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(...a)||1));
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-const tones=[[1,.58,.16],[.16,.72,1],[1,.63,.24],[.63,.29,1],[1,.22,.58]];
+const tones=[[1,.58,.16],[.16,.72,1],[1,.63,.24],[.63,.29,1],[1,.22,.58],[.13,1.,.58]];
 function geometry(segments,rings){const p=[],uv=[],idx=[];for(let j=0;j<=rings;j++){const v=j/rings,ph=v*PI;for(let i=0;i<=segments;i++){const u=i/segments,th=u*TAU;p.push(Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th));uv.push(u,1-v)}}for(let j=0;j<rings;j++)for(let i=0;i<segments;i++){const a=j*(segments+1)+i,b=a+segments+1;idx.push(a,b,a+1,b,b+1,a+1)}return {p,uv,idx}}
 const vert=`
 attribute vec3 aPos;attribute vec2 aUV;
@@ -54,12 +54,14 @@ void main(){
    // Violet cinematic world: volcanic terrain, clouds, bright fissures.
    albedo=mix(vec3(.019,.012,.07),vec3(.23,.17,.37),land);albedo=mix(albedo,vec3(.43,.32,.53),pow(mountains,3.)*.92);
    float clouds=smoothstep(.54,.74,fb(p*10.+vec3(2.,0.,1.)));albedo=mix(albedo,vec3(.52,.47,.73),clouds*.62);albedo=mix(albedo,tex*.98,uHasTex*.80);emissive=vein*.42;rough=.43;
- }else{
+ }else if(uKind<4.5){
    // Magenta plasma gas giant: turbulent bands and luminous filaments.
    float band=.5+.5*sin(p.y*32.+bend*5.6+f*3.);
    float tempest=fb(p*10.+vec3(9.,2.,0.));
    albedo=mix(vec3(.07,.015,.13),vec3(.45,.12,.34),band*.65+tempest*.35);
    albedo=mix(albedo,tex*1.1,uHasTex*.79);emissive=pow(max(0.,sin(p.y*36.+bend*7.)),13.)*.32+vein*.28;rough=.31;
+ }else{
+   float grid=cells(vec2(lon*78.,lat*42.));albedo=mix(vec3(.01,.035,.035),vec3(.12,.40,.25),land);albedo=mix(albedo,tex*.96,uHasTex*.66);emissive=grid*.18*land+vein*.16;rough=.27;metal=.45;
  }
  // Face-on miniature diorama is optically projected onto the spherical surface.
  if(uKind>.5 && uHasHero>.5){
@@ -115,7 +117,7 @@ window.MuvesaOrbital3D=function(stage,worlds,onUpdate){
  let seed=1127;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  const stars=[];for(let i=0;i<950;i++)stars.push((rnd()-.5)*38,(rnd()-.5)*20,-8-rnd()*19);starBuffer=buffer(gl,new Float32Array(stars));
  orbitBuffer=gl.createBuffer();ringBuffer=gl.createBuffer();
- texs=[texture(gl,'/orbital-world-1.webp',redraw),...Array.from({length:4},(_,i)=>texture(gl,'/orbital-world-'+i+'.webp',redraw))];heroes=[texture(gl,'',redraw),...Array.from({length:4},(_,i)=>texture(gl,'/orbital-hero-'+i+'.webp',redraw))];
+ texs=[texture(gl,'/orbital-world-1.webp',redraw),...Array.from({length:5},(_,i)=>texture(gl,i===4?'/orbital-hero-4.webp':'/orbital-world-'+i+'.webp',redraw))];heroes=[texture(gl,'',redraw),...Array.from({length:5},(_,i)=>texture(gl,'/orbital-hero-'+i+'.webp',redraw))];
  }catch(e){stage.dataset.gpu='shader-error';console.warn('MUVESA WebGL fallback:',e);return null}
  stage.prepend(canvas);stage.classList.add('orb-webgl');stage.dataset.renderer='webgl';stage.dataset.gpu='available';
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stopped=true;cancelAnimationFrame(flyFrame);stage.classList.remove('orb-webgl','orb-flying');stage.dataset.renderer='fallback';canvas.hidden=true;onUpdate?.();if(activeDone){let f=activeDone;activeDone=null;f()}});
@@ -130,7 +132,7 @@ window.MuvesaOrbital3D=function(stage,worlds,onUpdate){
  const scaleR=(px)=>px*8/(focal*H);
  let rx=aspect*4.8*(small?.35:.35),ry=4.8*(small?.32:.325);
  const arr=[{c:V(0,0,0),r:scaleR(corePx),k:0}];
- for(let i=0;i<4;i++){let a=angle+i*PI/2,z=Math.sin(a)*.75,cor=(8-z)/8;arr.push({c:V(Math.cos(a)*rx*cor,-Math.sin(a)*ry*cor,z),r:scaleR(planetPx),k:i+1})}
+ for(let i=0;i<worlds.length;i++){let a=angle+i*TAU/worlds.length,z=Math.sin(a)*.75,cor=(8-z)/8;arr.push({c:V(Math.cos(a)*rx*cor,-Math.sin(a)*ry*cor,z),r:scaleR(planetPx),k:i+1})}
  return arr}
  function project(o,cam){const q=sub(o.c,cam.cam),d=dot(q,cam.f),x=W*.5+dot(q,cam.r)*focal/d/aspect*W*.5,y=H*.5-dot(q,cam.u)*focal/d*H*.5;return {x,y,size:o.r*focal/d*H,depth:d}}
  function drawBg(state){gl.disable(gl.DEPTH_TEST);gl.useProgram(bg.p);attr(gl,bg,'aQuad',quad,2);gl.uniform1f(uni(gl,bg,'uAspect'),aspect);gl.uniform1f(uni(gl,bg,'uTime'),state.time);gl.uniform1f(uni(gl,bg,'uPlate'),stage.classList.contains('orb-has-plate')?1:0);gl.uniform1f(uni(gl,bg,'uZoom'),0);gl.drawArrays(gl.TRIANGLES,0,6)}

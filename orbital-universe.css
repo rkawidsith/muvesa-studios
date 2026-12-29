@@ -104,3 +104,15 @@
 #orbital-services .orb-world-art{margin:0;border:1px solid color-mix(in srgb,var(--orb-accent) 38%,transparent);border-radius:16px;overflow:hidden;box-shadow:0 16px 40px #0009,0 0 23px color-mix(in srgb,var(--orb-accent) 18%,transparent);background:#080810}
 #orbital-services .orb-world-art img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
 @media(max-width:720px){#orbital-services .orb-world-top{grid-template-columns:1fr;gap:16px}}
+
+#orbital-services .orb-web-demo{min-height:185px;display:grid;place-items:center;background:radial-gradient(ellipse at center,#164d3b77,#0b111a);border:1px solid #64f3b140;border-radius:12px;padding:12px;overflow:hidden}
+#orbital-services .orb-web-device{width:100%;max-width:440px;border:2px solid #b8fbd6;border-radius:9px;background:#101b21;overflow:hidden;box-shadow:0 8px 28px #0008;transition:width .25s}
+#orbital-services .orb-web-browser{display:flex;gap:4px;padding:5px 7px;background:#24433a}#orbital-services .orb-web-browser i{width:6px;height:6px;border-radius:50%;background:#c1f4d6}
+#orbital-services .orb-web-device img{display:block;width:100%;height:100px;object-fit:cover}.orb-web-demo-body{padding:8px;text-align:center;color:#ddfcef;font-size:.76rem}.orb-web-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px}.orb-web-tiles span{background:#16342e;padding:5px;border-radius:4px;overflow-wrap:anywhere}
+#orbital-services .orb-web-demo[data-layout=tablet] .orb-web-device{width:72%}#orbital-services .orb-web-demo[data-layout=mobile] .orb-web-device{width:45%;min-width:105px}#orbital-services .orb-web-demo[data-layout=mobile] .orb-web-tiles{grid-template-columns:1fr}
+
+/* Planet-integrated illuminated title plates, sized independently of texture resolution. */
+#orbital-services .orb-planet .orb-name,#orbital-services .orb-webgl .orb-planet .orb-name{top:auto;bottom:-6%;left:50%;transform:translateX(-50%);width:max-content;max-width:148%;padding:5px 9px 6px;border:1px solid color-mix(in srgb,var(--orb-accent) 68%,transparent);border-radius:5px 5px 14px 14px;background:linear-gradient(180deg,color-mix(in srgb,var(--orb-accent) 23%,#11101b),#070910ee 55%,#0c1020f2);color:#fff;font-weight:800;letter-spacing:.035em;line-height:1.15;font-size:clamp(.66rem,1.3vw,.96rem);text-shadow:0 0 9px var(--orb-accent),0 2px 4px #000;box-shadow:0 0 13px color-mix(in srgb,var(--orb-accent) 36%,transparent),inset 0 1px 1px #ffffff3b;white-space:normal;overflow-wrap:normal;z-index:4}
+#orbital-services .orb-planet .orb-name:before{content:"";position:absolute;top:-2px;left:20%;right:20%;height:2px;background:var(--orb-accent);box-shadow:0 0 8px var(--orb-accent)}
+#orbital-services .orb-planet:hover .orb-name,#orbital-services .orb-planet:focus-visible .orb-name{box-shadow:0 0 24px var(--orb-accent);border-color:#fff}
+@media(max-width:720px){#orbital-services .orb-planet .orb-name,#orbital-services .orb-webgl .orb-planet .orb-name{font-size:clamp(.62rem,2.4vw,.79rem);padding:3px 5px;max-width:140%;letter-spacing:0;bottom:-8%}}
