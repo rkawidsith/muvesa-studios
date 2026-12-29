@@ -87,3 +87,20 @@
 #orbital-services .orb-world{box-shadow:0 24px 80px #0008}
 @media(max-width:720px){#orbital-services .orb-stage{height:440px}#orbital-services .orb-webgl .orb-name{font-size:.73rem;max-width:122px;top:calc(100% + 6px);padding:2px 4px}#orbital-services .orb-webgl .orb-core{font-size:.8rem}#orbital-services .orb-world-top{min-height:220px}}
 @media(max-width:350px){#orbital-services .orb-stage{height:370px}#orbital-services .orb-webgl .orb-name{font-size:.69rem;max-width:100px}}
+
+#orbital-services .orb-stage{height:clamp(390px,47vw,570px)}
+#orbital-services .orb-heading{padding-bottom:0}
+#orbital-services .orb-stage.orb-has-plate .orb-planet:not(:hover) .orb-ball img{filter:saturate(1.1) brightness(.91)}
+@media(max-width:720px){#orbital-services .orb-stage{height:435px}}
+@media(max-width:350px){#orbital-services .orb-stage{height:370px}}
+
+#orbital-services .orb-core{width:clamp(145px,24.5vw,310px);font-size:clamp(.9rem,2.1vw,1.75rem)}
+#orbital-services .orb-webgl .orb-core{font-size:clamp(.9rem,2.1vw,1.75rem);letter-spacing:.13em;font-weight:800}
+#orbital-services .orb-planet{width:clamp(94px,13.5vw,162px)}
+@media(max-width:720px){#orbital-services .orb-core{width:clamp(108px,38vw,165px)}#orbital-services .orb-planet{width:clamp(70px,21vw,105px)}#orbital-services .orb-webgl .orb-core{font-size:clamp(.76rem,3.6vw,1.06rem)}}
+#orbital-services .orb-planet .orb-name{font-weight:750;letter-spacing:.01em}
+
+#orbital-services .orb-world-top{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(14px,3vw,32px);background:linear-gradient(90deg,#070912f5,#100c1be0),var(--orb-world-image,none) center/cover}
+#orbital-services .orb-world-art{margin:0;border:1px solid color-mix(in srgb,var(--orb-accent) 38%,transparent);border-radius:16px;overflow:hidden;box-shadow:0 16px 40px #0009,0 0 23px color-mix(in srgb,var(--orb-accent) 18%,transparent);background:#080810}
+#orbital-services .orb-world-art img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
+@media(max-width:720px){#orbital-services .orb-world-top{grid-template-columns:1fr;gap:16px}}

@@ -19,7 +19,7 @@ vLocal=aPos;vNormal=n;vWorld=world;vUV=aUV;}
 `;
 const frag=`
 precision highp float;varying vec3 vNormal,vLocal,vWorld;varying vec2 vUV;
-uniform vec3 uCam,uColor;uniform float uTime,uKind,uHover,uQuality;uniform sampler2D uTex;uniform float uHasTex;
+uniform vec3 uCam,uColor,uRight,uUp;uniform float uTime,uKind,uHover,uQuality;uniform sampler2D uTex,uHero;uniform float uHasTex,uHasHero;
 float h(vec3 p){p=fract(p*.3183099+vec3(.143,.367,.721));p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float noise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fb(vec3 p){float a=.52,v=0.;for(int i=0;i<4;i++){v+=a*noise(p);p=p*2.07+vec3(12.3,7.8,19.4);a*=.48;}return v;}
@@ -38,28 +38,36 @@ void main(){
    // Metallic gold core: veins in metallic layered rock and hot energy channels.
    float bands=sin((p.y+f*.25)*37.+bend)*.5+.5;
    albedo=mix(vec3(.09,.038,.014),vec3(.96,.56,.15),smoothstep(.22,.82,land*.6+bands*.4));
-   albedo*=.76+.55*fine;emissive=vein*.48+pow(max(0.,sin(f*24.+p.y*7.)),14.)*.11;metal=.62;rough=.21;
+   albedo=mix(albedo,tex*vec3(1.2,.92,.65),uHasTex*.52);albedo*=.76+.55*fine;emissive=vein*.48+pow(max(0.,sin(f*24.+p.y*7.)),14.)*.11;metal=.62;rough=.21;
  }else if(uKind<1.5){
    // Cyan terrestrial knowledge world: continents, oceans and illuminated city networks.
    albedo=mix(vec3(.008,.045,.105),mix(vec3(.04,.19,.29),vec3(.20,.46,.46),mountains),land);
    vec2 grid=vec2(lon*82.,lat*45.);float city=cells(grid)*smoothstep(.45,.65,noise(p*13.))*land;
    float roads=pow(max(0.,1.-abs(sin(grid.x*3.1416))),22.)+pow(max(0.,1.-abs(sin(grid.y*3.1416))),22.);
-   emissive=city*.50+roads*.075*land+vein*.06;albedo=mix(albedo,tex*.48,land*uHasTex*.21);rough=.30;
+   emissive=city*.50+roads*.075*land+vein*.06;albedo=mix(albedo,tex*.92,uHasTex*.79);rough=.30;
  }else if(uKind<2.5){
    // Brushed bronze / obsidian luxury world.
    float ribbons=.5+.5*sin(p.y*30.+bend*5.+mountains*3.);
    albedo=mix(vec3(.045,.025,.015),vec3(.58,.32,.095),smoothstep(.31,.8,ribbons*.52+f*.48));
-   albedo=mix(albedo,tex*.65,uHasTex*.31);albedo*=.75+.5*fine;emissive=vein*.23;metal=.75;rough=.19;
+   albedo=mix(albedo,tex*1.06,uHasTex*.78);albedo*=.75+.5*fine;emissive=vein*.23;metal=.75;rough=.19;
  }else if(uKind<3.5){
    // Violet cinematic world: volcanic terrain, clouds, bright fissures.
    albedo=mix(vec3(.019,.012,.07),vec3(.23,.17,.37),land);albedo=mix(albedo,vec3(.43,.32,.53),pow(mountains,3.)*.92);
-   float clouds=smoothstep(.54,.74,fb(p*10.+vec3(2.,0.,1.)));albedo=mix(albedo,vec3(.52,.47,.73),clouds*.62);emissive=vein*.42;rough=.43;
+   float clouds=smoothstep(.54,.74,fb(p*10.+vec3(2.,0.,1.)));albedo=mix(albedo,vec3(.52,.47,.73),clouds*.62);albedo=mix(albedo,tex*.98,uHasTex*.80);emissive=vein*.42;rough=.43;
  }else{
    // Magenta plasma gas giant: turbulent bands and luminous filaments.
    float band=.5+.5*sin(p.y*32.+bend*5.6+f*3.);
    float tempest=fb(p*10.+vec3(9.,2.,0.));
    albedo=mix(vec3(.07,.015,.13),vec3(.45,.12,.34),band*.65+tempest*.35);
-   emissive=pow(max(0.,sin(p.y*36.+bend*7.)),13.)*.32+vein*.28;rough=.31;
+   albedo=mix(albedo,tex*1.1,uHasTex*.79);emissive=pow(max(0.,sin(p.y*36.+bend*7.)),13.)*.32+vein*.28;rough=.31;
+ }
+ // Face-on miniature diorama is optically projected onto the spherical surface.
+ if(uKind>.5 && uHasHero>.5){
+   vec2 hu=vec2(.5+dot(n,uRight)*.46,.5+dot(n,uUp)*.46);
+   vec3 diorama=texture2D(uHero,hu).rgb;
+   float face=smoothstep(.05,.75,max(dot(n,view),0.));
+   albedo=mix(albedo,diorama*.96,face*.95);
+   emissive+=face*max(0.,max(max(diorama.r,diorama.g),diorama.b)-.58)*.12;
  }
  // Procedural bump detail perturbs normals with local tangent gradients.
  vec3 tangent=normalize(cross(n,vec3(.01,1.,.003)));vec3 bitangent=cross(n,tangent);
@@ -97,8 +105,8 @@ function texture(gl,src,redraw){const t=gl.createTexture();gl.bindTexture(gl.TEX
 window.MuvesaOrbital3D=function(stage,worlds,onUpdate){
  const canvas=document.createElement('canvas');canvas.className='orb-canvas';canvas.setAttribute('aria-hidden','true');
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false,powerPreference:'default',preserveDrawingBuffer:false});
- if(!gl)return null;
- let sphere,P,line,glow,bg,quad,starBuffer,ringBuffer,orbitBuffer,texs;let W=0,H=0,aspect=1,scale=1,small=false,stopped=false,lastState=null,flyId=0,flyFrame=0;
+ if(!gl){stage.dataset.gpu='unavailable';return null}
+ let sphere,P,line,glow,bg,quad,starBuffer,ringBuffer,orbitBuffer,texs,heroes;let W=0,H=0,aspect=1,scale=1,small=false,stopped=false,lastState=null,flyId=0,flyFrame=0;
  const camera=V(0,0,8),focus=V(0,0,0),focal=3.33;
  try{
  P=program(gl,vert,frag);line=program(gl,simpleV,simpleF);glow=program(gl,glowV,glowF);bg=program(gl,bgV,bgF);
@@ -107,20 +115,20 @@ window.MuvesaOrbital3D=function(stage,worlds,onUpdate){
  let seed=1127;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  const stars=[];for(let i=0;i<950;i++)stars.push((rnd()-.5)*38,(rnd()-.5)*20,-8-rnd()*19);starBuffer=buffer(gl,new Float32Array(stars));
  orbitBuffer=gl.createBuffer();ringBuffer=gl.createBuffer();
- texs=[texture(gl,'',redraw),texture(gl,worlds[0].image,redraw),texture(gl,worlds[1].image,redraw),texture(gl,'',redraw),texture(gl,'',redraw)];
- }catch(e){console.warn('MUVESA WebGL fallback:',e);return null}
- stage.prepend(canvas);stage.classList.add('orb-webgl');stage.dataset.renderer='webgl';
+ texs=[texture(gl,'/orbital-world-1.webp',redraw),...Array.from({length:4},(_,i)=>texture(gl,'/orbital-world-'+i+'.webp',redraw))];heroes=[texture(gl,'',redraw),...Array.from({length:4},(_,i)=>texture(gl,'/orbital-hero-'+i+'.webp',redraw))];
+ }catch(e){stage.dataset.gpu='shader-error';console.warn('MUVESA WebGL fallback:',e);return null}
+ stage.prepend(canvas);stage.classList.add('orb-webgl');stage.dataset.renderer='webgl';stage.dataset.gpu='available';
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stopped=true;cancelAnimationFrame(flyFrame);stage.classList.remove('orb-webgl','orb-flying');stage.dataset.renderer='fallback';canvas.hidden=true;onUpdate?.();if(activeDone){let f=activeDone;activeDone=null;f()}});
  let activeDone=null;
  function redraw(){if(lastState&&!stopped&&!activeDone)render(lastState)}
  function resize(){W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return false;aspect=W/H;small=W<610;scale=Math.min(devicePixelRatio||1,small?1.25:1.65,Math.sqrt(1050000/(W*H)));let x=Math.max(1,Math.round(W*scale)),y=Math.max(1,Math.round(H*scale));if(canvas.width!==x||canvas.height!==y){canvas.width=x;canvas.height=y;gl.viewport(0,0,x,y)}return true}
  function frame(cam=camera,look=focus){let f=norm(sub(look,cam)),r=norm(cross(f,V(0,1,0))),u=cross(r,f);return {cam,r,u,f}}
  function cameraUniform(p,cam){gl.uniform3fv(uni(gl,p,'uCam'),cam.cam);gl.uniform3fv(uni(gl,p,'uRight'),cam.r);gl.uniform3fv(uni(gl,p,'uUp'),cam.u);gl.uniform3fv(uni(gl,p,'uForward'),cam.f);gl.uniform1f(uni(gl,p,'uAspect'),aspect);gl.uniform1f(uni(gl,p,'uFocal'),focal)}
- function getLayout(angle){const corePx=Math.min(W*(small?.31:.16),small?145:184),planetPx=Math.max(small?76:99,Math.min(W*(small?.232:.14),small?118:158));
+ function getLayout(angle){const corePx=Math.min(W*(small?.42:.245),small?165:310),planetPx=Math.max(small?70:94,Math.min(W*(small?.215:.135),small?105:162));
  const coreR=corePx/H*8/focal/2*2; // CSS diameter / height => projection radius.
  // With camera focal, pixel radius = radius*focal*H/(2*distance).
  const scaleR=(px)=>px*8/(focal*H);
- let rx=aspect*4.8*(small?.31:.35),ry=4.8*(small?.30:.305);
+ let rx=aspect*4.8*(small?.35:.35),ry=4.8*(small?.32:.325);
  const arr=[{c:V(0,0,0),r:scaleR(corePx),k:0}];
  for(let i=0;i<4;i++){let a=angle+i*PI/2,z=Math.sin(a)*.75,cor=(8-z)/8;arr.push({c:V(Math.cos(a)*rx*cor,-Math.sin(a)*ry*cor,z),r:scaleR(planetPx),k:i+1})}
  return arr}
@@ -128,12 +136,12 @@ window.MuvesaOrbital3D=function(stage,worlds,onUpdate){
  function drawBg(state){gl.disable(gl.DEPTH_TEST);gl.useProgram(bg.p);attr(gl,bg,'aQuad',quad,2);gl.uniform1f(uni(gl,bg,'uAspect'),aspect);gl.uniform1f(uni(gl,bg,'uTime'),state.time);gl.uniform1f(uni(gl,bg,'uPlate'),stage.classList.contains('orb-has-plate')?1:0);gl.uniform1f(uni(gl,bg,'uZoom'),0);gl.drawArrays(gl.TRIANGLES,0,6)}
  function lineDraw(cam,buf,count,mode,color,point=0){gl.useProgram(line.p);cameraUniform(line,cam);attr(gl,line,'aPos',buf,3);gl.uniform4fv(uni(gl,line,'uLine'),color);gl.uniform1f(uni(gl,line,'uIsPoint'),point?1:0);gl.uniform1f(uni(gl,line,'uPoint'),point||1);gl.drawArrays(mode,0,count)}
  function upload(b,arr){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.DYNAMIC_DRAW)}
- function orbit(cam,angle){const a=[];let rx=aspect*4.8*(small?.31:.35),ry=4.8*(small?.30:.305);for(let i=0;i<=160;i++){const t=i/160*TAU,z=Math.sin(t)*.75,k=(8-z)/8;a.push(Math.cos(t)*rx*k,-Math.sin(t)*ry*k,z)}upload(orbitBuffer,a);lineDraw(cam,orbitBuffer,161,gl.LINE_STRIP,[.95,.66,.29,.30]);}
+ function orbit(cam,angle){const a=[];let rx=aspect*4.8*(small?.35:.35),ry=4.8*(small?.32:.325);for(let i=0;i<=160;i++){const t=i/160*TAU,z=Math.sin(t)*.75,k=(8-z)/8;a.push(Math.cos(t)*rx*k,-Math.sin(t)*ry*k,z)}upload(orbitBuffer,a);lineDraw(cam,orbitBuffer,161,gl.LINE_STRIP,[.95,.66,.29,.30]);}
  function ring(cam,o,time){const a=[];const tilt=o.k===4?.45:o.k===0?.31:.75;let rr=o.r*(o.k===0?1.48:1.35);for(let i=0;i<=100;i++){let t=i/100*TAU;const x=Math.cos(t)*rr,y=Math.sin(t)*rr*.32,z=Math.sin(t)*rr*.83;const c=Math.cos(tilt),s=Math.sin(tilt);a.push(o.c[0]+x*c-y*s,o.c[1]+x*s+y*c,o.c[2]+z)}upload(ringBuffer,a);lineDraw(cam,ringBuffer,101,gl.LINE_STRIP,[...tones[o.k],o.k===0?.68:.37])}
- function halo(cam,o,state){gl.useProgram(glow.p);cameraUniform(glow,cam);attr(gl,glow,'aQuad',quad,2);gl.uniform3fv(uni(gl,glow,'uCenter'),o.c);gl.uniform1f(uni(gl,glow,'uRadius'),o.r*2.05);gl.uniform3fv(uni(gl,glow,'uColor'),tones[o.k]);gl.uniform1f(uni(gl,glow,'uHover'),state.hover===o.k-1&&o.k!==0?1:0);gl.drawArrays(gl.TRIANGLES,0,6)}
- function planet(cam,o,state){gl.useProgram(P.p);cameraUniform(P,cam);attr(gl,P,'aPos',sphere.pos,3);attr(gl,P,'aUV',sphere.uv,2);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,sphere.idx);gl.uniform3fv(uni(gl,P,'uCenter'),o.c);gl.uniform1f(uni(gl,P,'uRadius'),o.r);gl.uniform1f(uni(gl,P,'uSpin'),state.time*(o.k===0?.13:.08)+o.k*.65);gl.uniform1f(uni(gl,P,'uKind'),o.k);gl.uniform1f(uni(gl,P,'uTime'),state.time);gl.uniform1f(uni(gl,P,'uQuality'),small?0:1);gl.uniform1f(uni(gl,P,'uHover'),state.hover===o.k-1&&o.k!==0?1:0);gl.uniform3fv(uni(gl,P,'uColor'),tones[o.k]);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texs[o.k].tex);gl.uniform1i(uni(gl,P,'uTex'),0);gl.uniform1f(uni(gl,P,'uHasTex'),texs[o.k].ready);gl.drawElements(gl.TRIANGLES,sphere.count,gl.UNSIGNED_SHORT,0)}
+ function halo(cam,o,state){gl.useProgram(glow.p);cameraUniform(glow,cam);attr(gl,glow,'aQuad',quad,2);gl.uniform3fv(uni(gl,glow,'uCenter'),o.c);gl.uniform1f(uni(gl,glow,'uRadius'),o.r*(o.k===0?2.65:2.05));gl.uniform3fv(uni(gl,glow,'uColor'),tones[o.k]);gl.uniform1f(uni(gl,glow,'uHover'),state.hover===o.k-1&&o.k!==0?1:0);gl.drawArrays(gl.TRIANGLES,0,6)}
+ function planet(cam,o,state){gl.useProgram(P.p);cameraUniform(P,cam);attr(gl,P,'aPos',sphere.pos,3);attr(gl,P,'aUV',sphere.uv,2);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,sphere.idx);gl.uniform3fv(uni(gl,P,'uCenter'),o.c);gl.uniform1f(uni(gl,P,'uRadius'),o.r);gl.uniform1f(uni(gl,P,'uSpin'),state.time*(o.k===0?.13:.08)+o.k*.65);gl.uniform1f(uni(gl,P,'uKind'),o.k);gl.uniform1f(uni(gl,P,'uTime'),state.time);gl.uniform1f(uni(gl,P,'uQuality'),small?0:1);gl.uniform1f(uni(gl,P,'uHover'),state.hover===o.k-1&&o.k!==0?1:0);gl.uniform3fv(uni(gl,P,'uColor'),tones[o.k]);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texs[o.k].tex);gl.uniform1i(uni(gl,P,'uTex'),0);gl.uniform1f(uni(gl,P,'uHasTex'),texs[o.k].ready);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,heroes[o.k].tex);gl.uniform1i(uni(gl,P,'uHero'),1);gl.uniform1f(uni(gl,P,'uHasHero'),heroes[o.k].ready);gl.drawElements(gl.TRIANGLES,sphere.count,gl.UNSIGNED_SHORT,0)}
  function render(state,camArg,layoutArg){if(stopped||!resize())return null;lastState=state;const cam=camArg||frame(),arr=layoutArg||getLayout(state.angle);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);drawBg(state);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);lineDraw(cam,starBuffer,950,gl.POINTS,[.86,.89,1.,.70],1.8*scale);orbit(cam,state.angle);arr.forEach(o=>halo(cam,o,state));gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);arr.forEach(o=>planet(cam,o,state));gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);arr.forEach(o=>ring(cam,o,state.time));gl.depthMask(true);gl.disable(gl.BLEND);return arr.map(o=>project(o,cam))}
  function fly(i,state,done){if(stopped){done();return}cancelAnimationFrame(flyFrame);const id=++flyId;const arr=getLayout(state.angle),selected=arr[i+1],start=performance.now(),endCam=add(selected.c,V(0,0,selected.r*1.40));activeDone=done;stage.classList.add('orb-flying');const run=t=>{if(id!==flyId||stopped)return;let p=Math.min(1,(t-start)/1000),e=p*p*(3-2*p);let cam=frame(mix(camera,endCam,e),mix(focus,selected.c,Math.min(1,e*1.2)));render({...state,time:state.time+p},cam,arr);stage.style.setProperty('--orb-flash',String(Math.max(0,(p-.82)/.18)));if(p<1)flyFrame=requestAnimationFrame(run);else{activeDone=null;stage.classList.remove('orb-flying');stage.style.removeProperty('--orb-flash');done()}};flyFrame=requestAnimationFrame(run)}
- return {render,fly,active:()=>!stopped,canvas};
+ return {mode:'webgl',render,fly,active:()=>!stopped,canvas};
 };
 })();
