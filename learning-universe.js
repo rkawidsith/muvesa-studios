@@ -69,7 +69,13 @@ const business=[
 ['Instructional design','Align clear performance goals, meaningful practice and evidence of learning.','Learning strategy and storyboard','Design documents and assessment plan'],
 ['Software & SAP training','Let learners practise safely before using real enterprise systems.','Guided workflows and practice checkpoints','Software simulation and performance support'],
 ['AI training videos','Make complicated ideas understandable through cinematic explanations.','Script, visual storyboard and review','Training video and subtitles'],
-['Learning localisation','Adapt the same objective for learners across languages and cultures.','Terminology, translation and cultural review','Localised learning assets and QA']
+['Learning localisation','Adapt the same objective for learners across languages and cultures.','Terminology, translation and cultural review','Localised learning assets and QA'],
+["Content Development","Create one reliable knowledge source, reduce rework and improve clarity at the point of need.","Content strategy, task analysis and SME review","Content strategy and curriculum maps; Learner and task analysis"],
+["eLearning Course Development","Increase engagement and give learners a safe environment to practise decisions before applying them at work.","Scenario design, practice and assessment","Interactive courses and learning pathways; Scenario-based and gamified modules"],
+["Instructor-Led Training (ILT & VILT)","Give facilitators consistent delivery tools and learners opportunities to practise, discuss and receive coaching.","Facilitated activities and workshop planning","ILT facilitator guides and slide decks; VILT run-of-show and virtual facilitation plans"],
+["Video Training Development","Make complex concepts easier to visualise and use short, focused sequences for flexible learning.","Script, shot design and accessibility","Concept, script and shot plan; Original visuals and visual explainers"],
+["Simulation Development","Reduce avoidable errors, accelerate adoption and let learners build confidence before using production systems.","Workflow analysis and guided practice","Workflow and task analysis; Software walkthroughs and guided practice"],
+["Storyboard Services","Align stakeholders early, reduce production revisions and protect instructional intent throughout development.","Screen-level design and interaction specifications","High-level and detailed design documents; Screen-by-screen visual storyboards"]
 ];
 let active=0;
 function translate(){
