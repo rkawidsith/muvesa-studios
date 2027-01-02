@@ -44,29 +44,32 @@ const motionOff=()=>pause||light||reduce.matches||document.body.classList.contai
 let orbitCache=null;
 function orbitLayout(w,h){
  if(orbitCache&&orbitCache.w===w&&orbitCache.h===h)return orbitCache;
- const portrait=w/h<1.18||w<650, tiny=h<330;
- const font=tiny?11:portrait?Math.max(11,Math.min(15,w*.026)):Math.max(14,Math.min(19,w*.013));
- const labelW=Math.min(w*.285,Math.ceil(font*8.8)),labelH=Math.ceil(font*1.25),pad=portrait?8:12;
- const x=w/2,y=h/2;
+ const portrait=w/h<1.18||w<650,tiny=h<330;
+ const font=tiny?10:portrait?Math.max(10,Math.min(14,w*.026)):Math.max(13,Math.min(19,w*.014));
+ const labelW=Math.min(w*.29,Math.ceil(font*9.1)),labelH=Math.ceil(font*1.38),pad=portrait?8:12;
+ const x=w/2,y=h/2, labelGap=7;
  function build(d){
-  const maxR=d*1.10*.54; // includes depth scale and hover expansion
-  const rx=Math.max(8,x-Math.max(maxR+pad,labelW/2+pad));
-  const ry=Math.max(8,y-maxR-labelH-15-pad);
-  let minCore=Infinity;
+  const minD=d*.53,maxR=d*.54,minR=minD*.54;
+  const rx=Math.max(8,x-Math.max((portrait?minR:maxR)+pad+7,labelW/2+pad));
+  const ry=Math.max(8,y-(portrait?maxR:minR)-labelH-labelGap-pad-8);
   const N=720,arc=[0];let total=0;
   for(let k=1;k<=N;k++){let a=(k-1)*Math.PI*2/N,b=k*Math.PI*2/N;total+=Math.hypot(rx*(Math.cos(b)-Math.cos(a)),ry*(Math.sin(b)-Math.sin(a)));arc.push(total)}
   function theta(f){f=((f%1)+1)%1;let t=f*total,lo=0,hi=N;while(hi-lo>1){let k=(hi+lo)>>1;if(arc[k]<t)lo=k;else hi=k}return (lo+(t-arc[lo])/(arc[hi]-arc[lo]))*Math.PI*2/N}
-  function pose(f){const a=theta(f),s=Math.sin(a),c=Math.cos(a),r=d*(1+.10*s)/2,px=x+rx*c,py=y+ry*s;return {a,s,c,r,px,py,above:s<-.28}}
+  function pose(f){const a=theta(f),s=Math.sin(a),c=Math.cos(a),depth=s;
+   const broad=portrait?Math.abs(s):Math.abs(c);
+   const r=(minD+(d-minD)*Math.pow(broad,1.9))*(.96+.04*depth)/2;
+   const px=x+rx*c,py=y+ry*s;return {a,s,c,r,px,py,above:s<-.22}}
   const intersects=(a,b,g)=>a.l<b.r+g&&a.r+g>b.l&&a.t<b.b+g&&a.b+g>b.t;
-  let safe=true;
+  let safe=true,minCore=Infinity;
   for(let step=0;step<720&&safe;step++){
-   const parts=Array.from({length:5},(_,i)=>{const p=pose(step/720+i/5),r=p.r*1.09, {px,py}=p;const ball={l:px-r,r:px+r,t:py-r,b:py+r},ly=p.above?py-p.r-6-labelH:py+p.r+6;return [ball,{l:px-labelW/2,r:px+labelW/2,t:ly,b:ly+labelH}]});
-   for(let i=0;i<5&&safe;i++){for(const a of parts[i]){if(a.l<2||a.r>w-2||a.t<2||a.b>h-2){safe=false;break}const nearX=Math.max(a.l,Math.min(x,a.r)),nearY=Math.max(a.t,Math.min(y,a.b));minCore=Math.min(minCore,Math.hypot(nearX-x,nearY-y));for(let k=i+1;k<5;k++)if(parts[k].some(b=>intersects(a,b,pad))){safe=false;break}}}
+   const parts=Array.from({length:5},(_,i)=>{const p=pose(step/720+i/5),r=p.r*1.075, {px,py}=p;const ball={l:px-r,r:px+r,t:py-r,b:py+r};const ly=p.above?py-p.r-labelGap-labelH:py+p.r+labelGap;minCore=Math.min(minCore,Math.hypot(px-x,py-y)-r);const label={l:px-labelW/2,r:px+labelW/2,t:ly,b:ly+labelH};const nearX=Math.max(label.l,Math.min(x,label.r)),nearY=Math.max(label.t,Math.min(y,label.b));minCore=Math.min(minCore,Math.hypot(nearX-x,nearY-y));return [ball,label]});
+   for(let i=0;i<5&&safe;i++)for(const a of parts[i]){if(a.l<2||a.r>w-2||a.t<2||a.b>h-2){safe=false;break}for(let k=i+1;k<5;k++)if(parts[k].some(b=>intersects(a,b,pad))){safe=false;break}}
   }
-  const center=Math.max(32,Math.min(760,2*(minCore-pad-5)));if(minCore<22)safe=false;return {w,h,x,y,d,center,rx,ry,portrait,font,labelW,labelH,pose,safe};
+  const center=Math.max(32,Math.min(780,2*(minCore-pad-5)));if(minCore<22)safe=false;
+  return {w,h,x,y,d,center,rx,ry,portrait,font,labelW,labelH,pose,safe};
  }
- let d=Math.min(w*(portrait?.205:.165),h*.185,190), layout=build(d);
- for(let n=0;(!layout.safe||(!portrait&&h>350&&layout.center<d*2.65))&&n<28;n++){d*=.955;layout=build(d)}
+ let d=Math.min(w*(portrait?.29:.19),h*.30,238),layout=build(d);
+ for(let n=0;(!layout.safe||(h>350&&layout.center<d*(portrait?(w>500?1.9:1.55):1.95)))&&n<28;n++){d*=.955;layout=build(d)}
  orbitCache=layout;return layout;
 }
 function fitStage(){
@@ -76,27 +79,27 @@ function fitStage(){
 function draw(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
  const {x,y,d,center,rx,ry,portrait,font,labelW,pose}=orbitLayout(w,h);
- stage.dataset.renderer='collision-safe-orbit';stage.dataset.orbitSafe=String(orbitLayout(w,h).safe);stage.classList.remove('orb-webgl');
+ stage.dataset.renderer='cinematic-depth-orbit';stage.dataset.orbitSafe=String(orbitLayout(w,h).safe);stage.classList.remove('orb-webgl');
  stage.classList.toggle('orb-portrait',portrait);
  core.style.left=x+'px';core.style.top=y+'px';core.style.width=center+'px';
  stage.style.setProperty('--orb-core-size',center+'px');
  stage.style.setProperty('--orb-cx',x+'px');stage.style.setProperty('--orb-cy',y+'px');
  stage.style.setProperty('--orb-rx',2*rx+'px');stage.style.setProperty('--orb-ry',2*ry+'px');stage.style.setProperty('--orb-label-font',font+'px');stage.style.setProperty('--orb-label-width',labelW+'px');
  planets.forEach((el,i)=>{
-   const {s,px,py}=pose(angle/(2*Math.PI)+i/worlds.length);
-   const depth=s, scale=1+.10*depth;
+   const {s,px,py,r,above}=pose(angle/(2*Math.PI)+i/worlds.length);
+   const depth=s;
    const lightAngle=Math.atan2(y-py,x-px);
-   el.style.left=px+'px';el.style.top=py+'px';el.style.width=(d*scale)+'px';
+   el.style.left=px+'px';el.style.top=py+'px';el.style.width=(r*2)+'px';
    el.style.transform='translate(-50%,-50%)';el.style.zIndex=String(10+Math.round((depth+1)*10));
    el.style.setProperty('--orb-light-x',(50+Math.cos(lightAngle)*35)+'%');
    el.style.setProperty('--orb-light-y',(50+Math.sin(lightAngle)*35)+'%');
    el.style.setProperty('--orb-bright',String(.91+.09*(depth+1)));
-   el.classList.toggle('orb-label-above',s<-.28);
+   el.classList.toggle('orb-label-above',above);
  });
 }
-function tick(t){frame=0;if(!last)last=t;const dt=Math.min(t-last,40);last=t;if(!motionOff()&&!busy&&opened===-1){spinTime+=dt/1000;if(!dragging&&hover===-1)angle+=dt*.000235;}if(t-lastPaint>=(stage.clientWidth<610?32:18)){lastPaint=t;draw()}if(visible&&opened===-1&&!motionOff())frame=requestAnimationFrame(tick)}
+function tick(t){frame=0;if(!last)last=t;const dt=Math.min(t-last,40);last=t;if(!motionOff()&&!busy&&opened===-1){spinTime+=dt/1000;if(!dragging&&hover===-1)angle+=dt*.00018;}if(t-lastPaint>=(stage.clientWidth<610?32:18)){lastPaint=t;draw()}if(visible&&opened===-1&&!motionOff())frame=requestAnimationFrame(tick)}
 function refresh(){cancelAnimationFrame(frame);frame=0;last=0;draw();if(visible&&opened===-1&&!motionOff())frame=requestAnimationFrame(tick)}
-function updateMotion(){root.classList.toggle('orb-no-motion',motionOff());home.classList.toggle('orb-lite',light);motionButton.setAttribute('aria-pressed',String(motionOff()));motionButton.textContent=reduce.matches?'System reduced motion':motionOff()?'Resume orbit':'Pause orbit';motionButton.disabled=reduce.matches;liteButton.setAttribute('aria-pressed',String(light));liteButton.textContent=light?'Lightweight on':'Lightweight mode';refresh()}
+function updateMotion(){root.classList.toggle('orb-no-motion',motionOff());home.classList.toggle('orb-lite',light);motionButton.setAttribute('aria-pressed',String(motionOff()));motionButton.textContent=reduce.matches?'System reduced motion':motionOff()?'Resume orbit':'Pause orbit';motionButton.title=motionButton.textContent;motionButton.disabled=reduce.matches;liteButton.setAttribute('aria-pressed',String(light));liteButton.textContent=light?'Lightweight on':'Lightweight mode';liteButton.title=liteButton.textContent;refresh()}
 motionButton.addEventListener('click',()=>{pause=!pause;if(light&&pause===false)light=false;updateMotion()});
 liteButton.addEventListener('click',()=>{light=!light;updateMotion()});
 reduce.addEventListener('change',()=>{if(reduce.matches)pause=true;updateMotion()});
@@ -108,7 +111,7 @@ stage.addEventListener('pointermove',e=>{if(pointer?.id!==e.pointerId)return;con
 function endDrag(e){if(pointer?.id!==e.pointerId)return;dragging=false;pointer=null;if(moved)setTimeout(()=>{moved=false},0)}
 stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
 stage.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();angle+=(e.key==='ArrowLeft'?-1:1)*Math.PI/8;draw()}});
-function setHover(i){hover=i;if(!busy&&opened===-1&&motionOff())draw();preview.textContent=i<0?'Select a world to explore · Drag to steer the orbit.':worlds[i].tag}
+function setHover(i){hover=i;if(!busy&&opened===-1&&motionOff())draw();preview.textContent=i<0?'Choose a world to discover our services.':worlds[i].name+' — '+worlds[i].tag;preview.style.setProperty('--preview-accent',i<0?'#e8c58b':worlds[i].color)}
 planets.forEach((el,i)=>{el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')setHover(i)});el.addEventListener('pointerleave',()=>setHover(-1));el.addEventListener('focus',()=>setHover(i));el.addEventListener('blur',()=>setHover(-1));el.addEventListener('click',()=>{if(!moved)open(i)})});
 $$('[data-orb-quick]').forEach(el=>el.addEventListener('click',()=>open(+el.dataset.orbQuick)));
 function open(i){if(busy||opened!==-1||!worlds[i])return;keepIntroClosed();returnY=window.scrollY;lastOpener=planets[i];busy=true;opened=i;setHover(-1);cancelAnimationFrame(frame);frame=0;const show=()=>{if(opened!==i)return;stage.classList.remove('orb-zoom');planets[i].classList.remove('orb-chosen');render(i);target.hidden=false;target.setAttribute('aria-label',worlds[i].name);if(!target.open)target.showModal();document.body.classList.add('orb-department-open');target.scrollTop=0;target.querySelector('[data-orb-back]').focus({preventScroll:true});busy=false};if(motionOff())show();else{const chosen=planets[i];stage.style.setProperty('--orb-flight-x',chosen.style.left);stage.style.setProperty('--orb-flight-y',chosen.style.top);chosen.classList.add('orb-chosen');stage.classList.add('orb-zoom');setTimeout(show,780)}}
