@@ -260,3 +260,65 @@ body.orb-department-open{overflow:hidden}
 #orbital-services .orb-planet.orb-label-above .orb-name{top:auto;bottom:calc(100% + 8px)}
 @media(max-width:599px){#orbital-services .orb-planet.orb-label-above .orb-name{top:auto;bottom:calc(100% + 5px)}}
 @media(max-height:470px) and (orientation:landscape){#orbital-services .orb-planet.orb-label-above .orb-name{top:auto;bottom:calc(100% + 3px)}}
+
+/* SIGNATURE SOLAR EDITION — grand central sun, five fully visible worlds. */
+#orbital-services::before{
+ background:linear-gradient(90deg,#02040e20,#04040b00 50%,#02040e25),url('/orbital-nebula.webp') center/cover no-repeat;
+ animation:orb-deep-space 48s ease-in-out infinite alternate;
+}
+#orbital-services::after{background:radial-gradient(ellipse at 50% 47%,#34180b10 9%,transparent 42%,#03040b6b 100%),linear-gradient(180deg,#03050d20,transparent 18%,transparent 86%,#03050de2)}
+#orbital-services .orb-stage .orb-ring{display:none}
+#orbital-services .orb-stage.orb-art-ready .orb-core{
+ isolation:isolate; z-index:5; color:#fff8e1!important;
+ font-size:clamp(.8rem,calc(var(--orb-core-size)*.098),3.55rem);
+ font-family:Georgia,'Times New Roman',serif;letter-spacing:.14em;font-weight:400;
+ box-shadow:0 0 4px 1px #ffe9a5,0 0 20px 5px #ffb0498c,0 0 75px #ff941c70,0 0 145px #ff6b231f;
+ text-shadow:0 2px 3px #4d1700,0 0 22px #210500,0 0 35px #210500;
+}
+#orbital-services .orb-stage.orb-art-ready .orb-core::before{
+ display:block;content:"";inset:-8%;border:0;border-radius:50%;transform:none;
+ z-index:-1;pointer-events:none;
+ background:repeating-conic-gradient(from 12deg,#ffdb6b00 0deg,#ffb02d94 3deg,#ffc86c12 5deg,#ff752600 11deg,#fbc56b61 15deg,#f87b1b00 18deg);
+ mask-image:radial-gradient(circle,#0000 57%,#000 65%,#0009 70%,#0000 76%);
+ filter:blur(5px);animation:solar-corona-drift 37s linear infinite;
+}
+#orbital-services .orb-stage.orb-art-ready .orb-core::after{
+ display:block;content:"";inset:0;border:0;border-radius:50%;transform:none;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 52%,#230b025e,transparent 52%),radial-gradient(circle at 71% 27%,#fff0a548,transparent 30%),radial-gradient(circle at 20% 75%,#ff742a33,transparent 29%);
+ box-shadow:inset 0 0 22px #ffd96d55,inset 0 0 78px #7d280b10;
+ animation:solar-plasma-glow 6.4s ease-in-out infinite alternate;
+ z-index:0;
+}
+#orbital-services .orb-core .orb-core-brand,#orbital-services .orb-core .orb-core-title{position:relative;z-index:2}
+#orbital-services .orb-stage .orb-core .orb-core-brand{font-size:.289em;letter-spacing:.27em;font-weight:600;margin-bottom:.8em;color:#fff4c8;text-shadow:0 1px 4px #220900,0 0 10px #3c1900}
+#orbital-services .orb-stage .orb-core .orb-core-title{letter-spacing:.16em;line-height:1.1}
+@keyframes solar-corona-drift{from{transform:rotate(0deg) scale(1)}to{transform:rotate(360deg) scale(1.04)}}
+@keyframes solar-plasma-glow{0%{opacity:.56;filter:saturate(1)}100%{opacity:1;filter:saturate(1.25)}}
+#orbital-services .orb-stage.orb-art-ready .orb-ball{
+ box-shadow:0 0 2px #fff8,0 0 12px color-mix(in srgb,var(--orb-accent) 42%,transparent),0 0 33px color-mix(in srgb,var(--orb-accent) 22%,transparent);
+ border-radius:50%;filter:saturate(1.08) contrast(1.05);
+}
+#orbital-services .orb-stage.orb-art-ready .orb-ball::after{
+ background:radial-gradient(circle at 24% 17%,#ffffff24,transparent 33%),radial-gradient(circle at 50% 47%,transparent 46%,#0305102b 70%,#000d 100%),linear-gradient(150deg,transparent 48%,#0007);
+ box-shadow:inset 0 0 0 1px #fff7,inset -6px -8px 18px #0008;
+ animation:world-atmosphere 8s ease-in-out infinite alternate;pointer-events:none;
+}
+@keyframes world-atmosphere{from{opacity:.75}to{opacity:1}}
+#orbital-services .orb-planet .orb-name,#orbital-services .orb-webgl .orb-planet .orb-name{
+ top:calc(100% + 7px);bottom:auto;max-width:none;width:max-content;
+ font-family:Georgia,'Times New Roman',serif;font-size:clamp(.78rem,1.55vw,1.44rem);
+ letter-spacing:.025em;font-weight:500;color:#fff8e8;
+ text-shadow:0 1px 6px #000,0 0 16px #000,0 0 30px #000;
+}
+#orbital-services .orb-planet .orb-name::before{display:none}
+#orbital-services .orb-stage.orb-portrait .orb-planet .orb-name{font-size:clamp(.7rem,2.55vw,1.05rem);letter-spacing:0;top:calc(100% + 5px)}
+#orbital-services .orb-stage.orb-zoom .orb-chosen{transition:left .58s cubic-bezier(.24,.68,.1,1),top .58s cubic-bezier(.24,.68,.1,1),transform .58s cubic-bezier(.24,.68,.1,1);transform:translate(-50%,-50%) scale(6.6)!important}
+#orbital-services .orb-stage.orb-zoom .orb-core::before,#orbital-services .orb-stage.orb-zoom .orb-core::after{opacity:0}
+#orbital-services .orb-preview{font-size:.75rem}
+@media(max-width:599px){
+ #orbital-services .orb-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:calc(100% - 76px);margin-left:10px}
+ #orbital-services .orb-controls .orb-ui{min-height:36px;padding:5px 6px;font-size:.66rem}
+ #orbital-services .orb-stage.orb-art-ready .orb-core{font-size:clamp(.8rem,calc(var(--orb-core-size)*.107),1.75rem);letter-spacing:.1em;box-shadow:0 0 5px #ffe8b5,0 0 20px #ffa43e80,0 0 54px #f76d1e47}
+}
+@media(max-height:470px) and (orientation:landscape){#orbital-services .orb-planet .orb-name{font-size:.72rem;top:calc(100% + 3px)}#orbital-services .orb-stage.orb-art-ready .orb-core{font-size:clamp(.75rem,calc(var(--orb-core-size)*.092),1.9rem)}}
+#orbital-services .orb-lite .orb-stage.orb-art-ready .orb-core::before,#orbital-services .orb-lite .orb-stage.orb-art-ready .orb-core::after,#orbital-services .orb-lite .orb-stage.orb-art-ready .orb-ball::after{animation:none!important}

@@ -28,7 +28,7 @@ const visual=(w)=>w.image?'<img src="'+w.image+'" alt="" loading="lazy" decoding
 const planet=(w,i)=>'<button type="button" class="orb-planet" data-world="'+i+'" aria-label="Enter '+htmlEscape(w.name)+'" style="--orb-accent:'+w.color+'"><span class="orb-ball">'+'<img src="/orbital-hero-'+i+'.webp" alt="" loading="lazy" decoding="async">'+'</span><span class="orb-name">'+htmlEscape(w.name)+'</span></button>';
 const home=$('.orb-home'), stage=$('.orb-stage'), target=$('.orb-world'), preview=$('.orb-preview');
 let returnY=0, lastOpener=null, detail=null, detailFrame=null;
-function keepIntroClosed(){const intro=document.getElementById('top');if(intro&&!intro.hidden&&!document.documentElement.classList.contains('skip-premiere'))document.getElementById('opening-skip')?.click();}
+function keepIntroClosed(){try{sessionStorage.setItem('muvesa-opening-seen','1')}catch{}const intro=document.getElementById('top');if(intro&&!intro.hidden&&!document.documentElement.classList.contains('skip-premiere'))document.getElementById('opening-skip')?.click();}
 stage.insertAdjacentHTML('beforeend',worlds.map(planet).join(''));
 const planets=$$('.orb-planet'), reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let angle=-Math.PI/10, hover=-1, dragging=false, pointer=null, moved=false, pause=reduce.matches, light=false, opened=-1, busy=false, frame=0, last=0, visible=true;
@@ -40,16 +40,21 @@ const motionOff=()=>pause||light||reduce.matches||document.body.classList.contai
 // Use one responsive orbit for the artwork, input targets and light mode. 
 // The maximum label footprint is reserved before the orbit radius is calculated.
 function orbitLayout(w,h){
- const compact=w<600, tiny=h<330;
- const pad=tiny?9:compact?9:18, labelHeight=tiny?19:compact?22:27;
- const d=Math.max(32,Math.min(compact?106:154,Math.min(w,h)*(tiny?.19:compact?.207:.215)));
- const labelWidth=Math.max(d*1.08,compact?94:140);
- const rawX=Math.max(20,(w-2*pad-labelWidth)/2);
- const rawY=Math.max(20,(h-2*pad-d-2*labelHeight)/2);
- const rx=Math.min(rawX,rawY*(compact?1.5:2.15));
- const ry=Math.min(rawY,rawX*(compact?1.8:1.25));
- const center=Math.max(29,Math.min(d*1.62,2*(Math.min(rx,ry)-d*.54-(tiny?8:19))));
- return {x:w/2,y:h/2,rx,ry,d,center,labelHeight};
+ const portrait=w/h<1.18||w<650;
+ const tiny=h<330;
+ const label=tiny?17:portrait?24:30;
+ const d=portrait?Math.min(w*.267,h*.196,180):Math.min(w*.192,h*.258,248);
+ const center=portrait?Math.min(w*.69,h*.42):Math.min(h*.84,w*.49,790,2*(w*.338-d*.54-20));
+ const x=w/2,y=portrait?h*.225:h*.485;
+ const top=d*.53+10,bottom=h-d*.53-label-10;
+ const rows=portrait?[h*.55,h*.82]:[top+(bottom-top)*.18,top+(bottom-top)*.82];
+ const right=portrait?null:[top,(top+bottom)*.5,bottom];
+ const points=portrait?[
+  [w*.245,rows[0]],[w*.755,rows[0]],[w*.83,rows[1]],[w*.17,rows[1]],[w*.50,rows[1]]
+ ]:[
+  [w*.838,right[0]],[w*.838,right[1]],[w*.838,right[2]],[w*.162,rows[1]],[w*.162,rows[0]]
+ ];
+ return {x,y,d,center,points,portrait,label};
 }
 function fitStage(){
  const header=document.querySelector('header');
@@ -57,20 +62,21 @@ function fitStage(){
 }
 function draw(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
- const {x,y,rx,ry,d,center}=orbitLayout(w,h);
+ const {x,y,d,center,points,portrait}=orbitLayout(w,h);
  stage.dataset.renderer='cinematic-atlas';stage.classList.remove('orb-webgl');
+ stage.classList.toggle('orb-portrait',portrait);
  core.style.left=x+'px';core.style.top=y+'px';core.style.width=center+'px';
  stage.style.setProperty('--orb-core-size',center+'px');
- stage.style.setProperty('--orb-rx',2*rx+'px');stage.style.setProperty('--orb-ry',2*ry+'px');
  stage.style.setProperty('--orb-cx',x+'px');stage.style.setProperty('--orb-cy',y+'px');
+ const drift=Math.min(portrait?3:7,d*.035);
  planets.forEach((el,i)=>{
    const a=angle+i*2*Math.PI/worlds.length;
-   const depth=(Math.sin(a)+1)/2, s=d*(.94+depth*.06);
-   el.style.left=(x+Math.cos(a)*rx)+'px';el.style.top=(y+Math.sin(a)*ry)+'px';
-   el.classList.toggle('orb-label-above',Math.sin(a)<-.18);el.style.width=s+'px';el.style.transform='translate(-50%,-50%)';el.style.zIndex=String(8+Math.round(depth*3));
+   const dx=motionOff()?0:Math.sin(a)*drift,dy=motionOff()?0:Math.cos(a)*drift*.6;
+   el.style.left=(points[i][0]+dx)+'px';el.style.top=(points[i][1]+dy)+'px';
+   el.classList.remove('orb-label-above');el.style.width=d+'px';el.style.transform='translate(-50%,-50%)';el.style.zIndex='8';
  });
 }
-function tick(t){frame=0;if(!last)last=t;const dt=Math.min(t-last,40);last=t;if(!motionOff()&&!busy&&opened===-1){spinTime+=dt/1000;if(!dragging&&hover===-1)angle+=dt*.000026;}if(t-lastPaint>=(stage.clientWidth<610?32:18)){lastPaint=t;draw()}if(visible&&opened===-1&&!motionOff())frame=requestAnimationFrame(tick)}
+function tick(t){frame=0;if(!last)last=t;const dt=Math.min(t-last,40);last=t;if(!motionOff()&&!busy&&opened===-1){spinTime+=dt/1000;if(!dragging&&hover===-1)angle+=dt*.00019;}if(t-lastPaint>=(stage.clientWidth<610?32:18)){lastPaint=t;draw()}if(visible&&opened===-1&&!motionOff())frame=requestAnimationFrame(tick)}
 function refresh(){cancelAnimationFrame(frame);frame=0;last=0;draw();if(visible&&opened===-1&&!motionOff())frame=requestAnimationFrame(tick)}
 function updateMotion(){root.classList.toggle('orb-no-motion',motionOff());home.classList.toggle('orb-lite',light);motionButton.setAttribute('aria-pressed',String(motionOff()));motionButton.textContent=reduce.matches?'System reduced motion':motionOff()?'Resume orbit':'Pause orbit';motionButton.disabled=reduce.matches;liteButton.setAttribute('aria-pressed',String(light));liteButton.textContent=light?'Lightweight on':'Lightweight mode';refresh()}
 motionButton.addEventListener('click',()=>{pause=!pause;if(light&&pause===false)light=false;updateMotion()});
@@ -84,11 +90,11 @@ stage.addEventListener('pointermove',e=>{if(pointer?.id!==e.pointerId)return;con
 function endDrag(e){if(pointer?.id!==e.pointerId)return;dragging=false;pointer=null;if(moved)setTimeout(()=>{moved=false},0)}
 stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
 stage.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();angle+=(e.key==='ArrowLeft'?-1:1)*Math.PI/8;draw()}});
-function setHover(i){hover=i;if(!busy&&opened===-1&&motionOff())draw();preview.textContent=i<0?'Drag to orbit · Select a world to explore.':worlds[i].tag}
+function setHover(i){hover=i;if(!busy&&opened===-1&&motionOff())draw();preview.textContent=i<0?'Select a world to explore · Drag to move through space.':worlds[i].tag}
 planets.forEach((el,i)=>{el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')setHover(i)});el.addEventListener('pointerleave',()=>setHover(-1));el.addEventListener('focus',()=>setHover(i));el.addEventListener('blur',()=>setHover(-1));el.addEventListener('click',()=>{if(!moved)open(i)})});
 $$('[data-orb-quick]').forEach(el=>el.addEventListener('click',()=>open(+el.dataset.orbQuick)));
 function open(i){if(busy||opened!==-1||!worlds[i])return;keepIntroClosed();returnY=window.scrollY;lastOpener=planets[i];busy=true;opened=i;setHover(-1);cancelAnimationFrame(frame);frame=0;const show=()=>{if(opened!==i)return;stage.classList.remove('orb-zoom');planets[i].classList.remove('orb-chosen');render(i);target.hidden=false;target.setAttribute('aria-label',worlds[i].name);if(!target.open)target.showModal();document.body.classList.add('orb-department-open');target.scrollTop=0;target.querySelector('[data-orb-back]').focus({preventScroll:true});busy=false};if(motionOff())show();else{const chosen=planets[i];stage.style.setProperty('--orb-flight-x',chosen.style.left);stage.style.setProperty('--orb-flight-y',chosen.style.top);chosen.classList.add('orb-chosen');stage.classList.add('orb-zoom');setTimeout(show,580)}}
-function close(restore=true){if(opened===-1)return;const i=opened;opened=-1;busy=false;if(detail?.open)detail.close();if(detailFrame)detailFrame.removeAttribute('src');if(target.open)target.close();target.hidden=true;target.replaceChildren();home.hidden=false;document.body.classList.remove('orb-department-open');stage.classList.remove('orb-zoom','orb-flying');stage.style.removeProperty('--orb-flight-x');stage.style.removeProperty('--orb-flight-y');stage.style.removeProperty('--orb-flash');planets[i].classList.remove('orb-chosen');setHover(-1);refresh();if(restore){window.scrollTo({top:returnY,behavior:'instant'});lastOpener?.focus({preventScroll:true})}}
+function close(restore=true){if(opened===-1)return;keepIntroClosed();const i=opened;opened=-1;busy=false;if(detail?.open)detail.close();if(detailFrame)detailFrame.removeAttribute('src');if(target.open)target.close();target.hidden=true;target.replaceChildren();home.hidden=false;document.body.classList.remove('orb-department-open');stage.classList.remove('orb-zoom','orb-flying');stage.style.removeProperty('--orb-flight-x');stage.style.removeProperty('--orb-flight-y');stage.style.removeProperty('--orb-flash');planets[i].classList.remove('orb-chosen');setHover(-1);refresh();if(restore){window.scrollTo({top:returnY,behavior:'instant'});lastOpener?.focus({preventScroll:true})}}
 target.addEventListener('cancel',e=>{e.preventDefault();close()});
 target.addEventListener('close',()=>{if(opened!==-1&&!target.open)close()});
 function openDetail(url,title){if(!detail){detail=document.createElement('dialog');detail.className='orb-detail-frame';detail.setAttribute('aria-label','Department portfolio');detail.innerHTML='<div class="orb-detail-toolbar"><span class="orb-detail-title"></span><button type="button" class="orb-ui" data-detail-close>× Close · Services</button></div><iframe title="Department portfolio" allow="fullscreen" allowfullscreen></iframe>';root.append(detail);detailFrame=detail.querySelector('iframe');detail.querySelector('[data-detail-close]').onclick=()=>close();detail.addEventListener('cancel',e=>{e.preventDefault();close()});detailFrame.addEventListener('load',()=>{try{const u=new URL(detailFrame.contentWindow.location.href);if(detail.open&&u.origin===location.origin&&(u.pathname==='/'||u.pathname==='/index.html'))close()}catch{}})}detail.querySelector('.orb-detail-title').textContent=title;detailFrame.src=url;detail.showModal();detail.querySelector('[data-detail-close]').focus({preventScroll:true})}
