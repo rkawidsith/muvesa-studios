@@ -431,3 +431,45 @@ body.orb-department-open{overflow:hidden}
  #orbital-services .orb-controls button{width:34px;height:34px;min-height:34px;flex:0 0 34px}
 }
 #orbital-services.orb-no-motion .orb-stage.orb-art-ready .orb-ball::before{animation-play-state:paused!important}
+
+/* Cosmic Signature edition — optical depth, live plasma and an editorial service preview. */
+#orbital-services{--orb-parallax-x:0%;--orb-parallax-y:0%}
+#orbital-services::before{background-image:linear-gradient(90deg,#04061129,#05030b20 50%,#04051129),url('/muvesa-cinematic-nebula.webp');filter:saturate(.91) contrast(1.11);animation:signature-nebula-flight 72s ease-in-out infinite alternate;translate:var(--orb-parallax-x) var(--orb-parallax-y);transition:translate .65s cubic-bezier(.2,.75,.2,1)}
+@keyframes signature-nebula-flight{0%{transform:scale(1.04) translate(-.8%,.25%)}100%{transform:scale(1.15) translate(1.2%,-.7%)}}
+#orbital-services .orb-lens{background:radial-gradient(ellipse at 50% 48%,#ffae4924 0%,transparent 44%),radial-gradient(ellipse at 50% 48%,transparent 42%,#04040d3b 82%,#0203096b);transition:transform .7s;transform:translate(calc(var(--orb-parallax-x)*-1),calc(var(--orb-parallax-y)*-1))}
+#orbital-services .orb-stage .orb-ring{border-color:#d8b57b34;box-shadow:0 0 18px #e6b97613,inset 0 0 18px #e6b97613}
+#orbital-services .orb-stage .orb-ring.r2{border-color:#b6b9dd22;opacity:.7}
+#orbital-services .orb-plasma{position:absolute;z-index:4;transform:translate(-50%,-50%);pointer-events:none;opacity:.95;mix-blend-mode:screen;transition:opacity .22s}
+#orbital-services .orb-stage.orb-zoom .orb-plasma,#orbital-services .orb-stage.orb-return .orb-plasma,#orbital-services .orb-lite .orb-plasma{opacity:0}
+#orbital-services .orb-stage.orb-art-ready .orb-core{background-size:106% 106%;border-color:#ffd992;box-shadow:0 0 2px #fff4c7,0 0 12px #ffb450aa,0 0 48px #f984344e,0 0 110px #ff782b21}
+#orbital-services .orb-core-logo{position:relative;z-index:3;display:block;width:22%;height:auto;object-fit:contain;margin:0 auto 2%;filter:drop-shadow(0 2px 5px #210a04cc);max-width:120px}
+#orbital-services .orb-stage .orb-core .orb-core-brand{font-size:.28em;letter-spacing:.24em;margin-bottom:.65em;text-shadow:0 1px 4px #160600,0 0 12px #160600}
+#orbital-services .orb-stage .orb-core .orb-core-title{letter-spacing:.11em;font-weight:400;line-height:1}
+#orbital-services .orb-stage.orb-art-ready .orb-ball{filter:brightness(var(--orb-bright,1)) saturate(1.08);border:1px solid color-mix(in srgb,var(--orb-accent) 48%,#0b0d19);box-shadow:0 0 2px #f9efe460,0 0 9px color-mix(in srgb,var(--orb-accent) 45%,transparent),0 0 21px color-mix(in srgb,var(--orb-accent) 15%,transparent)}
+#orbital-services .orb-stage.orb-art-ready .orb-ball::after{background:radial-gradient(circle at var(--orb-light-x) var(--orb-light-y),#fff3c64d 0%,#ffc77912 24%,transparent 48%,#04051128 71%,#02030b88 100%),linear-gradient(var(--orb-shadow-angle),#02030ca8 0%,#090c231b 35%,transparent 60%,#fff4ca18 100%);box-shadow:inset 0 0 1px #fff8,inset 0 0 10px #0007}
+#orbital-services .orb-stage.orb-art-ready .orb-ball::before{animation-name:signature-world-turn;animation-timing-function:ease-in-out;transform:scale(1.075)}
+@keyframes signature-world-turn{from{transform:translateX(-2.8%) scale(1.085) rotate(-3deg)}to{transform:translateX(2.8%) scale(1.085) rotate(3deg)}}
+#orbital-services .orb-stage .orb-planet .orb-name{font-family:system-ui,sans-serif;font-weight:600;letter-spacing:.025em;color:#fff9ec;text-shadow:0 2px 4px #03040a,0 0 12px #000,0 0 18px #000}
+#orbital-services .orb-preview{display:flex;align-items:center;justify-content:center;gap:11px;min-height:45px;padding:2px 12px;width:100%;line-height:1.15;white-space:normal;overflow:visible}
+#orbital-services .orb-preview-image{height:36px;width:54px;flex:0 0 54px;background-size:cover;background-position:center;border:1px solid #c3a97450;border-radius:3px;display:none}
+#orbital-services .orb-preview-active .orb-preview-image{display:block}
+#orbital-services .orb-preview-copy{display:grid;gap:3px;text-align:center;min-width:0;overflow:hidden}
+#orbital-services .orb-preview-active .orb-preview-copy{text-align:left}
+#orbital-services .orb-preview-copy strong{font-size:clamp(.73rem,1.13vw,1rem);font-weight:600;letter-spacing:.04em;color:var(--preview-accent,#f5dfb8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#orbital-services .orb-preview-copy>span{font-size:clamp(.62rem,.85vw,.77rem);color:#d3c9bd;letter-spacing:.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#orbital-services .orb-controls .orb-project-cta{border:1px solid #d9b57d88;border-radius:4px;background:linear-gradient(120deg,#231b19b0,#3d2b1db8);color:#ffe3b4;padding:6px 13px;gap:6px}
+#orbital-services .orb-controls .orb-project-cta:hover{background:#e5c184;color:#19120c}
+#orbital-services.orb-flight::before{transition:scale .78s ease,filter .78s;scale:1.13;filter:saturate(1.2) blur(3px)}
+#orbital-services .orb-stage.orb-zoom .orb-chosen .orb-ball{box-shadow:0 0 35px var(--orb-accent),inset 0 0 30px #fff6}
+@media(max-width:599px){#orbital-services .orb-preview{min-height:39px;gap:6px;padding-inline:8px}#orbital-services .orb-preview-image{width:39px;flex-basis:39px;height:29px}#orbital-services .orb-preview-copy>span{font-size:.59rem}#orbital-services .orb-controls{gap:3px}#orbital-services .orb-controls .orb-project-cta{padding-inline:7px;white-space:nowrap}#orbital-services .orb-core-logo{width:21%}}
+@media(max-height:470px) and (orientation:landscape){#orbital-services .orb-preview{min-height:25px}#orbital-services .orb-preview-copy>span{display:none}#orbital-services .orb-preview-image{display:none}}
+#orbital-services.orb-no-motion::before{translate:0 0!important}
+
+@media(min-width:900px) and (min-height:470px){
+ #orbital-services .orb-home{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) 57px;align-items:center}
+ #orbital-services .orb-stage{grid-column:1/-1;grid-row:1;height:100%!important;width:100%;align-self:stretch}
+ #orbital-services .orb-preview{grid-row:2;grid-column:1;justify-content:flex-start;padding-left:clamp(18px,4vw,72px);max-width:100%;overflow:hidden}
+ #orbital-services .orb-preview-copy{text-align:left}
+ #orbital-services .orb-controls{grid-row:2;grid-column:2;padding:0 75px 0 8px;margin:0;gap:10px;flex-wrap:nowrap}
+}
+body:has(#orbital-services) header{background:linear-gradient(100deg,#070810f2,#090a12d9 60%,#080811f1);border-bottom-color:#d5b37123}
