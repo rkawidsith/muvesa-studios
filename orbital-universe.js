@@ -39,15 +39,35 @@ const state=()=>({angle,hover,time:spinTime});
 const motionOff=()=>pause||light||reduce.matches||document.body.classList.contains('motion-off');
 // Use one responsive orbit for the artwork, input targets and light mode. 
 // The maximum label footprint is reserved before the orbit radius is calculated.
+// Solve one orbit for the entire revolution, not merely the current frame.
+// An arc-length lookup keeps five worlds evenly spaced along the projected ellipse.
+let orbitCache=null;
 function orbitLayout(w,h){
+ if(orbitCache&&orbitCache.w===w&&orbitCache.h===h)return orbitCache;
  const portrait=w/h<1.18||w<650, tiny=h<330;
- const label=tiny?17:portrait?20:28;
- const d=Math.min(portrait?w*.195:w*.16,h*.177,180);
- const maxD=d*1.11;
- const rx=w/2-Math.max(maxD*.54,portrait?51:105)-12;
- const ry=h/2-maxD*.52-label-9;
- const center=Math.max(54,Math.min(760,2*(Math.min(rx,ry)-maxD*.52-8)));
- return {x:w/2,y:h/2,d,center,rx,ry,portrait,label};
+ const font=tiny?11:portrait?Math.max(11,Math.min(15,w*.026)):Math.max(14,Math.min(19,w*.013));
+ const labelW=Math.min(w*.285,Math.ceil(font*8.8)),labelH=Math.ceil(font*1.25),pad=portrait?8:12;
+ const x=w/2,y=h/2;
+ function build(d){
+  const maxR=d*1.10*.54; // includes depth scale and hover expansion
+  const rx=Math.max(8,x-Math.max(maxR+pad,labelW/2+pad));
+  const ry=Math.max(8,y-maxR-labelH-15-pad);
+  let minCore=Infinity;
+  const N=720,arc=[0];let total=0;
+  for(let k=1;k<=N;k++){let a=(k-1)*Math.PI*2/N,b=k*Math.PI*2/N;total+=Math.hypot(rx*(Math.cos(b)-Math.cos(a)),ry*(Math.sin(b)-Math.sin(a)));arc.push(total)}
+  function theta(f){f=((f%1)+1)%1;let t=f*total,lo=0,hi=N;while(hi-lo>1){let k=(hi+lo)>>1;if(arc[k]<t)lo=k;else hi=k}return (lo+(t-arc[lo])/(arc[hi]-arc[lo]))*Math.PI*2/N}
+  function pose(f){const a=theta(f),s=Math.sin(a),c=Math.cos(a),r=d*(1+.10*s)/2,px=x+rx*c,py=y+ry*s;return {a,s,c,r,px,py,above:s<-.28}}
+  const intersects=(a,b,g)=>a.l<b.r+g&&a.r+g>b.l&&a.t<b.b+g&&a.b+g>b.t;
+  let safe=true;
+  for(let step=0;step<720&&safe;step++){
+   const parts=Array.from({length:5},(_,i)=>{const p=pose(step/720+i/5),r=p.r*1.09, {px,py}=p;const ball={l:px-r,r:px+r,t:py-r,b:py+r},ly=p.above?py-p.r-6-labelH:py+p.r+6;return [ball,{l:px-labelW/2,r:px+labelW/2,t:ly,b:ly+labelH}]});
+   for(let i=0;i<5&&safe;i++){for(const a of parts[i]){if(a.l<2||a.r>w-2||a.t<2||a.b>h-2){safe=false;break}const nearX=Math.max(a.l,Math.min(x,a.r)),nearY=Math.max(a.t,Math.min(y,a.b));minCore=Math.min(minCore,Math.hypot(nearX-x,nearY-y));for(let k=i+1;k<5;k++)if(parts[k].some(b=>intersects(a,b,pad))){safe=false;break}}}
+  }
+  const center=Math.max(32,Math.min(760,2*(minCore-pad-5)));if(minCore<22)safe=false;return {w,h,x,y,d,center,rx,ry,portrait,font,labelW,labelH,pose,safe};
+ }
+ let d=Math.min(w*(portrait?.205:.165),h*.185,190), layout=build(d);
+ for(let n=0;(!layout.safe||(!portrait&&h>350&&layout.center<d*2.65))&&n<28;n++){d*=.955;layout=build(d)}
+ orbitCache=layout;return layout;
 }
 function fitStage(){
  const header=document.querySelector('header');
@@ -55,16 +75,16 @@ function fitStage(){
 }
 function draw(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
- const {x,y,d,center,rx,ry,portrait}=orbitLayout(w,h);
- stage.dataset.renderer='projected-3d-orbit';stage.classList.remove('orb-webgl');
+ const {x,y,d,center,rx,ry,portrait,font,labelW,pose}=orbitLayout(w,h);
+ stage.dataset.renderer='collision-safe-orbit';stage.dataset.orbitSafe=String(orbitLayout(w,h).safe);stage.classList.remove('orb-webgl');
  stage.classList.toggle('orb-portrait',portrait);
  core.style.left=x+'px';core.style.top=y+'px';core.style.width=center+'px';
  stage.style.setProperty('--orb-core-size',center+'px');
  stage.style.setProperty('--orb-cx',x+'px');stage.style.setProperty('--orb-cy',y+'px');
- stage.style.setProperty('--orb-rx',2*rx+'px');stage.style.setProperty('--orb-ry',2*ry+'px');
+ stage.style.setProperty('--orb-rx',2*rx+'px');stage.style.setProperty('--orb-ry',2*ry+'px');stage.style.setProperty('--orb-label-font',font+'px');stage.style.setProperty('--orb-label-width',labelW+'px');
  planets.forEach((el,i)=>{
-   const a=angle+i*2*Math.PI/worlds.length, s=Math.sin(a), c=Math.cos(a);
-   const depth=s, scale=1+.10*depth, px=x+rx*c,py=y+ry*s;
+   const {s,px,py}=pose(angle/(2*Math.PI)+i/worlds.length);
+   const depth=s, scale=1+.10*depth;
    const lightAngle=Math.atan2(y-py,x-px);
    el.style.left=px+'px';el.style.top=py+'px';el.style.width=(d*scale)+'px';
    el.style.transform='translate(-50%,-50%)';el.style.zIndex=String(10+Math.round((depth+1)*10));

@@ -363,3 +363,18 @@ body.orb-department-open{overflow:hidden}
 #orbital-services.orb-no-motion .orb-dust,#orbital-services.orb-no-motion .orb-stars,#orbital-services.orb-no-motion .orb-ball::before,#orbital-services.orb-no-motion .orb-core::before,#orbital-services.orb-no-motion .orb-core::after{animation-play-state:paused!important}
 #orbital-services .orb-planet:hover .orb-ball::before,#orbital-services .orb-planet:focus-visible .orb-ball::before{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){#orbital-services .orb-dust,#orbital-services .orb-stars,#orbital-services .orb-ball::before,#orbital-services .orb-core::before,#orbital-services .orb-core::after{animation:none!important}}
+
+/* Full-revolution safety: stable labels, restrained halos and nonoverlapping return. */
+#orbital-services .orb-stage .orb-planet .orb-name,#orbital-services .orb-stage.orb-portrait .orb-planet .orb-name{
+ font-size:var(--orb-label-font,14px);width:var(--orb-label-width,140px);max-width:var(--orb-label-width,140px);
+ white-space:nowrap;line-height:1.25;text-align:center;letter-spacing:0;top:calc(100% + 6px);bottom:auto;
+}
+#orbital-services .orb-stage .orb-planet.orb-label-above .orb-name,#orbital-services .orb-stage.orb-portrait .orb-planet.orb-label-above .orb-name{top:auto;bottom:calc(100% + 6px)}
+#orbital-services .orb-stage.orb-art-ready .orb-ball{box-shadow:0 0 2px #fff8,0 0 9px color-mix(in srgb,var(--orb-accent) 55%,transparent),0 0 18px color-mix(in srgb,var(--orb-accent) 24%,transparent)}
+#orbital-services .orb-stage.orb-art-ready .orb-planet:hover .orb-ball,#orbital-services .orb-stage.orb-art-ready .orb-planet:focus-visible .orb-ball{scale:1.06;box-shadow:0 0 3px #fff8,0 0 13px var(--orb-accent)}
+#orbital-services .orb-stage.orb-art-ready .orb-core{box-shadow:0 0 4px 1px #ffe9a5,0 0 16px 3px #ffb0498c,0 0 44px #ff941c45,0 0 72px #ff6b2318}
+#orbital-services .orb-stage.orb-art-ready .orb-core::before{inset:-8%;filter:blur(4px)}
+#orbital-services .orb-stage.orb-return .orb-planet:not(.orb-chosen),#orbital-services .orb-stage.orb-return .orb-core,#orbital-services .orb-stage.orb-return .orb-ring{animation:living-reveal-safe .72s linear both}
+#orbital-services .orb-stage.orb-return .orb-chosen .orb-name{animation:living-reveal-safe .72s linear both}
+@keyframes living-reveal-safe{0%,88%{opacity:0}100%{opacity:1}}
+#orbital-services .orb-stage.orb-zoom .orb-planet:not(.orb-chosen),#orbital-services .orb-stage.orb-zoom .orb-core,#orbital-services .orb-stage.orb-zoom .orb-ring{opacity:0;transition:opacity .12s linear}
